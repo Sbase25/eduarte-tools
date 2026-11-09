@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { JSDOM } from "jsdom";
+import { formatTime, getTodayLessons, shortenSubject } from "../agenda.js";
+
+describe("shortenSubject", () => {
+  it("keeps only the course code from Eduarte lesson names", () => {
+    expect(shortenSubject("ka210-BUCO-K1TESTS1A-docaa", "ka210", "docaa")).toBe("BUCO");
+    expect(shortenSubject("ka202c,ka202b,ka202a,ka101a-PJ-K1TESTS1C,K1TESTS1B,K1TESTS1A-doccc,docdd,docee", "ka202c, ka202b, ka202a, ka101a", "doccc, docdd, docee")).toBe("PJ");
+    expect(shortenSubject("kc018-F@S-K1TESTS1A-docff", "kc018", "docff")).toBe("F@S");
+  });
+
+  it("leaves names without dashes untouched", () => {
+    expect(shortenSubject("Mentorgesprek", "", "")).toBe("Mentorgesprek");
+  });
+});
+
+describe("getTodayLessons", () => {
+  it("reads times from Eduarte's per-lesson position styles", () => {
+    const dom = new JSDOM(`<!doctype html><html><head>
+      <style id="id1-style">#id1 { top: 81px; left: 0%; width: 100%; height: 162px; }</style>
+      <style id="id2-style">#id2 { top: 540px; height: 351px; }</style>
+    </head><body><div class="agenda">
+      <div class="agenda--time"><ul><li><span>08:00</span></li></ul></div>
+      <div class="agenda--days">
+        <div class="agenda--day is-today"><ul>
+          <li id="id2" class="agenda--course"><div><span class="is-subject">ka006b-OPSYS-K1TESTS1A-docbb</span><span class="is-location">ka006b</span><span class="is-participant">docbb</span></div></li>
+          <li id="id1" class="agenda--course"><div><span class="is-subject">ka210-BUCO-K1TESTS1A-docaa</span><span class="is-location">ka210</span><span class="is-participant">docaa</span></div></li>
+        </ul></div>
+      </div>
+    </div></body></html>`);
+
+    const lessons = getTodayLessons(dom.window.document);
+    expect(lessons.map((l) => l.title)).toEqual(["BUCO", "OPSYS"]);
+    expect(formatTime(lessons[0].start)).toBe("08:45");
+    expect(formatTime(lessons[0].end)).toBe("10:15");
+    expect(formatTime(lessons[1].start)).toBe("13:00");
+    expect(formatTime(lessons[1].end)).toBe("16:15");
+  });
+});
