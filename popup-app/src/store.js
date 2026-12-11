@@ -54,8 +54,8 @@ const DEFAULTS = {
   eduartePassThreshold: 5.5,
   eduarteShortcutKeysEnabled: true,
   eduarteShortcuts: {
-    "/agenda": { key: "a", ctrl: true, alt: false, shift: false },
-    "/resultaten": { key: "r", ctrl: true, alt: false, shift: false },
+    "/agenda": { key: "a", ctrl: false, alt: true, shift: true },
+    "/resultaten": { key: "r", ctrl: false, alt: true, shift: true },
   },
   eduarteBadgeEnabled: true,
   eduartePortalLayoutEnabled: true,
@@ -67,6 +67,20 @@ const DEFAULTS = {
 const hasChrome = typeof chrome !== "undefined" && chrome.storage && chrome.storage.local;
 
 export function createStore() {
+  // Oude standaardwaarden (Ctrl+A / Ctrl+R) botsten met browsertoetsen.
+  function migrateLegacyShortcuts(shortcuts) {
+    if (!shortcuts) return shortcuts;
+    const legacy = { "/agenda": "a", "/resultaten": "r" };
+    const result = { ...shortcuts };
+    for (const [page, key] of Object.entries(legacy)) {
+      const combo = result[page];
+      if (combo && combo.key === key && combo.ctrl && !combo.alt && !combo.shift) {
+        result[page] = { key, ctrl: false, alt: true, shift: true };
+      }
+    }
+    return result;
+  }
+
   const state = reactive({ ...DEFAULTS });
   const loaded = reactive({ value: false });
 
@@ -80,6 +94,7 @@ export function createStore() {
         for (const key of KEYS) {
           if (data[key] !== undefined) state[key] = data[key];
         }
+        state.eduarteShortcuts = migrateLegacyShortcuts(state.eduarteShortcuts);
         loaded.value = true;
         resolve();
       });

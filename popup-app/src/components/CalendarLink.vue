@@ -12,6 +12,7 @@ const busy = ref(false);
 const message = ref("");
 const copied = ref(false);
 const app = ref("outlook");
+const confirmingDelete = ref(false);
 
 const link = () => (feed.value ? `${SERVER}/cal/${feed.value.id}.ics` : "");
 
@@ -44,6 +45,7 @@ async function createLink() {
 
 async function removeLink() {
   if (!hasChrome) return;
+  confirmingDelete.value = false;
   await send("CALENDAR_DELETE");
   message.value = "Agenda-link verwijderd. Haal het abonnement ook weg in je agenda-app.";
   readStatus();
@@ -97,7 +99,11 @@ function formatTime(ms) {
       <code class="link" title="Je persoonlijke agenda-link">{{ link() }}</code>
       <div class="actions">
         <md-filled-tonal-button type="button" @click="copyLink">{{ copied ? "Gekopieerd!" : "Kopieer link" }}</md-filled-tonal-button>
-        <md-text-button type="button" @click="removeLink">Verwijderen</md-text-button>
+        <md-text-button v-if="!confirmingDelete" type="button" @click="confirmingDelete = true">Verwijderen</md-text-button>
+        <template v-else>
+          <md-text-button type="button" @click="removeLink">Ja, verwijderen</md-text-button>
+          <md-text-button type="button" @click="confirmingDelete = false">Annuleren</md-text-button>
+        </template>
       </div>
 
       <div class="apps" role="tablist">
