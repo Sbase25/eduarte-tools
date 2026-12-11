@@ -80,9 +80,13 @@ md-filled-button,
 md-filled-tonal-button,
 md-outlined-button {
   min-height: 42px;
-  --md-filled-button-container-shape: 18px 18px 6px 18px;
-  --md-filled-tonal-button-container-shape: 18px 18px 6px 18px;
-  --md-outlined-button-container-shape: 18px 18px 6px 18px;
+  /* Material Web neemt per hoek een waarde; een korte notatie met 4 waarden maakt de knop vierkant. */
+  --md-filled-button-container-shape: 18px;
+  --md-filled-tonal-button-container-shape: 18px;
+  --md-outlined-button-container-shape: 18px;
+  --md-filled-button-container-shape-end-end: 6px;
+  --md-filled-tonal-button-container-shape-end-end: 6px;
+  --md-outlined-button-container-shape-end-end: 6px;
 }
 
 .section-label:first-child { margin-top: 2px; }
@@ -125,6 +129,21 @@ md-outlined-button {
   content: "";
 }
 
+.preset.special { grid-column: 1 / -1; border-color: #3d6150; color: #f1efe4; background: #183024; text-align: left; padding-left: 16px; }
+.preset.special::before {
+  width: 55%;
+  height: 0;
+  margin: 12px 0 14px;
+  border-top: 3px dashed rgba(241, 239, 228, .5);
+  border-radius: 0;
+  background: none;
+}
+.preset.special::after {
+  content: "91";
+  position: absolute; right: 18px; top: 10px;
+  color: #ffd84d; font: 700 26px/1 "Segoe Print", "Comic Sans MS", cursive;
+  transform: rotate(-6deg);
+}
 .preset:hover { transform: translateY(-2px); border-color: var(--color-outline); }
 .preset:active { transform: scale(.97); }
 .preset.selected {
@@ -132,6 +151,8 @@ md-outlined-button {
   background: var(--color-primary-container);
   color: var(--color-on-primary-container);
 }
+
+.preset.special.selected { border: 2px solid #ffd84d; background: #183024; color: #f1efe4; }
 
 .btn {
   display: inline-flex;
