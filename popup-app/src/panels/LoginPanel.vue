@@ -14,6 +14,7 @@ const s = props.state;
   </div>
   <div class="setting">
     <MaterialTextField v-model="s.eduartePassword" label="Wachtwoord" type="password" placeholder="Wachtwoord" autocomplete="off" />
+    <span class="setting-subtitle">Blijft alleen in deze browser. Gedeelde computer? Zet automatisch inloggen dan uit.</span>
   </div>
-  <SwitchInput v-model="s.eduarteAutosubmit" title="Automatisch verzenden" subtitle="Klik na het invullen automatisch op inloggen." />
+  <SwitchInput v-model="s.eduarteAutosubmit" title="Automatisch verzenden" subtitle="Klikt na het invullen zelf op Inloggen. Staat standaard uit." />
 </template>

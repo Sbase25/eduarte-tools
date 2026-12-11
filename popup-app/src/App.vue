@@ -9,7 +9,6 @@ import SidebarPanel from "./panels/SidebarPanel.vue";
 import StartPanel from "./panels/StartPanel.vue";
 import GradesPanel from "./panels/GradesPanel.vue";
 import ShortcutsPanel from "./panels/ShortcutsPanel.vue";
-import IdeasPanel from "./panels/IdeasPanel.vue";
 import AboutPanel from "./panels/AboutPanel.vue";
 
 const { state, load } = createStore();
@@ -17,7 +16,7 @@ const tab = ref("theme");
 
 const panels = {
   theme: ThemePanel, login: LoginPanel, sidebar: SidebarPanel, start: StartPanel,
-  grades: GradesPanel, shortcuts: ShortcutsPanel, ideas: IdeasPanel, about: AboutPanel,
+  grades: GradesPanel, shortcuts: ShortcutsPanel, about: AboutPanel,
 };
 
 onMounted(load);

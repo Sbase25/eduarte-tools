@@ -49,9 +49,9 @@ Magister](https://github.com/QkeleQ10/Study-Tools).
   automatisch voor je huidige locatie geladen, iedere 15 minuten vernieuwd en
   direct aangepast wanneer je locatie verandert. Een plaatsnaam blijft
   beschikbaar als alternatief.
-- **Uitgebreide Thema Presets** — kies direct uit Donker, Blauw, Paars, Smaragd,
-  Portal Glow, Sunset, OLED Zwart, Nord, Cyberpunk of Licht. Portal Glow heeft
-  een diepblauwe achtergrond met heldere blauwe accenten en glasachtige,
+- **Thema's**: kies uit onder andere Donker, Blauw, Paars, Smaragd,
+  Nachtblauw, Sunset, OLED Zwart, Nord, Framboos of Licht. Nachtblauw heeft
+  een diepblauwe achtergrond met heldere blauwe accenten en doorzichtige,
   afgeronde Eduarte-panelen. De afgeronde portaalstijl wordt standaard bij elk
   thema gebruikt en kan onafhankelijk in de instellingen worden uitgeschakeld.
 - **Eigen achtergrond & Glassmorphism** — stel je eigen wallpaper URL in met
@@ -74,7 +74,7 @@ Magister](https://github.com/QkeleQ10/Study-Tools).
 - De gewogen-gemiddelde- en voorspellingberekening is aangepast van Study Tools;
   de licentievermelding staat in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 - **Aanpasbare Sneltoetsen** — spring met een zelf ingestelde toetscombinatie
-  (bijv. Ctrl+A → Agenda, Ctrl+R → Resultaten) direct naar een Eduarte-pagina.
+  (bijv. Alt+Shift+A voor Agenda, Alt+Shift+R voor Resultaten) direct naar een Eduarte-pagina.
 - **Aan/uit-zetbare Widgets** — Pomodoro Focus Timer, Snelle Cijfercalculator en
   Snelkoppelingen, elk apart in- of uit te schakelen.
 - **Meldingen-badge op extensie-icoon** — toont het aantal ongelezen items dat

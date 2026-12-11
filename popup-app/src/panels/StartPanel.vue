@@ -45,32 +45,37 @@ function useCurrentLocation() {
 </script>
 
 <template>
-  <p class="note">Kies welke widgets je op je Eduarte startpagina / dashboard wilt zien.</p>
-  <SwitchInput v-model="s.eduarteStartEnabled" title="Startpagina Verbeteringen" subtitle="Schakel de aangepaste widget-laag en animaties in." />
-  <SwitchInput v-model="s.eduarteWeatherEnabled" title="Weerbericht-widget" subtitle="Toont het actuele weerbericht, temperatuur en neerslagkans." />
+  <p class="note">Kies wat je op je Eduarte-startpagina wilt zien.</p>
+  <SwitchInput v-model="s.eduarteStartEnabled" title="Eigen startpagina" subtitle="Zet je widgets bovenaan de Eduarte-startpagina." />
+  <div class="section-label">Weer</div>
+  <SwitchInput v-model="s.eduarteWeatherEnabled" title="Weer" subtitle="Het weer van vandaag, met kans op regen." />
+  <template v-if="s.eduarteWeatherEnabled">
   <div class="setting">
     <h3 class="setting-title">Weer op basis van je locatie</h3>
-    <span class="setting-subtitle">Gebruik je huidige locatie voor automatisch bijgewerkt weer. De extensie werkt de locatie bij wanneer je verplaatst.</span>
+    <span class="setting-subtitle">Het weer volgt waar je bent. Je locatie gaat alleen naar de weerdienst.</span>
     <md-filled-tonal-button class="location-button" type="button" :disabled="requestingLocation" @click="useCurrentLocation">
       {{ requestingLocation ? "Locatie ophalen..." : "Gebruik huidige locatie" }}
     </md-filled-tonal-button>
     <span v-if="locationStatus" class="location-status" role="status">{{ locationStatus }}</span>
   </div>
   <div class="setting">
-    <MaterialTextField v-model="s.eduarteWeatherCity" label="Plaatsnaam als alternatief" placeholder="Utrecht" autocomplete="off" />
-    <span class="setting-subtitle">Gebruik dit alleen wanneer je geen locatietoegang wilt geven (bijv. Utrecht).</span>
+    <MaterialTextField v-model="s.eduarteWeatherCity" label="Of typ een plaatsnaam" placeholder="Utrecht" autocomplete="off" />
+    <span class="setting-subtitle">Voor als je je locatie niet wilt delen.</span>
   </div>
-  <SwitchInput v-model="s.eduarteGreetingEnabled" title="Persoonlijke Begroeting & Datum" subtitle="Toon een groet (bijv. Goedemorgen) en de datum bovenaan." />
-  <SwitchInput v-model="s.eduarteShortcutsEnabled" title="Snelkoppelingen (Quick Links)" subtitle="Knoppen naar Teams, Outlook Webmail, OneDrive, Office 365 en Cijfers." />
-  <SwitchInput v-model="s.eduartePomodoroEnabled" title="Pomodoro Focus Timer" subtitle="Interactieve studie- en pauzetimer (25m focus, 5m pauze) op je dashboard." />
-  <SwitchInput v-model="s.eduarteTodayEnabled" title="Vandaag & Nu bezig" subtitle="Je huidige les met voortgang en een tijdlijn van de lessen van vandaag." />
-  <SwitchInput v-model="s.eduarteCompactAgenda" title="Compacte agenda" subtitle="Hele week op één scherm, korte lesnamen en een kleur per vak." />
-  <SwitchInput v-model="s.eduarteQuickCalcEnabled" title="Snelle Cijfercalculator Widget" subtitle="Bereken direct op je dashboard welk cijfer je nodig hebt voor een streefgemiddelde." />
+  </template>
+  <div class="section-label">Widgets</div>
+  <SwitchInput v-model="s.eduarteGreetingEnabled" title="Begroeting en datum" subtitle="Bijvoorbeeld 'Goedemorgen' met de datum van vandaag." />
+  <SwitchInput v-model="s.eduarteShortcutsEnabled" title="Snelkoppelingen" subtitle="Knoppen naar Teams, Outlook, OneDrive, Office en je cijfers." />
+  <SwitchInput v-model="s.eduartePomodoroEnabled" title="Pomodoro-timer" subtitle="25 minuten leren, 5 minuten pauze." />
+  <SwitchInput v-model="s.eduarteTodayEnabled" title="Vandaag" subtitle="Welke les nu bezig is en wat er vandaag nog komt." />
+  <SwitchInput v-model="s.eduarteQuickCalcEnabled" title="Cijfercalculator" subtitle="Reken uit welk cijfer je nodig hebt voor je doelgemiddelde." />
   <div class="setting">
-    <h3 class="setting-title">Kaartanimatie Intensiteit</h3>
-    <MaterialSlider v-model="s.eduarteAnimationSpeed" min="0" max="100" label="Animatie-snelheid" />
-    <div class="range-value">Animatie-snelheid</div>
+    <h3 class="setting-title">Beweging van kaarten</h3>
+    <MaterialSlider v-model="s.eduarteAnimationSpeed" min="0" max="100" label="Beweging van kaarten" />
+    <div class="range-value">{{ s.eduarteAnimationSpeed }}%</div>
   </div>
+  <div class="section-label">Agenda</div>
+  <SwitchInput v-model="s.eduarteCompactAgenda" title="Compacte agenda" subtitle="Hele week op één scherm, korte lesnamen en een kleur per vak." />
   <CalendarLink />
 </template>
 

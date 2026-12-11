@@ -33,9 +33,8 @@ const tabs = [
   { id: "start", name: "Start", icon: "home" },
   { id: "grades", name: "Cijfers", icon: "workspace_premium" },
   { id: "shortcuts", name: "Sneltoetsen", icon: "keyboard" },
-  { id: "packs", name: "Packs", icon: "redeem" },
-  { id: "team", name: "Team", icon: "groups" },
-  { id: "ideas", name: "Ideeën", icon: "lightbulb" },
+  { id: "packs", name: "Packs", icon: "redeem", external: true },
+  { id: "team", name: "Team", icon: "groups", external: true },
   { id: "about", name: "Over", icon: "info" },
 ];
 </script>
@@ -47,12 +46,13 @@ const tabs = [
         <Icon :filled="tab.id === value">{{ tab.icon }}</Icon>
         <div class="navigation-item-state-layer"></div>
       </div>
-      <span>{{ tab.name }}</span>
+      <span>{{ tab.name }}<span v-if="tab.external" class="external-mark" aria-label="(opent in een nieuw tabblad)">↗</span></span>
     </button>
   </nav>
 </template>
 
 <style scoped>
+.external-mark { margin-left: 2px; font-size: .85em; opacity: .7; }
 #navigation-rail {
   width: 80px;
   height: 100%;

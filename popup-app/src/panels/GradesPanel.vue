@@ -1,9 +1,24 @@
 <script setup>
+import { watch } from "vue";
 import SwitchInput from "../components/SwitchInput.vue";
 import MaterialSlider from "../components/MaterialSlider.vue";
 
 const props = defineProps(["state"]);
 const s = props.state;
+
+// Houd de grenzen logisch: ondergrens < voldoendegrens < bovengrens.
+watch(() => s.eduarteGradeMinimum, (min) => {
+  if (min >= s.eduarteGradeMaximum) s.eduarteGradeMaximum = Math.min(10, +(min + 0.1).toFixed(1));
+  if (s.eduartePassThreshold < min) s.eduartePassThreshold = min;
+});
+watch(() => s.eduarteGradeMaximum, (max) => {
+  if (max <= s.eduarteGradeMinimum) s.eduarteGradeMinimum = Math.max(0, +(max - 0.1).toFixed(1));
+  if (s.eduartePassThreshold > max) s.eduartePassThreshold = max;
+});
+watch(() => s.eduartePassThreshold, (pass) => {
+  if (pass < s.eduarteGradeMinimum) s.eduartePassThreshold = s.eduarteGradeMinimum;
+  else if (pass > s.eduarteGradeMaximum) s.eduartePassThreshold = s.eduarteGradeMaximum;
+});
 
 function fmt(n) {
   return Number(n).toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -11,7 +26,7 @@ function fmt(n) {
 </script>
 
 <template>
-  <SwitchInput v-model="s.eduarteGradesEnabled" title="Cijferoverzicht verbeteren" subtitle="Toon de Study Tools-achtige calculator als overlay op /resultaten." />
+  <SwitchInput v-model="s.eduarteGradesEnabled" title="Cijfercalculator op Resultaten" subtitle="Op je cijferpagina zie je je gemiddelde en wat je nog moet halen." />
   <div class="setting">
     <h3 class="setting-title">Ondergrens cijfers</h3>
     <MaterialSlider v-model="s.eduarteGradeMinimum" min="0" max="10" step=".1" label="Ondergrens cijfers" />

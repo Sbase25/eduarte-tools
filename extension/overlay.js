@@ -59,35 +59,35 @@
   }
 
   const WEATHER_CODES = {
-    0: { text: "Zonnig / Helder", icon: "☀️", iconNight: "🌙" },
-    1: { text: "Overwegend zonnig", icon: "🌤️", iconNight: "🌙" },
-    2: { text: "Half bewolkt", icon: "⛅", iconNight: "☁️" },
-    3: { text: "Geheel bewolkt", icon: "☁️", iconNight: "☁️" },
-    45: { text: "Mist", icon: "🌫️", iconNight: "🌫️" },
-    48: { text: "Rijpmist", icon: "🌫️", iconNight: "🌫️" },
-    51: { text: "Lichte motregen", icon: "🌦️", iconNight: "🌧️" },
-    53: { text: "Matige motregen", icon: "🌦️", iconNight: "🌧️" },
-    55: { text: "Dichte motregen", icon: "🌧️", iconNight: "🌧️" },
-    61: { text: "Lichte regen", icon: "🌧️", iconNight: "🌧️" },
-    63: { text: "Regen", icon: "🌧️", iconNight: "🌧️" },
-    65: { text: "Zware regen", icon: "🌧️", iconNight: "🌧️" },
-    71: { text: "Lichte sneeuwval", icon: "🌨️", iconNight: "🌨️" },
-    73: { text: "Sneeuw", icon: "🌨️", iconNight: "🌨️" },
-    75: { text: "Zware sneeuw", icon: "❄️", iconNight: "❄️" },
-    80: { text: "Lichte bui", icon: "🌦️", iconNight: "🌧️" },
-    81: { text: "Regenbui", icon: "🌧️", iconNight: "🌧️" },
-    82: { text: "Zware regenbui", icon: "⛈️", iconNight: "⛈️" },
-    95: { text: "Onweersbui", icon: "⛈️", iconNight: "⛈️" },
-    96: { text: "Onweer met lichte hagel", icon: "⛈️", iconNight: "⛈️" },
-    99: { text: "Zwaar onweer met hagel", icon: "⛈️", iconNight: "⛈️" },
+    0: { text: "Zonnig / Helder" },
+    1: { text: "Overwegend zonnig" },
+    2: { text: "Half bewolkt" },
+    3: { text: "Geheel bewolkt" },
+    45: { text: "Mist" },
+    48: { text: "Rijpmist" },
+    51: { text: "Lichte motregen" },
+    53: { text: "Matige motregen" },
+    55: { text: "Dichte motregen" },
+    61: { text: "Lichte regen" },
+    63: { text: "Regen" },
+    65: { text: "Zware regen" },
+    71: { text: "Lichte sneeuwval" },
+    73: { text: "Sneeuw" },
+    75: { text: "Zware sneeuw" },
+    80: { text: "Lichte bui" },
+    81: { text: "Regenbui" },
+    82: { text: "Zware regenbui" },
+    95: { text: "Onweersbui" },
+    96: { text: "Onweer met lichte hagel" },
+    99: { text: "Zwaar onweer met hagel" },
   };
 
   function getGreeting() {
     const hour = new Date().getHours();
-    if (hour >= 6 && hour < 12) return { text: "Goedemorgen", icon: "☀️" };
-    if (hour >= 12 && hour < 18) return { text: "Goedemiddag", icon: "🌤️" };
-    if (hour >= 18 && hour < 23) return { text: "Goedenavond", icon: "🌙" };
-    return { text: "Goedenacht", icon: "✨" };
+    if (hour >= 6 && hour < 12) return { text: "Goedemorgen" };
+    if (hour >= 12 && hour < 18) return { text: "Goedemiddag" };
+    if (hour >= 18 && hour < 23) return { text: "Goedenavond" };
+    return { text: "Goedenacht" };
   }
 
   // Lijn-iconen (Lucide-stijl) voor de startpagina
@@ -1032,7 +1032,8 @@
                 --et-line: color-mix(in srgb, var(--et-text) 8%, transparent);
                 --et-surface-2: color-mix(in srgb, var(--et-surface) 92%, var(--et-text));
                 --et-accent: var(--color-bg-fill-action, #ff7a59);
-                --et-accent-2: color-mix(in oklch, var(--et-accent), #a855f7 55%);
+                --et-accent-2: var(--et-accent);
+                --et-accent-2: oklch(from var(--et-accent) calc(l - 0.06) c calc(h + 28));
                 --et-accent-soft: color-mix(in srgb, var(--et-accent) 14%, transparent);
                 --et-accent-tonal: color-mix(in srgb, var(--et-accent) 26%, var(--et-surface));
                 --et-ok: #34d399;
@@ -1092,15 +1093,13 @@
                 display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
                 overflow: hidden;
                 padding: 24px 26px;
-                background:
-                  radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--et-accent) 28%, transparent), transparent 70%),
-                  radial-gradient(50% 80% at 75% 120%, color-mix(in srgb, var(--et-accent-2) 22%, transparent), transparent 70%),
-                  var(--et-surface);
+                background: var(--et-surface);
+                border-left: 4px solid var(--et-accent);
               }
               ${C} .et-hello small { color: var(--et-muted); font-size: 13px; font-weight: 500; }
               ${C} .et-hello small::first-letter { text-transform: uppercase; }
               ${C} .et-hello h2 { margin: 4px 0 0; color: var(--et-text); font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -.035em; }
-              ${C} .et-hello h2 span { background: linear-gradient(90deg, var(--et-accent), var(--et-accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+              ${C} .et-hello h2 span { color: var(--et-accent); }
               ${C} .et-chips { display: flex; flex-wrap: wrap; gap: 8px; }
               ${C} .et-chip {
                 display: inline-flex; align-items: center; gap: 7px;
@@ -1142,7 +1141,7 @@
               ${C} .et-now.is-next .et-meta { margin-bottom: 18px; }
               ${C} .et-progress { margin-top: auto; padding-top: 18px; }
               ${C} .et-bar { position: relative; height: 8px; margin-bottom: 8px; border-radius: 99px; background: var(--et-surface-2); }
-              ${C} .et-bar > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--et-accent), var(--et-accent-2)); box-shadow: 0 0 16px color-mix(in srgb, var(--et-accent) 45%, transparent); transition: width .6s ease; }
+              ${C} .et-bar > div { height: 100%; border-radius: inherit; background: var(--et-accent); transition: width .6s ease; }
               ${C} .et-bar-row { display: flex; justify-content: space-between; align-items: baseline; color: var(--et-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
               ${C} .et-bar-row b { color: var(--et-text); font-size: 13px; }
 
@@ -1221,7 +1220,7 @@
               ${C} .et-tl li.is-past strong { font-weight: 500; }
               ${C} .et-tl time { color: var(--et-muted); font-size: 12px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
               ${C} .et-tl i { position: relative; z-index: 1; width: 12px; height: 12px; margin-left: 1px; border: 3px solid var(--et-surface); border-radius: 50%; box-shadow: 0 0 0 2px currentColor; background: currentColor; }
-              ${C} .et-tl li.is-current i { box-shadow: 0 0 0 2px currentColor, 0 0 12px currentColor; }
+              ${C} .et-tl li.is-current i { box-shadow: 0 0 0 2px currentColor, 0 0 0 5px color-mix(in srgb, currentColor 25%, transparent); }
               ${C} .et-tl strong { display: block; overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
               ${C} .et-tl small { display: block; overflow: hidden; color: var(--et-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
               ${C} .et-tl-foot { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0 4px; padding: 5px 11px; border-radius: 99px; background: color-mix(in srgb, var(--et-ok) 12%, transparent); color: var(--et-ok); font-size: 12px; font-weight: 600; }
@@ -1251,7 +1250,7 @@
               ${C} .et-row { display: flex; gap: 8px; width: 100%; }
               ${C} .et-primary {
                 flex: 1; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px;
-                background: linear-gradient(135deg, var(--et-accent), var(--et-accent-2)); color: #fff;
+                background: var(--et-accent); color: #fff;
                 font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
                 box-shadow: 0 8px 20px -8px var(--et-accent);
                 transition: border-radius 260ms var(--et-spring), transform 260ms var(--et-spring), filter .15s ease;
@@ -1281,7 +1280,7 @@
               }
               ${C} .et-need span { color: var(--et-text); font-weight: 600; }
               ${C} .et-need span small { display: block; margin-top: 1px; color: var(--et-muted); font-size: 12px; font-weight: 500; }
-              ${C} .et-need b { font-size: 32px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; background: linear-gradient(90deg, var(--et-accent), var(--et-accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+              ${C} .et-need b { font-size: 32px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--et-accent); }
               ${C} .et-need b { flex: none; white-space: nowrap; }
               ${C} .et-need span { min-width: 0; }
               ${C} .et-need b.is-bad { background: none; color: #f87171; }
@@ -1618,7 +1617,7 @@
                   weatherEl.innerHTML = `${icon("cloud")} <span>${escapeHtml(res?.error || "Weer niet beschikbaar")}</span>`;
                   return;
                 }
-                const info = WEATHER_CODES[res.weathercode] || { text: "Onbekend", icon: "⛅" };
+                const info = WEATHER_CODES[res.weathercode] || { text: "Onbekend" };
                 const weatherIcon = icon(weatherIconName(Number(res.weathercode), !!res.is_day));
                 const rain = res.precipitation > 0 ? ` · ${icon("drop")} ${res.precipitation}%` : "";
                 weatherEl.innerHTML = `${weatherIcon} <b>${Math.round(res.temp)}°</b> ${escapeHtml(info.text)} · ${escapeHtml(res.city || cityLabel)}${rain}`;
@@ -2860,15 +2859,30 @@
     }
   }
 
+  // Oude standaardwaarden (Ctrl+A / Ctrl+R) botsten met "alles selecteren" en
+  // "herladen" van de browser. Wie die nog had, krijgt de nieuwe standaard.
+  function migrateLegacyShortcuts(shortcuts) {
+    if (!shortcuts) return shortcuts;
+    const legacy = { "/agenda": "a", "/resultaten": "r" };
+    const result = { ...shortcuts };
+    for (const [page, key] of Object.entries(legacy)) {
+      const combo = result[page];
+      if (combo && combo.key === key && combo.ctrl && !combo.alt && !combo.shift) {
+        result[page] = { key, ctrl: false, alt: true, shift: true };
+      }
+    }
+    return result;
+  }
+
   function initShortcuts() {
     const DEFAULT_SHORTCUTS = {
-      "/agenda": { key: "a", ctrl: true, alt: false, shift: false },
-      "/resultaten": { key: "r", ctrl: true, alt: false, shift: false },
+      "/agenda": { key: "a", ctrl: false, alt: true, shift: true },
+      "/resultaten": { key: "r", ctrl: false, alt: true, shift: true },
     };
 
     chrome.storage.local.get(["eduarteShortcutKeysEnabled", "eduarteShortcuts"], (data) => {
       if (data.eduarteShortcutKeysEnabled === false) return;
-      const shortcuts = data.eduarteShortcuts || DEFAULT_SHORTCUTS;
+      const shortcuts = migrateLegacyShortcuts(data.eduarteShortcuts) || DEFAULT_SHORTCUTS;
       const entries = Object.entries(shortcuts).filter(([, combo]) => combo && combo.key);
       if (!entries.length) return;
 
