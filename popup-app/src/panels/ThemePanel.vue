@@ -23,12 +23,15 @@ function applyPreset(preset) {
   <div class="section-label">Thema's</div>
   <div class="preset-grid">
     <button v-for="p in presets" :key="p.key" class="preset"
-      :class="{ selected: p.key === s.eduarteThemePreset && !s.eduarteCustomTheme }"
+      :class="{ selected: p.key === s.eduarteThemePreset && !s.eduarteCustomTheme, special: p.special }"
       type="button"
       :aria-pressed="p.key === s.eduarteThemePreset && !s.eduarteCustomTheme"
-      :style="{ '--preset-gradient': `linear-gradient(135deg, ${p.bg}, ${p.accent})` }"
+      :style="{ '--preset-gradient': p.special ? p.bg : `linear-gradient(135deg, ${p.bg}, ${p.accent})` }"
       @click="applyPreset(p)">{{ p.name }}</button>
   </div>
+  <p v-if="s.eduarteThemePreset === 'krijtbord' && !s.eduarteCustomTheme" class="special-note">
+    Eduarte Tools heeft 91 gebruikers. Dit thema is een bedankje daarvoor.
+  </p>
 
   <div class="section-label">Uiterlijk</div>
   <SwitchInput v-model="s.eduarteDarkMode" title="Donkere modus" subtitle="Donkere achtergrond, lichte tekst." />
@@ -78,3 +81,7 @@ function applyPreset(preset) {
   <div class="color-row"><span>Randen</span><input type="color" v-model="s.eduarteCustomColors.border"></div>
   </template>
 </template>
+
+<style scoped>
+.special-note { margin: 10px 2px 0; color: var(--color-on-surface-variant); font: var(--typescale-body-small); }
+</style>

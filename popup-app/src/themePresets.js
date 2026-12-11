@@ -1,4 +1,5 @@
 export const presets = [
+  { key: "krijtbord", name: "Krijtbord · 91", special: true, dark: true, accent: "#ffd84d", bg: "#183024", surface: "#21402f", text: "#f1efe4", border: "#3d6150" },
   { key: "aurora", name: "Aurora (glas)", dark: true, accent: "#a78bfa", bg: "#0b0716", surface: "#1a1430", text: "#f5f3ff", border: "#3b2f5c" },
   { key: "ocean", name: "Oceaan (glas)", dark: true, accent: "#22d3ee", bg: "#04121f", surface: "#0b2236", text: "#ecfeff", border: "#17405c" },
   { key: "graphite", name: "Grafiet", dark: true, accent: "#ff7a59", bg: "#0c0e13", surface: "#14171f", text: "#eceef3", border: "#252a37" },

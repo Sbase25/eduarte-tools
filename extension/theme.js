@@ -5,6 +5,15 @@
   const STYLE_ID = "eduarte-tools-theme-style";
 
   const PRESETS = {
+    // Bedankt-thema voor de eerste 91 gebruikers (december 2026)
+    krijtbord: {
+      dark: true,
+      accent: "#ffd84d",
+      bg: "#183024",
+      surface: "#21402f",
+      text: "#f1efe4",
+      border: "#3d6150",
+    },
     aurora: {
       dark: true,
       accent: "#a78bfa",
@@ -2648,6 +2657,39 @@
     `;
   }
 
+  // Krijtbord: schoolbordgroen met krijtstof en een "91" in krijt rechtsonder.
+  function buildChalkboardCSS() {
+    const chalk91 = encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220" viewBox="0 0 360 220">' +
+      '<text x="20" y="190" font-family="Comic Sans MS, Segoe Print, cursive" font-size="200" font-weight="700" ' +
+      'fill="none" stroke="#f1efe4" stroke-width="3" stroke-dasharray="14 5 3 5" stroke-linecap="round" transform="rotate(-6 180 110)">91</text>' +
+      '</svg>'
+    );
+    return `
+    :root {
+      --color-text-inverse: #16291f !important;
+    }
+
+    html {
+      min-height: 100%;
+      background-color: #183024 !important;
+      background-image:
+        url("data:image/svg+xml,${chalk91}"),
+        radial-gradient(40% 30% at 18% 22%, rgba(241,239,228,.07), transparent 70%),
+        radial-gradient(35% 25% at 78% 64%, rgba(241,239,228,.05), transparent 70%),
+        radial-gradient(60% 40% at 50% 110%, rgba(0,0,0,.35), transparent 70%) !important;
+      background-repeat: no-repeat !important;
+      background-position: right 32px bottom 24px, 0 0, 0 0, 0 0 !important;
+      background-size: 300px auto, cover, cover, cover !important;
+      background-attachment: fixed !important;
+    }
+
+    html body nav.navigation.navigation--student {
+      border-right: 2px dashed rgba(241,239,228,.18) !important;
+    }
+    `;
+  }
+
   function buildPortalGlowCSS() {
     return `
     html {
@@ -2730,6 +2772,10 @@
         border: effectiveBorder,
         animations: s.animations !== false,
       });
+    }
+
+    if (presetKey === "krijtbord" && !useCustom && !hasWallpaper) {
+      css += buildChalkboardCSS();
     }
 
     if (presetKey === "portal" && !useCustom && !hasWallpaper) {
