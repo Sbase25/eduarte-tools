@@ -5,6 +5,13 @@
   const STYLE_ID = "eduarte-tools-theme-style";
 
   const PRESETS = {
+    // Kleuren die bij de designs horen
+    letterbord: { dark: true, accent: "#ffcf3f", bg: "#111111", surface: "#181818", text: "#f2efe8", border: "#2a2a2a" },
+    rooster: { dark: false, accent: "#2f5bd3", bg: "#f4f5f7", surface: "#ffffff", text: "#1b2230", border: "#e3e6eb" },
+    gymzaal: { dark: true, accent: "#f5c518", bg: "#1f2a27", surface: "#26322e", text: "#eef2ef", border: "#33413c" },
+    vertrekbord: { dark: false, accent: "#0b2a6f", bg: "#f3f4f7", surface: "#ffffff", text: "#0b1f4d", border: "#dfe3ec" },
+    postits: { dark: true, accent: "#8ab4ff", bg: "#26282c", surface: "#2f3237", text: "#eceef1", border: "#3a3d43" },
+    markeerstift: { dark: false, accent: "#111111", bg: "#ffffff", surface: "#ffffff", text: "#111111", border: "#e6e6e6" },
     // Bedankt-thema voor de eerste 91 gebruikers (december 2026)
     krijtbord: {
       dark: true,
@@ -167,7 +174,18 @@
       "--color-border-action": accent,
       "--color-icon-action": accent,
       "--color-icon-action-hover": hover,
+      // Lichte accentkleur (geel, lichtgroen): donkere tekst op knoppen, anders onleesbaar
+      ...(isLightColor(accent) ? { "--color-text-inverse": "#14161a" } : {}),
     };
+  }
+
+  function isLightColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return false;
+    const n = parseInt(m[1], 16);
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    return L > 0.45;
   }
 
   function deriveThemeTokens(colors, isDark = true) {
@@ -2657,6 +2675,61 @@
     `;
   }
 
+
+  // ---- Designs ----
+  // Een design bepaalt de vorm (letters, hoeken, menu, kaarten); het kleurthema blijft de kleuren
+  // bepalen. Het kenmerk van elk design op de startpagina staat in overlay.js.
+  const DESIGNS = ["standaard", "letterbord", "rooster", "gymzaal", "vertrekbord", "postits", "markeerstift"];
+  const CONDENSED = '"Bahnschrift SemiCondensed", "Bahnschrift", "Archivo Narrow", "Arial Narrow", sans-serif';
+
+  function buildDesignCSS(design, c) {
+    const NAV = "nav.navigation.navigation--student .navigation-items--main > li > a";
+    const CARDS = "html body .card, html body .panel, html body .box, html body .container-card";
+    const HEADS = "html body main h1, html body main h2, html body .page-header h1";
+    switch (design) {
+      case "letterbord":
+        return `
+    ${HEADS} { font-family: ${CONDENSED} !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: .06em !important; }
+    ${CARDS} { border-radius: 8px !important; box-shadow: none !important; }
+    ${NAV}[aria-current="page"] { background: ${c.text} !important; color: ${c.bg} !important; }
+    ${NAV}[aria-current="page"] svg, ${NAV}[aria-current="page"] .icon { color: ${c.bg} !important; }
+    `;
+      case "rooster":
+        return `
+    ${CARDS} { border-radius: 8px !important; box-shadow: none !important; border: 1px solid ${c.border} !important; }
+    ${HEADS} { font-weight: 600 !important; letter-spacing: -.01em !important; }
+    ${NAV}[aria-current="page"] { background: transparent !important; box-shadow: inset 3px 0 0 ${c.accent} !important; }
+    `;
+      case "gymzaal":
+        return `
+    ${HEADS} { font-family: ${CONDENSED} !important; font-weight: 700 !important; letter-spacing: .01em !important; }
+    ${CARDS} { border-radius: 8px !important; box-shadow: none !important; border-top: 3px solid ${c.accent} !important; }
+    ${NAV}[aria-current="page"] { box-shadow: inset 3px 0 0 ${c.accent} !important; }
+    `;
+      case "vertrekbord":
+        return `
+    ${HEADS} { font-weight: 700 !important; letter-spacing: -.015em !important; }
+    ${CARDS} { border-radius: 8px !important; box-shadow: none !important; }
+    html body table th { text-transform: uppercase !important; font-size: 11px !important; letter-spacing: .06em !important; }
+    ${NAV}[aria-current="page"] { background: transparent !important; color: ${c.accent} !important; box-shadow: inset 0 -3px 0 ${c.accent} !important; border-radius: 4px !important; }
+    `;
+      case "postits":
+        return `
+    ${CARDS} { border-radius: 14px !important; border: 0 !important; box-shadow: none !important; }
+    ${HEADS} { font-weight: 700 !important; letter-spacing: -.02em !important; }
+    `;
+      case "markeerstift":
+        return `
+    ${CARDS} { border-radius: 4px !important; box-shadow: none !important; }
+    ${HEADS} { font-weight: 800 !important; letter-spacing: -.03em !important; }
+    ${NAV}[aria-current="page"] { background: transparent !important; box-shadow: none !important; }
+    ${NAV}[aria-current="page"] .navigation-item__label { background: #fff176 !important; color: #111111 !important; padding: 0 3px !important; }
+    `;
+      default:
+        return "";
+    }
+  }
+
   // Krijtbord: schoolbordgroen met krijtstof en een "91" in krijt rechtsonder.
   function buildChalkboardCSS() {
     const chalk91 = encodeURIComponent(
@@ -2774,6 +2847,10 @@
       });
     }
 
+    const design = DESIGNS.includes(s.design) ? s.design : "standaard";
+    document.documentElement.dataset.etDesign = design;
+    css += buildDesignCSS(design, { accent: effectiveAccent, bg: effectiveBg, surface: effectiveSurface, text: effectiveText, border: effectiveBorder });
+
     if (presetKey === "krijtbord" && !useCustom && !hasWallpaper) {
       css += buildChalkboardCSS();
     }
@@ -2860,6 +2937,7 @@
         "eduarteAnimations",
         "eduarteFloatingCards",
         "eduartePortalLayoutEnabled",
+        "eduarteDesign",
       ],
       (data) => {
         applyTheme({
@@ -2875,6 +2953,7 @@
           custom: data.eduarteCustomColors || null,
           portalLayout: data.eduartePortalLayoutEnabled !== false,
           animations: data.eduarteAnimations !== false,
+          design: data.eduarteDesign || "standaard",
         });
       }
     );
@@ -3019,6 +3098,7 @@
       changes.eduarteAnimations ||
       changes.eduarteFloatingCards
       || changes.eduartePortalLayoutEnabled
+      || changes.eduarteDesign
     ) {
       loadAndApply();
     }
