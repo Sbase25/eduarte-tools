@@ -44,12 +44,14 @@
         "https://*.eduarte.nl/*"
       ],
       "css": [
-        "popup-dist/context-menu.css"
+        "popup-dist/context-menu.css",
+        "planner.css"
       ],
       "js": [
         "eduarte-api.js",
         "grade-calculator.js",
         "agenda.js",
+        "planner.js",
         "notifications.js",
         "overlay.js",
         "badge-logic.js",

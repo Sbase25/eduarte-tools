@@ -1257,10 +1257,12 @@
               html[data-et-design="bosgroen"] ${C} .et-tl strong { text-transform: uppercase; font-size: 14px; font-weight: 700; letter-spacing: .01em; }
               html[data-et-design="bosgroen"] ${C} .et-tl li.is-current { background: color-mix(in srgb, #c4f1d3 45%, var(--et-surface)); }
 
-              html[data-et-design="bosgroen"] ${C} .et-ig { order: 0; } html[data-et-design="bosgroen"] ${C} .et-hello { order: 1; grid-column: span 7; } html[data-et-design="bosgroen"] ${C} .et-now { order: 2; } html[data-et-design="bosgroen"] ${C} .et-links { order: 3; }
-              html[data-et-design="bosgroen"] ${C} .et-today { order: 4; grid-column: span 6; } html[data-et-design="bosgroen"] ${C} .et-todo { order: 5; grid-column: span 6; } html[data-et-design="bosgroen"] ${C} .et-timer { order: 6; grid-column: span 6; } html[data-et-design="bosgroen"] ${C} .et-calc { order: 7; grid-column: span 6; }
+              html[data-et-design="bosgroen"] ${C} > * { grid-row: auto !important; }
+              html[data-et-design="bosgroen"] ${C} .et-ig { order: 0; grid-column: 1 / -1 !important; } html[data-et-design="bosgroen"] ${C} .et-hello { order: 1; grid-column: 1 / -1 !important; } html[data-et-design="bosgroen"] ${C} .et-links { order: 2; grid-column: 1 / -1 !important; }
+              html[data-et-design="bosgroen"] ${C} .et-now { order: 3; grid-column: span 5 !important; } html[data-et-design="bosgroen"] ${C} .et-today { order: 4; grid-column: span 7 !important; }
+              html[data-et-design="bosgroen"] ${C} .et-todo { order: 5; grid-column: span 6 !important; } html[data-et-design="bosgroen"] ${C} .et-timer { order: 6; grid-column: span 6 !important; } html[data-et-design="bosgroen"] ${C} .et-calc { order: 7; grid-column: span 12 !important; }
               html[data-et-design="bosgroen"] ${C} .et-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; border: 0; background: transparent; }
-              html[data-et-design="bosgroen"] ${C} .et-link { flex-direction: row; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--et-line); border-radius: 99px; background: var(--et-surface); }
+              html[data-et-design="bosgroen"] ${C} .et-link { flex-direction: row !important; gap: 8px !important; min-height: 44px; padding: 0 16px !important; border: 1px solid var(--et-line) !important; border-radius: 99px !important; background: var(--et-surface) !important; }
               html[data-et-design="bosgroen"] ${C} .et-link span { width: auto; height: auto; background: none !important; box-shadow: none; color: var(--et-text); }
               html[data-et-design="bosgroen"] ${C} .et-link em { font-style: normal; font-weight: 600; }
               html[data-et-design="bosgroen"] ${C} .et-today .et-today-title { font-size: 0; } html[data-et-design="bosgroen"] ${C} .et-today .et-today-title::before { content: "Rooster"; font-size: 15px; }
@@ -1277,7 +1279,7 @@
               html[data-et-design="bosgroen"] ${C} .et-tl-range { display: block; order: -1; color: var(--et-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
               html[data-et-design="bosgroen"] ${C} .et-tl-loc { display: block; color: var(--et-muted); font-style: normal; font-size: 12px; }
               html[data-et-design="bosgroen"] ${C} .et-tl li.is-current { background: transparent; box-shadow: inset 3px 0 0 #c4f1d3; padding-left: 10px; }
-              @media (max-width: 1100px) { html[data-et-design="bosgroen"] ${C} .et-hello, html[data-et-design="bosgroen"] ${C} .et-now, html[data-et-design="bosgroen"] ${C} .et-today, html[data-et-design="bosgroen"] ${C} .et-todo, html[data-et-design="bosgroen"] ${C} .et-timer, html[data-et-design="bosgroen"] ${C} .et-calc { grid-column: span 12; } }
+              @media (max-width: 1100px) { html[data-et-design="bosgroen"] ${C} :is(.et-hello, .et-now, .et-today, .et-todo, .et-timer, .et-calc) { grid-column: 1 / -1 !important; } }
 
               /* Letterbord: begroeting als letters op een bord */
               html[data-et-design="letterbord"] ${C} .et-card { border-radius: 8px; box-shadow: none; background: var(--et-surface); }

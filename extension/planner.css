@@ -1,0 +1,43 @@
+/* Keep the original agenda measurable for the portal's positioning code. */
+html.et-compact-agenda body:has(.agenda) #et-planner[data-day] + .agenda {
+  position: absolute !important;
+  inset-inline: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  border: none !important;
+}
+#et-planner { display:block; min-width:0; width:100%; flex:1 0 100%; }
+@media(min-width:960px) {
+  :root body:has(#et-planner) nav.navigation.navigation--student {
+    --et-nav-on: #f4f8ef;
+    --et-nav-on-variant: #c4d6d3;
+    --et-nav-active: #c4f4ce;
+    --et-nav-active-icon: #153f39;
+    --et-nav-island: #325550;
+    background: #103c38 !important;
+    border-radius: 0 26px 26px 0 !important;
+    border: 0 !important;
+    margin: 0 !important;
+    height: 100dvh !important;
+    box-shadow: none !important;
+    color: #f4f8ef !important;
+  }
+  :root body:has(#et-planner) nav.navigation.navigation--student .navigation-header {
+    padding: 32px 26px 20px !important;
+  }
+  :root body:has(#et-planner) nav.navigation.navigation--student .navigation-header--title {
+    font: 600 26px/1.3 Georgia,serif !important;
+    color: #f4f8ef !important;
+  }
+  :root body:has(#et-planner) nav.navigation.navigation--student .navigation-items--main > li:is(.active,.is-selected,.is-active) > a,
+  :root body:has(#et-planner) nav.navigation.navigation--student .navigation-items--main > li > a[aria-current=page] {
+    color: #103c38 !important;
+    box-shadow:none !important;
+  }
+  :root body:has(#et-planner) nav.navigation.navigation--student .navigation-items--main > li > a {
+    border-radius: 24px !important;
+    height: 46px !important;
+  }
+}
