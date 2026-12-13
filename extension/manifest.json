@@ -85,5 +85,16 @@
       "run_at": "document_start",
       "all_frames": true
     }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/fraunces.woff2"
+      ],
+      "matches": [
+        "https://*.educus.nl/*",
+        "https://*.eduarte.nl/*"
+      ]
+    }
   ]
 }
