@@ -1,6 +1,7 @@
 <script setup>
 import SwitchInput from "../components/SwitchInput.vue";
 import ColorSwatches from "../components/ColorSwatches.vue";
+import DesignPicker from "../components/DesignPicker.vue";
 import MaterialTextField from "../components/MaterialTextField.vue";
 import MaterialSlider from "../components/MaterialSlider.vue";
 import { presets } from "../themePresets.js";
@@ -20,7 +21,10 @@ function applyPreset(preset) {
 <template>
   <p class="note">Kies hoe Eduarte eruitziet. Je instellingen blijven in deze browser.</p>
 
-  <div class="section-label">Thema's</div>
+  <div class="section-label">Design</div>
+  <DesignPicker :state="s" />
+
+  <div class="section-label">Kleurthema</div>
   <div class="preset-grid">
     <button v-for="p in presets" :key="p.key" class="preset"
       :class="{ selected: p.key === s.eduarteThemePreset && !s.eduarteCustomTheme, special: p.special }"

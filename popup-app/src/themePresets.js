@@ -21,3 +21,14 @@ export const accentNames = { "#2563eb": "Blauw", "#10b981": "Groen", "#f97316": 
 export function findPreset(key) {
   return presets.find((p) => p.key === key) || presets[0];
 }
+
+// Designs: de vorm van Eduarte. Elk design heeft eigen kleuren, die je daarna met een thema kunt vervangen.
+export const designs = [
+  { key: "standaard", name: "Standaard", note: "Rustig en strak", preset: null },
+  { key: "vertrekbord", name: "Vertrekbord", note: "Lessen als stationsbord", preset: { key: "vertrekbord", dark: false, accent: "#0b2a6f", bg: "#f3f4f7", surface: "#ffffff", text: "#0b1f4d", border: "#dfe3ec" } },
+  { key: "rooster", name: "Rooster", note: "Je dag als tijdlijn", preset: { key: "rooster", dark: false, accent: "#2f5bd3", bg: "#f4f5f7", surface: "#ffffff", text: "#1b2230", border: "#e3e6eb" } },
+  { key: "markeerstift", name: "Markeerstift", note: "Wit, het belangrijkste gemarkeerd", preset: { key: "markeerstift", dark: false, accent: "#111111", bg: "#ffffff", surface: "#ffffff", text: "#111111", border: "#e6e6e6" } },
+  { key: "letterbord", name: "Letterbord", note: "Begroeting als letterbord", preset: { key: "letterbord", dark: true, accent: "#ffcf3f", bg: "#111111", surface: "#181818", text: "#f2efe8", border: "#2a2a2a" } },
+  { key: "gymzaal", name: "Gymzaal", note: "Je dag als gekleurde lijn", preset: { key: "gymzaal", dark: true, accent: "#f5c518", bg: "#1f2a27", surface: "#26322e", text: "#eef2ef", border: "#33413c" } },
+  { key: "postits", name: "Post-its", note: "Huiswerk als briefjes", preset: { key: "postits", dark: true, accent: "#8ab4ff", bg: "#26282c", surface: "#2f3237", text: "#eceef1", border: "#3a3d43" } },
+];

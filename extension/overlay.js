@@ -1094,7 +1094,6 @@
                 overflow: hidden;
                 padding: 24px 26px;
                 background: var(--et-surface);
-                border-left: 4px solid var(--et-accent);
               }
               ${C} .et-hello small { color: var(--et-muted); font-size: 13px; font-weight: 500; }
               ${C} .et-hello small::first-letter { text-transform: uppercase; }
@@ -1225,6 +1224,68 @@
               ${C} .et-tl small { display: block; overflow: hidden; color: var(--et-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
               ${C} .et-tl-foot { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0 4px; padding: 5px 11px; border-radius: 99px; background: color-mix(in srgb, var(--et-ok) 12%, transparent); color: var(--et-ok); font-size: 12px; font-weight: 600; }
               ${C} .et-tl-foot[hidden] { display: none; }
+
+              /* ---- Designs: het kenmerk van elk design op de startpagina ---- */
+              ${C} .et-daybar, ${C} .et-tl-loc, ${C} .et-tl-state { display: none; }
+
+              /* Letterbord: begroeting als letters op een bord */
+              html[data-et-design="letterbord"] ${C} .et-card { border-radius: 8px; box-shadow: none; background: var(--et-surface); }
+              html[data-et-design="letterbord"] ${C} .et-hello { background: repeating-linear-gradient(180deg, var(--et-surface) 0 7px, color-mix(in srgb, var(--et-text) 7%, var(--et-surface)) 7px 9px); }
+              html[data-et-design="letterbord"] ${C} .et-hello h2, html[data-et-design="letterbord"] ${C} .et-now h4 { font-family: "Bahnschrift SemiCondensed", "Bahnschrift", "Archivo Narrow", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+              html[data-et-design="letterbord"] ${C} .et-hello h2 span { color: var(--et-accent); }
+              html[data-et-design="letterbord"] ${C} .et-label { font-family: "Bahnschrift SemiCondensed", "Bahnschrift", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .14em; }
+
+              /* Rooster: vandaag als tijdlijn, hoogte per lesduur */
+              html[data-et-design="rooster"] ${C} .et-card { border-radius: 8px; box-shadow: none; }
+              html[data-et-design="rooster"] ${C} .et-tl { gap: 4px; }
+              html[data-et-design="rooster"] ${C} .et-tl li { grid-template-columns: 48px minmax(0, 1fr); align-items: start; min-height: calc(var(--dur, 1) * 52px); padding: 8px 12px; border-radius: 6px; background: color-mix(in srgb, var(--et-text) 5%, transparent); }
+              html[data-et-design="rooster"] ${C} .et-tl li::after, html[data-et-design="rooster"] ${C} .et-tl i { display: none; }
+              html[data-et-design="rooster"] ${C} .et-tl li.is-current { background: var(--et-accent-soft); box-shadow: inset 0 0 0 2px var(--et-accent); }
+
+              /* Gymzaal: je dag als gekleurde lijn, kaarten met een lijn bovenaan */
+              html[data-et-design="gymzaal"] ${C} .et-card { border-radius: 8px; box-shadow: none; border-top: 3px solid var(--et-accent); }
+              html[data-et-design="gymzaal"] ${C} .et-hello h2, html[data-et-design="gymzaal"] ${C} .et-now h4 { font-family: "Bahnschrift SemiCondensed", "Bahnschrift", "Arial Narrow", sans-serif; font-weight: 700; letter-spacing: 0; }
+              html[data-et-design="gymzaal"] ${C} .et-daybar { display: block; margin: 0 0 16px; }
+              html[data-et-design="gymzaal"] ${C} .et-daybar-track { position: relative; height: 10px; }
+              html[data-et-design="gymzaal"] ${C} .et-daybar-track span { position: absolute; top: 0; height: 10px; border-radius: 2px; background: var(--c); }
+              html[data-et-design="gymzaal"] ${C} .et-daybar-track span.is-past { opacity: .35; }
+              html[data-et-design="gymzaal"] ${C} .et-daybar-track b { position: absolute; top: -6px; width: 2px; height: 22px; background: var(--et-text); }
+              html[data-et-design="gymzaal"] ${C} .et-daybar-row { display: flex; justify-content: space-between; margin-top: 6px; color: var(--et-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+              /* Vertrekbord: vandaag als stationsbord met lokaal en status */
+              html[data-et-design="vertrekbord"] ${C} .et-card { border-radius: 8px; box-shadow: none; }
+              html[data-et-design="vertrekbord"] ${C} .et-today { background: var(--et-accent); color: #fff; border: 0; }
+              html[data-et-design="vertrekbord"] ${C} .et-today .et-label, html[data-et-design="vertrekbord"] ${C} .et-today .et-label a { color: color-mix(in srgb, #fff 75%, transparent) !important; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl { gap: 0; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl li { grid-template-columns: 56px minmax(0, 1fr) auto 78px; gap: 12px; padding: 10px 6px; border-radius: 0; border-top: 1px solid color-mix(in srgb, #fff 14%, transparent); }
+              html[data-et-design="vertrekbord"] ${C} .et-tl li::after, html[data-et-design="vertrekbord"] ${C} .et-tl i, html[data-et-design="vertrekbord"] ${C} .et-tl small { display: none; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl time, html[data-et-design="vertrekbord"] ${C} .et-tl strong { color: #fff; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl li.is-past { opacity: .5; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl li.is-current { background: color-mix(in srgb, #fff 10%, transparent); }
+              html[data-et-design="vertrekbord"] ${C} .et-tl li.is-current time, html[data-et-design="vertrekbord"] ${C} .et-tl li.is-current .et-tl-state { color: #ffcc1f; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl-loc { display: inline-block; min-width: 48px; padding: 1px 8px; border-radius: 4px; background: #fff; color: var(--et-accent); font-style: normal; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl-loc:empty { visibility: hidden; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl-state { display: block; color: color-mix(in srgb, #fff 75%, transparent); font-size: 12px; font-weight: 600; text-align: right; }
+              html[data-et-design="vertrekbord"] ${C} .et-tl-foot { background: color-mix(in srgb, #fff 12%, transparent); color: #fff; }
+
+              /* Post-its: huiswerk als briefjes */
+              html[data-et-design="postits"] ${C} .et-card { border: 0; border-radius: 14px; box-shadow: none; }
+              html[data-et-design="postits"] ${C} .et-todo-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+              html[data-et-design="postits"] ${C} .et-todo-list li { align-items: flex-start; min-height: 120px; padding: 14px; border-radius: 2px; background: #ffd84a; color: #2a2300; box-shadow: 0 6px 14px rgba(0,0,0,.22); }
+              html[data-et-design="postits"] ${C} .et-todo-list li:nth-child(3n+2) { background: #a7e3b8; color: #10301b; }
+              html[data-et-design="postits"] ${C} .et-todo-list li:nth-child(3n+3) { background: #ffb8c8; color: #3a0f1a; }
+              html[data-et-design="postits"] ${C} .et-todo-list li:nth-child(odd) { transform: rotate(-1deg); }
+              html[data-et-design="postits"] ${C} .et-todo-list li:nth-child(even) { transform: rotate(.8deg); }
+              html[data-et-design="postits"] ${C} .et-todo-list li label { color: inherit; font-weight: 600; }
+              html[data-et-design="postits"] ${C} .et-todo-list li.is-done label { color: inherit; opacity: .55; }
+              html[data-et-design="postits"] ${C} .et-todo-list button { color: inherit; }
+              @media (prefers-reduced-motion: reduce) { html[data-et-design="postits"] ${C} .et-todo-list li { transform: none; } }
+
+              /* Markeerstift: het belangrijkste gemarkeerd */
+              html[data-et-design="markeerstift"] ${C} .et-card { border-radius: 4px; box-shadow: none; }
+              html[data-et-design="markeerstift"] ${C} .et-hello h2 { font-weight: 800; }
+              html[data-et-design="markeerstift"] ${C} .et-hello h2 span, html[data-et-design="markeerstift"] ${C} .et-now.is-live h4, html[data-et-design="markeerstift"] ${C} .et-tl li.is-current strong { color: #111111; background: linear-gradient(transparent 50%, #fff176 50%); }
+              html[data-et-design="markeerstift"] ${C} .et-label { color: var(--et-text); text-transform: uppercase; letter-spacing: .06em; padding-bottom: 8px; border-bottom: 2px solid var(--et-text); }
               ${C} .et-empty { color: var(--et-muted); }
 
               /* Timer */
@@ -1403,6 +1464,7 @@
             ${showToday ? `
               <section class="et-card et-today">
                 <h3 class="et-label">${icon("list")} <span class="et-today-title">Vandaag</span> <a href="/agenda">Hele week ${icon("arrow")}</a></h3>
+                <div class="et-daybar" aria-hidden="true"></div>
                 <ul class="et-tl"><li class="et-empty" style="display:block">Lessen laden…</li></ul>
                 <div class="et-tl-foot" hidden></div>
               </section>
@@ -1496,8 +1558,23 @@
               const name = new Intl.DateTimeFormat("nl-NL", { weekday: "long" }).format(d);
               return name.charAt(0).toUpperCase() + name.slice(1);
             };
-            const row = (l, state) => `<li class="${state}"><time>${Agenda.formatTime(l.start)}</time><i style="color:${Agenda.courseColor(l.title)}"></i>`
-              + `<div><strong title="${escapeHtml(l.subject)}">${escapeHtml(l.title)}</strong><small>${escapeHtml(metaOf(l))} · tot ${Agenda.formatTime(l.end)}</small></div></li>`;
+            const stateText = { "is-past": "Geweest", "is-current": "Nu" };
+            const row = (l, state) => `<li class="${state}" style="--dur:${Math.max(0.25, l.end - l.start).toFixed(2)}"><time>${Agenda.formatTime(l.start)}</time><i style="color:${Agenda.courseColor(l.title)}"></i>`
+              + `<div><strong title="${escapeHtml(l.subject)}">${escapeHtml(l.title)}</strong><small>${escapeHtml(metaOf(l))} · tot ${Agenda.formatTime(l.end)}</small></div>`
+              + `<em class="et-tl-loc">${escapeHtml(l.location || "")}</em><span class="et-tl-state">${stateText[state] || ""}</span></li>`;
+            const dayBarEl = container.querySelector(".et-daybar");
+            // Je schooldag als één balk met een stuk per les (zichtbaar in het Gymzaal-design)
+            const renderDayBar = (lessons, now) => {
+              if (!dayBarEl) return;
+              if (!lessons.length) { dayBarEl.innerHTML = ""; return; }
+              const from = lessons[0].start;
+              const to = lessons[lessons.length - 1].end;
+              const span = Math.max(0.5, to - from);
+              const pos = (h) => `${(((h - from) / span) * 100).toFixed(2)}%`;
+              const parts = lessons.map((l) => `<span class="${l.end <= now ? "is-past" : (l.start <= now ? "is-current" : "")}" style="left:${pos(l.start)};width:calc(${pos(l.end)} - ${pos(l.start)} - 3px);--c:${Agenda.courseColor(l.title)}"></span>`).join("");
+              const marker = now > from && now < to ? `<b style="left:${pos(now)}"></b>` : "";
+              dayBarEl.innerHTML = `<div class="et-daybar-track">${parts}${marker}</div><div class="et-daybar-row"><span>${Agenda.formatTime(from)}</span><span>${Agenda.formatTime(to)}</span></div>`;
+            };
 
             // Kaart rechtsboven: de les van nu, of anders de eerstvolgende les met aftelling
             const renderNow = (current, next, nextLabel, minutesUntil) => {
@@ -1561,6 +1638,7 @@
               } else {
                 if (titleEl) titleEl.textContent = "Vandaag";
                 listEl.innerHTML = lessons.map((l) => row(l, l.end <= now ? "is-past" : (l.start <= now ? "is-current" : ""))).join("");
+                renderDayBar(lessons, now);
                 const last = lessons[lessons.length - 1];
                 footEl.hidden = false;
                 footEl.innerHTML = last.end <= now ? `${icon("check")} Klaar voor vandaag` : `${icon("check")} Vrij vanaf ${Agenda.formatTime(last.end)}`;

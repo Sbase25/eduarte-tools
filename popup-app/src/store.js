@@ -16,10 +16,11 @@ const KEYS = [
   "eduarteAnimationSpeed", "eduarteGradesEnabled", "eduarteGradeMinimum", "eduarteGradeMaximum",
   "eduartePassThreshold", "eduarteShortcutKeysEnabled", "eduarteShortcuts", "eduarteBadgeEnabled",
   "eduartePortalLayoutEnabled", "eduarteContextMenuEnabled",
-  "eduarteTodayEnabled", "eduarteCompactAgenda",
+  "eduarteTodayEnabled", "eduarteCompactAgenda", "eduarteDesign",
 ];
 
 const DEFAULTS = {
+  eduarteDesign: "standaard",
   eduarteThemePreset: "dark",
   eduarteDarkMode: true,
   eduarteAccentColor: "#3b82f6",
