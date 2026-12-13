@@ -49,10 +49,10 @@
     dark: {
       dark: true,
       accent: "#3b82f6",
-      bg: "#111827",
-      surface: "#1f2937",
+      bg: "#191c22",
+      surface: "#232730",
       text: "#f9fafb",
-      border: "#374151",
+      border: "#353b46",
     },
     blue: {
       dark: true,
@@ -121,10 +121,10 @@
     light: {
       dark: false,
       accent: "#2563eb",
-      bg: "#f8fafc",
-      surface: "#ffffff",
+      bg: "#f6f5f1",
+      surface: "#fffefa",
       text: "#0f172a",
-      border: "#e2e8f0",
+      border: "#dedfdc",
     },
   };
 
@@ -1627,15 +1627,18 @@
       font-size: 11.5px !important;
     }
     body:has(.agenda) .agenda--days {
-      gap: 10px !important;
-      padding: 0 2px 4px 0 !important;
+      gap: 0 !important;
+      padding: 0 !important;
+      border-radius: 12px !important;
+      border: 1px solid ${border} !important;
     }
     body:has(.agenda) .agenda--day {
       overflow: hidden !important;
-      border: 1px solid color-mix(in srgb, ${border} 70%, transparent) !important;
-      border-radius: 26px !important;
+      border: 0 !important;
+      border-inline-end: 1px solid color-mix(in srgb, ${border} 70%, transparent) !important;
+      border-radius: 0 !important;
       background: ${surface} !important;
-      box-shadow: 0 1px 2px rgba(0,0,0,.14) !important;
+      box-shadow: none !important;
     }
     body:has(.agenda) .agenda--day ul:not(.dropdown--list),
     body:has(.agenda) .agenda--day:first-child ul:not(.dropdown--list) {
@@ -1647,18 +1650,19 @@
         transparent 0, transparent 63px,
         color-mix(in srgb, ${border} 45%, transparent) 63px, color-mix(in srgb, ${border} 45%, transparent) 64px) !important;
     }
-    /* Dagkop: weekdag klein, datum groot */
+    /* Weekdag en datum op één regel */
     body:has(.agenda) .agenda--day > .lead,
     body:has(.agenda) .agenda--day > .lead[data-et-day] {
       height: 64px !important;
-      flex-direction: column !important;
-      gap: 1px !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
       border: 0 !important;
     }
     body:has(.agenda) .agenda--day > .lead .et-dnum {
       min-width: 34px !important;
       height: 30px !important;
-      font-size: 20px !important;
+      font-size: 16px !important;
       letter-spacing: -.02em !important;
     }
     body:has(.agenda) .agenda--day > .lead .et-dmon {
@@ -1680,8 +1684,9 @@
       margin: 1px 0 0 !important;
       padding: 8px 12px !important;
       border: 0 !important;
-      border-radius: 16px !important;
-      background: color-mix(in srgb, var(--et-course, ${accent}) 30%, ${surface}) !important;
+      border-inline-start: 3px solid var(--et-course, ${accent}) !important;
+      border-radius: 7px !important;
+      background: color-mix(in srgb, var(--et-course, ${accent}) 14%, ${surface}) !important;
     }
     body:has(.agenda) .agenda--day li.agenda--course:hover > div {
       border-radius: 22px !important;
@@ -1694,12 +1699,12 @@
       border-radius: 12px !important;
     }
     body:has(.agenda) .agenda--day li.agenda--course .is-subject {
-      color: color-mix(in srgb, var(--et-course, ${accent}) 45%, ${text}) !important;
+      color: color-mix(in srgb, var(--et-course, ${accent}) 18%, ${text}) !important;
       font-size: 14px !important;
-      font-weight: 800 !important;
+      font-weight: 650 !important;
     }
     body:has(.agenda) .agenda--day li.et-past {
-      opacity: .5 !important;
+      opacity: .76 !important;
     }
     body:has(.agenda) .agenda--day ul:not(.dropdown--list) > li.et-now-line::before {
       left: -2px !important;
@@ -2243,27 +2248,18 @@
       --et-nav-island: color-mix(in srgb, ${surface} 91%, ${text} 9%);
       --et-nav-on: ${text};
       --et-nav-on-variant: color-mix(in srgb, ${text} 72%, transparent);
-      --et-nav-active: color-mix(in srgb, ${accent} 26%, ${surface});
+      --et-nav-active: color-mix(in srgb, ${accent} 15%, ${surface});
       --et-nav-active-icon: color-mix(in srgb, ${accent} 82%, ${text});
-      --et-nav-spring: cubic-bezier(.34, 1.45, .64, 1);
+      --et-nav-spring: ease-out;
       box-sizing: border-box !important;
       height: calc(100vh - 20px) !important;
       margin: 10px 0 10px 10px !important;
       border: 1px solid color-mix(in srgb, ${text} 7%, transparent) !important;
-      border-radius: 28px !important;
+      border-radius: 10px !important;
       background: var(--et-nav-container) !important;
-      box-shadow: 0 16px 40px -16px rgba(0,0,0,.5) !important;
+      box-shadow: 0 3px 12px rgb(18 26 40 / 6%) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-    }
-
-    /* Echte veer (met een klein beetje doorschieten) waar de browser linear() kent */
-    @supports (transition-timing-function: linear(0, 1)) {
-      nav.navigation,
-      nav.navigation.navigation--student,
-      .sidebar {
-        --et-nav-spring: linear(0, .13 6.2%, .397 12.5%, .671 18.8%, .885 25%, 1.019 31.2%, 1.082 37.5%, 1.094 43.8%, 1.079 50%, 1.052 56.2%, 1.027 62.5%, 1.008 68.8%, .997 75%, .992 81.2%, .993 93.8%, 1);
-      }
     }
 
     ${NAV} .navigation-header {
@@ -2286,20 +2282,20 @@
       color: var(--et-nav-on) !important;
     }
 
-    /* Logo in een geschulpte Material-vorm; draait een slag bij aanwijzen */
+    /* Schoollogo */
     ${NAV} .navigation-header--logo :is(img, svg) {
       box-sizing: border-box !important;
       width: 44px !important;
       height: 44px !important;
       padding: 9px !important;
       background: var(--et-nav-island) !important;
-      clip-path: ${scallopedShape()} !important;
+      border-radius: 10px !important;
       filter: none !important;
-      transition: transform 700ms var(--et-nav-spring) !important;
+      transition: transform 170ms var(--et-nav-spring) !important;
     }
 
     ${NAV} .navigation-header--logo:hover :is(img, svg) {
-      transform: rotate(60deg) !important;
+      transform: scale(1.03) !important;
     }
 
     /* Sluitknop van het menu op smalle schermen */
@@ -2388,7 +2384,7 @@
     ${NAV} ${LIST}::before {
       display: block !important;
       padding: 8px 16px 6px !important;
-      color: color-mix(in srgb, var(--et-nav-on) 52%, transparent) !important;
+      color: color-mix(in srgb, var(--et-nav-on) 74%, transparent) !important;
       font-size: 12px !important;
       font-weight: 600 !important;
       line-height: 16px !important;
@@ -2406,8 +2402,10 @@
       margin: auto 8px 8px !important;
       padding: 0 !important;
       border: 0 !important;
-      border-radius: 22px !important;
-      background: var(--et-nav-island) !important;
+      border-radius: 10px !important;
+      background: transparent !important;
+      border-top: 1px solid var(--et-nav-island) !important;
+      border-radius: 0 !important;
     }
 
     ${NAV} .navigation-footer ul {
@@ -2471,7 +2469,7 @@
       color: var(--et-nav-on) !important;
     }
 
-    /* Menu-item: pil van 48px; de kleur zit in ::before zodat die los van de tekst kan bewegen */
+    /* Menu-item: pil van 42px; de kleur zit in ::before zodat die los van de tekst kan bewegen */
     ${ITEM} {
       position: relative !important;
       isolation: isolate !important;
@@ -2480,13 +2478,13 @@
       gap: 12px !important;
       box-sizing: border-box !important;
       width: 100% !important;
-      height: 48px !important;
-      min-height: 48px !important;
+      height: 42px !important;
+      min-height: 42px !important;
       margin: 0 !important;
       padding: 0 20px 0 16px !important;
       overflow: hidden !important;
       border: 0 !important;
-      border-radius: 24px !important;
+      border-radius: 10px !important;
       background: transparent !important;
       box-shadow: none !important;
       color: var(--et-nav-on-variant) !important;
@@ -2495,7 +2493,7 @@
       line-height: 20px !important;
       white-space: nowrap !important;
       transform: none !important;
-      transition: border-radius 260ms var(--et-nav-spring), color 150ms linear !important;
+      transition: border-radius 170ms var(--et-nav-spring), color 150ms linear !important;
       -webkit-tap-highlight-color: transparent !important;
     }
 
@@ -2503,7 +2501,7 @@
       height: 44px !important;
       min-height: 44px !important;
       padding: 0 16px 0 14px !important;
-      border-radius: 22px !important;
+      border-radius: 10px !important;
     }
 
     ${ITEM}::before {
@@ -2530,9 +2528,9 @@
     ${ITEM}:active::before { opacity: .12; }
 
     ${ITEM} > :is(svg, i) {
-      flex: 0 0 24px !important;
-      width: 24px !important;
-      height: 24px !important;
+      flex: 0 0 20px !important;
+      width: 20px !important;
+      height: 20px !important;
       margin: 0 !important;
       overflow: visible !important;
     }
@@ -2541,7 +2539,7 @@
       color: inherit !important;
       filter: none !important;
       transform: none !important;
-      transition: transform 320ms var(--et-nav-spring) !important;
+      transition: transform 170ms var(--et-nav-spring) !important;
     }
 
     ${ITEM}:hover :is(svg, i, .icon) { transform: scale(1.1) !important; }
@@ -2559,7 +2557,7 @@
     ${SELECTED}::before {
       background: var(--et-nav-active);
       opacity: 1;
-      animation: et-nav-indicator 460ms var(--et-nav-spring) both;
+      animation: et-nav-indicator 170ms var(--et-nav-spring) both;
     }
 
     ${SELECTED}:hover::before {
@@ -2570,6 +2568,15 @@
     ${SELECTED} :is(svg, i, .icon) {
       color: var(--et-nav-active-icon) !important;
       transform: none !important;
+    }
+
+    ${NAV} .navigation-items--main > li:is(.is-selected, .is-active, .active) > a,
+    ${NAV} .navigation-items--main > li > a[aria-current="page"] {
+      box-shadow: inset 3px 0 var(--et-nav-active-icon) !important;
+    }
+    ${ITEM}:focus-visible {
+      outline: 2px solid var(--et-nav-active-icon) !important;
+      outline-offset: 1px !important;
     }
 
     @keyframes et-nav-indicator {
@@ -2810,10 +2817,10 @@
     const useCustom = s.custom && s.custom.bg && s.customEnabled;
     const isDark = useCustom ? !!s.dark : (s.preset ? presetConfig.dark : !!s.dark);
 
-    const effectiveBg = useCustom ? s.custom.bg : (s.preset ? presetConfig.bg : (isDark ? "#111827" : "#f8fafc"));
-    const effectiveSurface = useCustom ? s.custom.surface : (s.preset ? presetConfig.surface : (isDark ? "#1f2937" : "#ffffff"));
+    const effectiveBg = useCustom ? s.custom.bg : (s.preset ? presetConfig.bg : (isDark ? "#191c22" : "#f6f5f1"));
+    const effectiveSurface = useCustom ? s.custom.surface : (s.preset ? presetConfig.surface : (isDark ? "#232730" : "#fffefa"));
     const effectiveText = useCustom ? s.custom.text : (s.preset ? presetConfig.text : (isDark ? "#f9fafb" : "#0f172a"));
-    const effectiveBorder = useCustom ? s.custom.border : (s.preset ? presetConfig.border : (isDark ? "#374151" : "#e2e8f0"));
+    const effectiveBorder = useCustom ? s.custom.border : (s.preset ? presetConfig.border : (isDark ? "#353b46" : "#dedfdc"));
     const effectiveAccent = s.accent || (s.preset ? presetConfig.accent : "#2563eb");
 
     const themeColors = {
@@ -2882,6 +2889,141 @@
 
     if (GLASS_BACKDROPS[presetKey] && !useCustom && !hasWallpaper) {
       css += buildAuroraCSS(effectiveAccent, GLASS_BACKDROPS[presetKey]);
+    }
+
+    if (s.modern !== false) {
+      const W = "#eduarte-tools-widgets-container";
+      css += `
+      :root {
+        --et-page: ${effectiveBg};
+        --et-paper: ${effectiveSurface};
+        --et-ink: ${effectiveText};
+        --et-edge: ${effectiveBorder};
+        --et-brand: ${effectiveAccent};
+        --et-radius: 12px;
+      }
+      :is(.card, .container-card, .result-overview, .result-overview--table, .agenda-filter) {
+        border-radius: var(--et-radius) !important;
+        box-shadow: none !important;
+      }
+      .result-overview--table > :is(thead, tbody) > tr > :is(td, th) {
+        padding-block: 12px !important;
+        font-variant-numeric: tabular-nums;
+      }
+      .result-overview--table > thead > tr > th {
+        text-transform: none !important;
+        letter-spacing: normal !important;
+        color: color-mix(in srgb, var(--et-ink) 75%, var(--et-paper)) !important;
+      }
+      :root ${W} {
+        --et-muted: color-mix(in srgb, var(--et-ink) 72%, var(--et-paper));
+        --et-line: var(--et-edge);
+        --et-accent: var(--et-brand);
+        --et-surface: var(--et-paper);
+        --et-text: var(--et-ink);
+        gap: 16px;
+        ${!s.font || s.font === "default" ? "font-family: Inter, system-ui, sans-serif;" : ""}
+      }
+      :root ${W} .et-card {
+        min-width: 0;
+        border: 1px solid var(--et-line);
+        border-radius: var(--et-radius);
+        box-shadow: none;
+        animation: none;
+      }
+      :root ${W} .et-hello {
+        grid-column: 1 / -1;
+        padding: 8px 0;
+        background: transparent;
+        border: none;
+        flex-flow: row wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      :root ${W} .et-hello h2 { font-size: clamp(24px, 3vw, 30px); }
+      :root ${W} .et-hello h2 span { color: inherit; }
+      :root ${W} .et-now {
+        background: color-mix(in srgb, var(--et-accent) 7%, var(--et-paper));
+        justify-content: center;
+        padding: 22px;
+      }
+      :root ${W} .et-now h4 { font-size: 25px; overflow-wrap: anywhere; }
+      :root ${W} .et-label { font-size: 15px; letter-spacing: normal; text-transform: none; }
+      :root ${W} .et-links { padding: 8px; }
+      :root ${W} .et-link, :root ${W} .et-tl li { border-radius: 9px; }
+      :root ${W} .et-link span { box-shadow: none; border-radius: 9px; }
+      :root ${W} .et-link:hover { transform: none; background: var(--et-surface-2); }
+      :root ${W} .et-tl li.is-current { background: var(--et-accent-soft); }
+      :root ${W} .et-tl li.is-past { opacity: .8; }
+      :root ${W} :is(a, button, input):focus-visible {
+        outline: 2px solid var(--et-accent) !important;
+        outline-offset: 2px;
+      }
+      :root ${W} .et-ring .et-ring-fg { stroke: var(--et-brand); filter: none; }
+      :root ${W} .et-ring circle { stroke-width: 6; }
+      :root ${W} :is(.et-primary, .et-ghost, .et-seg button, .et-fields input, .et-todo-form input, .et-need) {
+        border-radius: 10px;
+        box-shadow: none;
+      }
+      :root ${W} :is(.et-fields input, .et-todo-form input):not(.is-invalid):not(:focus) {
+        background: var(--et-page);
+        border: 1px solid var(--et-edge);
+      }
+      :root ${W} .et-need { background: var(--et-accent-soft); }
+      :root ${W} .et-need b { color: color-mix(in srgb, var(--et-brand) 65%, var(--et-ink)); }
+      :root ${W} .et-link em { overflow-wrap: anywhere; }
+      :root ${W} .et-link.is-add span { color: var(--et-ink); }
+      :root ${W} .et-ig > span { background: var(--et-brand); }
+
+      @media (min-width: 1080px) {
+        :root ${W} .et-now { grid-column: span 5; }
+        :root ${W} .et-today { grid-column: span 7; }
+        :root ${W} .et-timer, :root ${W} .et-calc { grid-column: span 6; }
+        :root ${W}:has(.et-today):has(.et-links) .et-now {
+          grid-column: 1 / 6;
+          grid-row: 2;
+        }
+        :root ${W}:has(.et-today) .et-links {
+          grid-column: 1 / 6;
+          grid-row: 3;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 4px;
+        }
+        :root ${W}:has(.et-links) .et-today {
+          grid-column: 6 / -1;
+          grid-row: 2 / 4;
+        }
+        :root ${W}:has(.et-today) .et-link {
+          min-width: 0;
+          padding: 6px 0;
+          gap: 5px;
+        }
+        :root ${W} .et-link span {
+          width: 32px;
+          height: 32px;
+          background: color-mix(in srgb, var(--tile, var(--et-brand)) 14%, var(--et-paper));
+          color: color-mix(in srgb, var(--tile, var(--et-brand)) 66%, var(--et-ink));
+        }
+        :root ${W} .et-link em { font-size: 11px; }
+        :root ${W} .et-now .et-progress { padding-top: 18px; }
+        :root ${W} .et-tl li { padding-block: 12px; }
+        :root ${W} .et-tl time { font-size: 13px; }
+        :root ${W} .et-tl strong { font-size: 15px; }
+        :root ${W} .et-tl small { font-size: 13px; }
+        :root ${W} .et-now .et-tag { color: var(--et-ink); }
+        :root ${W} .et-tl-foot { color: var(--et-ink); }
+
+
+        :root ${W} :is(.et-timer, .et-calc, .et-todo) { order: 2; }
+        :root ${W} .et-ig { order: 3; }
+      }
+      @media (max-width: 1079px) {
+        :root ${W} :is(.et-now, .et-today) { grid-column: 1 / -1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ${W} *, ${W} *::before { animation-duration: 0s !important; transition: none !important; }
+      }
+      `;
     }
 
     return css;
