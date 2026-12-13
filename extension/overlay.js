@@ -1226,9 +1226,13 @@
               ${C} .et-tl-foot[hidden] { display: none; }
 
               /* ---- Designs: het kenmerk van elk design op de startpagina ---- */
-              ${C} .et-daybar, ${C} .et-tl-loc, ${C} .et-tl-state { display: none; }
+              ${C} .et-daybar, ${C} .et-tl-loc, ${C} .et-tl-state, ${C} .et-tl-range, ${C} .et-week, ${C} .et-week-sum { display: none; }
 
               /* Bosgroen: rustig, grote koppen met schreven, de les van nu in een donkergroen blok */
+              html[data-et-design="bosgroen"][data-et-scheme="dark"] ${C} { --et-accent: #c4f1d3; --et-accent-2: #c4f1d3; --et-on-accent: #0e3b33; --et-accent-soft: color-mix(in srgb, #c4f1d3 18%, transparent); }
+              html[data-et-design="bosgroen"]:not([data-et-scheme="dark"]) ${C} { --et-accent: #0e3b33; --et-accent-2: #0e3b33; --et-on-accent: #c4f1d3; --et-accent-soft: color-mix(in srgb, #0e3b33 12%, transparent); }
+              html[data-et-design="bosgroen"] ${C} :is(.et-primary, .et-todo-form button, .et-seg .is-on) { background: var(--et-accent); color: var(--et-on-accent); border-radius: 99px; }
+              html[data-et-design="bosgroen"] ${C} .et-ring .et-ring-fg { stroke: var(--et-accent); filter: none; }
               html[data-et-design="bosgroen"] ${C} .et-card { border-radius: 20px; border: 1px solid var(--et-line); box-shadow: none; background: var(--et-surface); }
               html[data-et-design="bosgroen"] ${C} .et-card:hover { border-color: var(--et-line); }
               html[data-et-design="bosgroen"] ${C} .et-hello { border: 0; background: transparent; padding-left: 4px; }
@@ -1252,7 +1256,28 @@
               html[data-et-design="bosgroen"] ${C} .et-tl i { width: 10px; height: 10px; border: 0; box-shadow: none; }
               html[data-et-design="bosgroen"] ${C} .et-tl strong { text-transform: uppercase; font-size: 14px; font-weight: 700; letter-spacing: .01em; }
               html[data-et-design="bosgroen"] ${C} .et-tl li.is-current { background: color-mix(in srgb, #c4f1d3 45%, var(--et-surface)); }
-              html[data-et-design="bosgroen"] ${C} :is(.et-primary, .et-todo-form button) { border-radius: 99px; background: #0e3b33; color: #c4f1d3; }
+
+              html[data-et-design="bosgroen"] ${C} .et-ig { order: 0; } html[data-et-design="bosgroen"] ${C} .et-hello { order: 1; grid-column: span 7; } html[data-et-design="bosgroen"] ${C} .et-now { order: 2; } html[data-et-design="bosgroen"] ${C} .et-links { order: 3; }
+              html[data-et-design="bosgroen"] ${C} .et-today { order: 4; grid-column: span 6; } html[data-et-design="bosgroen"] ${C} .et-todo { order: 5; grid-column: span 6; } html[data-et-design="bosgroen"] ${C} .et-timer { order: 6; grid-column: span 6; } html[data-et-design="bosgroen"] ${C} .et-calc { order: 7; grid-column: span 6; }
+              html[data-et-design="bosgroen"] ${C} .et-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; border: 0; background: transparent; }
+              html[data-et-design="bosgroen"] ${C} .et-link { flex-direction: row; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--et-line); border-radius: 99px; background: var(--et-surface); }
+              html[data-et-design="bosgroen"] ${C} .et-link span { width: auto; height: auto; background: none !important; box-shadow: none; color: var(--et-text); }
+              html[data-et-design="bosgroen"] ${C} .et-link em { font-style: normal; font-weight: 600; }
+              html[data-et-design="bosgroen"] ${C} .et-today .et-today-title { font-size: 0; } html[data-et-design="bosgroen"] ${C} .et-today .et-today-title::before { content: "Rooster"; font-size: 15px; }
+              html[data-et-design="bosgroen"] ${C} .et-week-sum { display: block; margin: -6px 0 12px; color: var(--et-muted); }
+              html[data-et-design="bosgroen"] ${C} .et-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; margin-bottom: 10px; }
+              html[data-et-design="bosgroen"] ${C} .et-week button { display: grid; gap: 2px; justify-items: center; padding: 10px 4px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--et-text) 6%, transparent); color: var(--et-text); font: inherit; cursor: pointer; }
+              html[data-et-design="bosgroen"] ${C} .et-week button b { font-size: 18px; }
+              html[data-et-design="bosgroen"] ${C} .et-week button small { color: var(--et-muted); font-size: 12px; }
+              html[data-et-design="bosgroen"] ${C} .et-week button[aria-selected="true"] { background: #c4f1d3; color: #0e3b33; }
+              html[data-et-design="bosgroen"] ${C} .et-week button[aria-selected="true"] small { color: #0e3b33; }
+              html[data-et-design="bosgroen"] ${C} .et-week button:focus-visible { outline: 2px solid var(--et-accent); outline-offset: 2px; }
+              html[data-et-design="bosgroen"] ${C} .et-tl li { grid-template-columns: 96px minmax(0, 1fr) auto; padding: 10px 4px; border-radius: 0; }
+              html[data-et-design="bosgroen"] ${C} .et-tl li > time, html[data-et-design="bosgroen"] ${C} .et-tl li > i, html[data-et-design="bosgroen"] ${C} .et-tl small { display: none; }
+              html[data-et-design="bosgroen"] ${C} .et-tl-range { display: block; order: -1; color: var(--et-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+              html[data-et-design="bosgroen"] ${C} .et-tl-loc { display: block; color: var(--et-muted); font-style: normal; font-size: 12px; }
+              html[data-et-design="bosgroen"] ${C} .et-tl li.is-current { background: transparent; box-shadow: inset 3px 0 0 #c4f1d3; padding-left: 10px; }
+              @media (max-width: 1100px) { html[data-et-design="bosgroen"] ${C} .et-hello, html[data-et-design="bosgroen"] ${C} .et-now, html[data-et-design="bosgroen"] ${C} .et-today, html[data-et-design="bosgroen"] ${C} .et-todo, html[data-et-design="bosgroen"] ${C} .et-timer, html[data-et-design="bosgroen"] ${C} .et-calc { grid-column: span 12; } }
 
               /* Letterbord: begroeting als letters op een bord */
               html[data-et-design="letterbord"] ${C} .et-card { border-radius: 8px; box-shadow: none; background: var(--et-surface); }
@@ -1490,6 +1515,8 @@
             ${showToday ? `
               <section class="et-card et-today">
                 <h3 class="et-label">${icon("list")} <span class="et-today-title">Vandaag</span> <a href="/agenda">Hele week ${icon("arrow")}</a></h3>
+                <p class="et-week-sum"></p>
+                <div class="et-week" role="tablist" aria-label="Dagen van deze week"></div>
                 <div class="et-daybar" aria-hidden="true"></div>
                 <ul class="et-tl"><li class="et-empty" style="display:block">Lessen laden…</li></ul>
                 <div class="et-tl-foot" hidden></div>
@@ -1587,7 +1614,37 @@
             const stateText = { "is-past": "Geweest", "is-current": "Nu" };
             const row = (l, state) => `<li class="${state}" style="--dur:${Math.max(0.25, l.end - l.start).toFixed(2)}"><time>${Agenda.formatTime(l.start)}</time><i style="color:${Agenda.courseColor(l.title)}"></i>`
               + `<div><strong title="${escapeHtml(l.subject)}">${escapeHtml(l.title)}</strong><small>${escapeHtml(metaOf(l))} · tot ${Agenda.formatTime(l.end)}</small></div>`
-              + `<em class="et-tl-loc">${escapeHtml(l.location || "")}</em><span class="et-tl-state">${stateText[state] || ""}</span></li>`;
+              + `<em class="et-tl-loc">${escapeHtml(l.location || "")}</em><span class="et-tl-state">${stateText[state] || ""}</span>`
+              + `<span class="et-tl-range">${Agenda.formatTime(l.start)} – ${Agenda.formatTime(l.end)}</span></li>`;
+            const weekEl = container.querySelector(".et-week");
+            const weekSumEl = container.querySelector(".et-week-sum");
+            const fmtDuration = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}u${m % 60 ? ` ${m % 60} min` : ""}`; };
+            const shortDate = (date) => new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short" }).format(Agenda.lessonDate(date, 12)).replace(".", "");
+            // Weekknoppen (zichtbaar in het Bosgroen-design): kies een dag en zie die lessen
+            const renderWeek = (week, todayKey, todayLessons, now) => {
+              if (!weekEl) return;
+              const days = [...new Set(week.map((l) => l.date))].sort();
+              if (!days.length) { weekEl.innerHTML = ""; if (weekSumEl) weekSumEl.textContent = ""; return; }
+              const total = week.reduce((sum, l) => sum + (l.end - l.start), 0);
+              if (weekSumEl) weekSumEl.textContent = `${fmtDuration(total)} ingepland · ${shortDate(days[0])} – ${shortDate(days[days.length - 1])}`;
+              const initial = days.includes(todayKey) ? todayKey : (days.find((d) => d > todayKey) || days[0]);
+              weekEl.innerHTML = days.map((date) => {
+                const d = Agenda.lessonDate(date, 12);
+                const name = new Intl.DateTimeFormat("nl-NL", { weekday: "short" }).format(d).replace(".", "");
+                return `<button type="button" role="tab" data-date="${date}" aria-selected="${date === initial}"><small>${name.charAt(0).toUpperCase() + name.slice(1, 2)}</small><b>${d.getDate()}</b></button>`;
+              }).join("");
+              weekEl.onclick = (event) => {
+                const btn = event.target.closest("button[data-date]");
+                if (!btn) return;
+                weekEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+                const date = btn.dataset.date;
+                const lessons = date === todayKey ? todayLessons : week.filter((l) => l.date === date).sort((a, b) => a.start - b.start);
+                listEl.innerHTML = lessons.length
+                  ? lessons.map((l) => row(l, date === todayKey ? (l.end <= now ? "is-past" : (l.start <= now ? "is-current" : "")) : "")).join("")
+                  : `<li class="et-empty" style="display:block">Geen lessen</li>`;
+                if (titleEl) titleEl.textContent = date === todayKey ? "Vandaag" : dayName(date);
+              };
+            };
             const dayBarEl = container.querySelector(".et-daybar");
             // Je schooldag als één balk met een stuk per les (zichtbaar in het Gymzaal-design)
             const renderDayBar = (lessons, now) => {
@@ -1645,6 +1702,8 @@
               const done = !lessons.length || lessons[lessons.length - 1].end <= now;
               const nextDate = week.map((l) => l.date).filter((date) => date > todayKey).sort()[0];
               const nextDay = nextDate ? week.filter((l) => l.date === nextDate).sort((a, b) => a.start - b.start) : [];
+
+              renderWeek(week, todayKey, lessons, now);
 
               if (countEl && lessons.length) {
                 countEl.hidden = false;

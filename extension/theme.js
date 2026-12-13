@@ -2869,6 +2869,7 @@
 
     const design = DESIGNS.includes(s.design) ? s.design : "standaard";
     document.documentElement.dataset.etDesign = design;
+    document.documentElement.dataset.etScheme = isDark ? "dark" : "light";
     css += buildDesignCSS(design, { accent: effectiveAccent, bg: effectiveBg, surface: effectiveSurface, text: effectiveText, border: effectiveBorder });
 
     if (presetKey === "krijtbord" && !useCustom && !hasWallpaper) {
