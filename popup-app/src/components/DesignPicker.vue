@@ -61,6 +61,13 @@ function pick(d) {
 .is-standaard .mini-line { background: #6ea0ff; width: 30%; }
 .is-standaard .mini-line.short { background: #2a303a; }
 
+.is-bosgroen .mini { background: #f5f3ee; padding-left: 26px; }
+.is-bosgroen .mini::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 18px; background: #0e3b33; border-radius: 0 6px 6px 0; }
+.is-bosgroen .mini-bar { background: #13201d; width: 30%; height: 4px; }
+.is-bosgroen .mini-sig { background: none; font: 400 15px/18px Georgia, serif; height: 18px; border-bottom: 3px solid #13201d; width: 60%; border-radius: 0; }
+.is-bosgroen .mini-line { background: #0e3b33; width: 40%; height: 8px; margin-left: auto; }
+.is-bosgroen .mini-line.short { background: #c4f1d3; width: 30%; }
+
 .is-vertrekbord .mini { background: #f3f4f7; }
 .is-vertrekbord .mini-bar { background: #0b2a6f; margin: -6px -6px 0; height: 9px; width: auto; border-radius: 0; }
 .is-vertrekbord .mini-sig { background: #0b2a6f; box-shadow: inset 4px 0 0 #ffcc1f; }

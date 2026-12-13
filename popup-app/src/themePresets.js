@@ -25,6 +25,7 @@ export function findPreset(key) {
 // Designs: de vorm van Eduarte. Elk design heeft eigen kleuren, die je daarna met een thema kunt vervangen.
 export const designs = [
   { key: "standaard", name: "Standaard", note: "Rustig en strak", preset: null },
+  { key: "bosgroen", name: "Bosgroen", note: "Groen menu, grote koppen", preset: { key: "bosgroen", dark: false, accent: "#0e3b33", bg: "#f5f3ee", surface: "#ffffff", text: "#13201d", border: "#dedad2" } },
   { key: "vertrekbord", name: "Vertrekbord", note: "Lessen als stationsbord", preset: { key: "vertrekbord", dark: false, accent: "#0b2a6f", bg: "#f3f4f7", surface: "#ffffff", text: "#0b1f4d", border: "#dfe3ec" } },
   { key: "rooster", name: "Rooster", note: "Je dag als tijdlijn", preset: { key: "rooster", dark: false, accent: "#2f5bd3", bg: "#f4f5f7", surface: "#ffffff", text: "#1b2230", border: "#e3e6eb" } },
   { key: "markeerstift", name: "Markeerstift", note: "Wit, het belangrijkste gemarkeerd", preset: { key: "markeerstift", dark: false, accent: "#111111", bg: "#ffffff", surface: "#ffffff", text: "#111111", border: "#e6e6e6" } },

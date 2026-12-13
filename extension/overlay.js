@@ -1228,6 +1228,32 @@
               /* ---- Designs: het kenmerk van elk design op de startpagina ---- */
               ${C} .et-daybar, ${C} .et-tl-loc, ${C} .et-tl-state { display: none; }
 
+              /* Bosgroen: rustig, grote koppen met schreven, de les van nu in een donkergroen blok */
+              html[data-et-design="bosgroen"] ${C} .et-card { border-radius: 20px; border: 1px solid var(--et-line); box-shadow: none; background: var(--et-surface); }
+              html[data-et-design="bosgroen"] ${C} .et-card:hover { border-color: var(--et-line); }
+              html[data-et-design="bosgroen"] ${C} .et-hello { border: 0; background: transparent; padding-left: 4px; }
+              html[data-et-design="bosgroen"] ${C} .et-hello small { color: var(--et-text); font-size: 18px; font-weight: 700; }
+              html[data-et-design="bosgroen"] ${C} .et-hello h2 { margin-top: 8px; font-family: "ET Fraunces", Georgia, serif; font-size: 46px; font-weight: 400; letter-spacing: -.02em; }
+              html[data-et-design="bosgroen"] ${C} .et-hello h2 span { color: inherit; }
+              html[data-et-design="bosgroen"] ${C} .et-chip { border-radius: 99px; }
+              html[data-et-design="bosgroen"] ${C} .et-now { border: 0; background: #0e3b33; color: #ffffff; }
+              html[data-et-design="bosgroen"] ${C} .et-now .et-tag { background: #c4f1d3; color: #0e3b33; }
+              html[data-et-design="bosgroen"] ${C} .et-now h4 { font-family: "ET Fraunces", Georgia, serif; font-size: 30px; font-weight: 400; color: #ffffff; }
+              html[data-et-design="bosgroen"] ${C} .et-now .et-meta, html[data-et-design="bosgroen"] ${C} .et-now .et-after, html[data-et-design="bosgroen"] ${C} .et-now .et-bar-row, html[data-et-design="bosgroen"] ${C} .et-now .et-when { color: #cfe0db; }
+              html[data-et-design="bosgroen"] ${C} .et-now .et-after b, html[data-et-design="bosgroen"] ${C} .et-now .et-bar-row b { color: #ffffff; }
+              html[data-et-design="bosgroen"] ${C} .et-now .et-bar { background: #2f5c53; }
+              html[data-et-design="bosgroen"] ${C} .et-now .et-bar > div { background: #c4f1d3; }
+              html[data-et-design="bosgroen"] ${C} .et-label { color: var(--et-text); font-size: 15px; font-weight: 700; letter-spacing: 0; }
+              html[data-et-design="bosgroen"] ${C} .et-label svg.et-i { color: var(--et-text); }
+              html[data-et-design="bosgroen"] ${C} .et-tl { gap: 0; }
+              html[data-et-design="bosgroen"] ${C} .et-tl li { grid-template-columns: 52px 14px minmax(0, 1fr); padding: 12px 8px; border-radius: 12px; border-bottom: 1px solid var(--et-line); }
+              html[data-et-design="bosgroen"] ${C} .et-tl li::after { display: none; }
+              html[data-et-design="bosgroen"] ${C} .et-tl time { color: var(--et-text); font-size: 14px; font-weight: 700; text-align: left; }
+              html[data-et-design="bosgroen"] ${C} .et-tl i { width: 10px; height: 10px; border: 0; box-shadow: none; }
+              html[data-et-design="bosgroen"] ${C} .et-tl strong { text-transform: uppercase; font-size: 14px; font-weight: 700; letter-spacing: .01em; }
+              html[data-et-design="bosgroen"] ${C} .et-tl li.is-current { background: color-mix(in srgb, #c4f1d3 45%, var(--et-surface)); }
+              html[data-et-design="bosgroen"] ${C} :is(.et-primary, .et-todo-form button) { border-radius: 99px; background: #0e3b33; color: #c4f1d3; }
+
               /* Letterbord: begroeting als letters op een bord */
               html[data-et-design="letterbord"] ${C} .et-card { border-radius: 8px; box-shadow: none; background: var(--et-surface); }
               html[data-et-design="letterbord"] ${C} .et-hello { background: repeating-linear-gradient(180deg, var(--et-surface) 0 7px, color-mix(in srgb, var(--et-text) 7%, var(--et-surface)) 7px 9px); }

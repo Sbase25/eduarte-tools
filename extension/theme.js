@@ -6,6 +6,7 @@
 
   const PRESETS = {
     // Kleuren die bij de designs horen
+    bosgroen: { dark: false, accent: "#0e3b33", bg: "#f5f3ee", surface: "#ffffff", text: "#13201d", border: "#dedad2" },
     letterbord: { dark: true, accent: "#ffcf3f", bg: "#111111", surface: "#181818", text: "#f2efe8", border: "#2a2a2a" },
     rooster: { dark: false, accent: "#2f5bd3", bg: "#f4f5f7", surface: "#ffffff", text: "#1b2230", border: "#e3e6eb" },
     gymzaal: { dark: true, accent: "#f5c518", bg: "#1f2a27", surface: "#26322e", text: "#eef2ef", border: "#33413c" },
@@ -2679,7 +2680,7 @@
   // ---- Designs ----
   // Een design bepaalt de vorm (letters, hoeken, menu, kaarten); het kleurthema blijft de kleuren
   // bepalen. Het kenmerk van elk design op de startpagina staat in overlay.js.
-  const DESIGNS = ["standaard", "letterbord", "rooster", "gymzaal", "vertrekbord", "postits", "markeerstift"];
+  const DESIGNS = ["standaard", "bosgroen", "letterbord", "rooster", "gymzaal", "vertrekbord", "postits", "markeerstift"];
   const CONDENSED = '"Bahnschrift SemiCondensed", "Bahnschrift", "Archivo Narrow", "Arial Narrow", sans-serif';
 
   function buildDesignCSS(design, c) {
@@ -2687,6 +2688,25 @@
     const CARDS = "html body .card, html body .panel, html body .box, html body .container-card";
     const HEADS = "html body main h1, html body main h2, html body .page-header h1";
     switch (design) {
+      case "bosgroen": {
+        const font = (() => { try { return chrome.runtime.getURL("fonts/fraunces.woff2"); } catch { return ""; } })();
+        const B = 'html[data-et-design="bosgroen"] body';
+        const BN = `${B} nav.navigation.navigation--student`;
+        const BL = `${BN} .navigation-items--main > li > a`;
+        return `
+    ${font ? `@font-face { font-family: "ET Fraunces"; src: url("${font}") format("woff2"); font-weight: 100 900; font-display: swap; }` : ""}
+    ${BN} { background: #0e3b33 !important; border: 0 !important; border-radius: 0 22px 22px 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    ${BN} :is(.navigation-header, .navigation-brand, .logo) { border-color: #2a5a51 !important; }
+    ${BL} { margin: 2px 0 !important; border: 0 !important; border-radius: 14px !important; background: transparent !important; box-shadow: none !important; color: #e9f2ef !important; font-weight: 600 !important; transform: none !important; }
+    ${BL} :is(.icon, svg, i), ${BL} > :is(svg, i) { color: currentColor !important; filter: none !important; transform: none !important; }
+    ${BL}:hover { background: rgba(255,255,255,.08) !important; color: #ffffff !important; }
+    ${BN} .navigation-items--main > li:is(.is-selected, .is-active, .active) > a, ${BL}[aria-current="page"] { background: #c4f1d3 !important; color: #0e3b33 !important; border: 0 !important; box-shadow: none !important; font-weight: 700 !important; }
+    ${BN} .navigation-items--main > li:is(.is-selected, .is-active, .active) > a :is(.icon, svg, i), ${BL}[aria-current="page"] :is(.icon, svg, i) { color: #0e3b33 !important; }
+    ${BN} .navigation-item__label { color: inherit !important; }
+    ${B} main h1, ${B} .page-header h1 { font-family: "ET Fraunces", Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.02em !important; }
+    ${B} :is(.card, .panel, .box, .container-card) { border-radius: 18px !important; border: 1px solid ${c.border} !important; box-shadow: none !important; background: ${c.surface} !important; }
+    `;
+      }
       case "letterbord":
         return `
     ${HEADS} { font-family: ${CONDENSED} !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: .06em !important; }
