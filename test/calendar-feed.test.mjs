@@ -35,6 +35,8 @@ const lessonItem = (id, extra = {}) => ({
 describe("calendar feed (Eduarte app API)", () => {
   it("derives the REST host from the portal host", () => {
     const { apiHostFor } = loadCalendar();
+    expect(apiHostFor("tilburg-student.educus.nl")).toBe("tilburg-rest.educus.nl");
+    expect(apiHostFor("summacollege-student.educus.nl")).toBe("summacollege-rest.educus.nl");
     expect(apiHostFor("summacollege.educus.nl")).toBe("summacollege-rest.educus.nl");
     expect(apiHostFor("login.educus.nl")).toBeNull();
     expect(apiHostFor("summacollege-rest.educus.nl")).toBeNull();
@@ -89,7 +91,7 @@ describe("calendar feed (Eduarte app API)", () => {
   });
 
   it("finishes the app login from the eduartestudent:// redirect and stores the token encrypted", async () => {
-    const local = memoryStorage({ eduartePortalHost: "summacollege.educus.nl" });
+    const local = memoryStorage({ eduartePortalHost: "summacollege-student.educus.nl" });
     const session = memoryStorage();
     let verifier = "";
     globalThis.chrome = {
@@ -122,5 +124,34 @@ describe("calendar feed (Eduarte app API)", () => {
     expect(await calendar.sync()).toMatchObject({ success: false });
     delete globalThis.chrome;
     delete globalThis.EduarteVault;
+  });
+});
+
+describe("agenda-servercompatibiliteit", () => {
+  const roster={from:"2026-12-07T00:00:00Z",to:"2026-12-21T00:00:00Z",events:[
+    {title:"ICT",start:"2026-12-14T09:00:00Z",end:"2026-12-14T10:00:00Z"}]};
+  it.each(["current","old","offline"])("supports %s", async mode=>{
+    const calendar=loadCalendar();
+    const seen=[];
+    const original=globalThis.fetch;
+    try {
+      globalThis.fetch=async (url,options)=>{
+        const body=JSON.parse(options.body);
+        seen.push(body);
+        if(mode==="offline")throw Error("Geen verbinding");
+        const ok=mode==="current"||!!body.lessons;
+        return {ok,status:ok?200:400,json:async()=>ok?{}:{error:"Ongeldige week."}};
+      };
+      const upload=calendar.uploadRoster({id:"test",token:"test"},roster);
+      if(mode==="offline")await expect(upload).rejects.toThrow("Geen verbinding");
+      else await upload;
+      expect(seen).toHaveLength(mode==="old"?3:1);
+      expect(seen[0]).toEqual(roster);
+      if(mode==="old"){
+        expect(seen[1].lessons).toEqual([]);
+        expect(seen[1].to).toBe(seen[2].from);
+        expect(seen[2].lessons).toEqual(roster.events);
+      }
+    } finally {globalThis.fetch=original}
   });
 });
