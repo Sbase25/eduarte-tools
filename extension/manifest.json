@@ -1,7 +1,7 @@
 {
   "manifest_version": 4,
   "name": "Eduarte Tools",
-  "version": "4.1",
+  "version": "4.1.0",
   "description": "Dagplanner, weekrooster, startpagina en cijfercalculator voor Eduarte. Met thema’s, snelkoppelingen en automatisch inloggen.",
   "icons": {
     "16": "icons/icon16.png",
