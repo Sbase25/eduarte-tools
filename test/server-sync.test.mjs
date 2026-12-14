@@ -23,6 +23,23 @@ async function fixture() {
 }
 afterEach(()=>vi.unstubAllGlobals());
 describe("server sync",()=>{
+  it("requires a configured school and a new authorization grant",async()=>{
+    const {db,env,row}=await fixture();
+    db.exec("DELETE FROM calendar_jobs");
+    env.EDUARTE_REDIRECT_URI="https://"+"a".repeat(32)+".chromiumapp.org/calendar";
+    const http=vi.fn(async()=>Response.json({refresh_token:"new",access_token:"short"}));
+    vi.stubGlobal("fetch",http);
+    const post=apiHost=>serverAction({method:"POST",json:async()=>({
+      action:"connect",apiHost,code:"one-time",verifier:"v".repeat(64)
+    })},env,"id",(body,status=200)=>({body,status}));
+    expect((await post("demo-rest.educus.nl.other.example")).status).toBe(400);
+    expect(http).not.toHaveBeenCalled();
+    expect((await post(host)).status).toBe(200);
+    expect(row().status).toBe("pending");
+    expect(await open(env,"id",host,row().secret)).toBe("new");
+    expect(http.mock.calls[0][1].body.get("grant_type")).toBe("authorization_code");
+  });
+
   it("binds the encrypted grant to the feed",async()=>{
     const {env,row}=await fixture();
     await expect(open(env,"other",host,row().secret)).rejects.toThrow();
