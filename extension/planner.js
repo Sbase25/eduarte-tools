@@ -3,7 +3,21 @@
   const api = globalThis.EduarteAgenda;
   if (!api) return;
   if (!/^\/agenda/i.test(location.pathname)) return;
-  let active, weekKey, grid = false, previous, host;
+  const modeKey = "eduartetools.agenda.mode";
+  let active, weekKey, previous, host, mode;
+  try { mode = sessionStorage.getItem(modeKey); } catch { /* Per-page fallback. */ }
+  function setMode(next) {
+    mode = next;
+    try { sessionStorage.setItem(modeKey, next); } catch { /* Storage unavailable. */ }
+  }
+  // Eduarte reloads the document on some portals and only replaces the week on others.
+  document.addEventListener("click", event => {
+    const tab = event.target.closest?.(".agenda-filter .popover-tabs li");
+    if (!tab || !/^(?:werkweek|week|work week)$/i.test(tab.textContent.trim())) return;
+    setMode("grid");
+    schedule();
+  }, true);
+  let grid;
   const names = {ma:'Maandag',di:'Dinsdag',wo:'Woensdag',do:'Donderdag',vr:'Vrijdag',za:'Zaterdag',zo:'Zondag'};
   const months = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
   const duration = minutes => [Math.floor(minutes/60) ? Math.floor(minutes/60)+'u' : '', minutes%60 ? minutes%60+' min' : ''].filter(Boolean).join(' ') || '0 min';
@@ -11,11 +25,12 @@
     const agenda = document.querySelector('.agenda');
     const days = [...(agenda?.querySelectorAll('.agenda--day') || [])];
     if (!days.length || !document.documentElement.classList.contains('et-compact-agenda')) {
-      grid=false;weekKey=null;
+      weekKey=null;
       host?.remove();
       previous = null;
       return;
     }
+    grid = mode === "grid" || (!mode && days.length > 1);
     const start = api.parseHour(agenda.querySelector('.agenda--time li')?.textContent);
     const data = days.map(day => {
       const label = day.querySelector('.lead')?.textContent.trim() || '';
@@ -32,7 +47,7 @@
         minutes:lessons.reduce((sum,l)=>sum+Math.max(0,Math.round((l.end-l.start)*60)),0)};
     });
     const key = data.map(d=>d.label).join('|');
-    const signature = JSON.stringify(data,(k,v)=>k==='node'?undefined:v);
+    const signature = JSON.stringify([grid,data],(k,v)=>k==='node'?undefined:v);
     if (!force && previous===signature && host?.nextElementSibling===agenda) return;
     if (weekKey!==key) {
       active = Math.max(0,data.findIndex(d=>d.today));
@@ -66,13 +81,25 @@
     const main=make(root,'section','planner');
     const top=make(main,'header');
     const month=months.find(m=>current.month && m.startsWith(current.month.slice(0,3))) || current.month || '';
-    make(top,'h2','', grid?'Weekoverzicht':current.num ? (names[current.dow?.slice(0,2)]||current.dow)+' '+current.num+' '+month : current.label);
+    const heading=make(top,'div','heading');
+    const first=data[0], last=data.at(-1);
+    const range=first.num && last.num ? [
+      first.num, first.month===last.month ? '' : first.month, '–', last.num, last.month
+    ].filter(Boolean).join(' ') : '';
+    const period=data.length===5 ? 'Werkweek' : 'Week';
+    const date=current.num ? (names[current.dow?.slice(0,2)]||current.dow)+' '+current.num+' '+month : current.label;
+    make(heading,'h2','',grid ? period : date);
+    if(grid) make(heading,'span','range',range);
     const modes=make(top,'div','modes');
-    for(const [i,name] of ['Dag','Week'].entries()){
-      const b=button(modes,'',name,'mode'+i,()=>{grid=!!i;draw(true)});
+    modes.setAttribute('role','group');
+    modes.setAttribute('aria-label','Indeling van het rooster');
+    for(const [i,name] of ['Dag','Raster'].entries()){
+      const b=button(modes,'',name,'mode'+i,()=>{setMode(i?'grid':'day');draw(true)});
       b.setAttribute('aria-pressed',String(grid===!!i));
     }
     host.toggleAttribute('data-day',!grid);
+    host.dataset.days=String(data.length);
+    host.setAttribute('aria-label',period+' '+range);
     if (!grid) {
       const strip=make(main,'div','strip');
       const select=i=>{active=i;draw(true)};
@@ -234,13 +261,33 @@ h2{font:720 clamp(30px,4.2cqw,46px)/1.12 var(--display,system-ui);letter-spacing
   @keyframes et-planner-choice{from{transform:scale(.94);border-radius:10px}}
   @keyframes et-program{from{opacity:.55;transform:translateY(6px)}}
 }
+.heading{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+.heading h2{font-size:clamp(24px,3.2cqw,35px);font-weight:680;letter-spacing:-.04em}
+.range{color:var(--muted);font-size:15px;font-weight:510;font-variant-numeric:tabular-nums}
+:host(:not([data-day])) .planner{max-width:none;padding:10px 0 16px}
+.modes button{min-height:36px;font-size:13px;padding:8px 16px}
+.strip button{flex:1 1 0;min-width:0}
+@container(max-width:850px){
+  .strip button{flex-flow:column;gap:3px;padding:8px 2px}
+  .strip button span{font-size:12px}
+}
+@container(max-width:610px){
+  header{align-items:center;gap:10px}
+  .heading{display:grid;gap:2px}
+  .range{font-size:13px}
+  .modes button{min-height:34px;padding:7px 12px}
+  .strip button span{max-width:3ch}
+  .strip .dots{display:none}
+}
 :host-context(html:not(.et-motion)) button{transition:none!important;transform:none!important}
 
 `;
   let queued=false;
   const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}};
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   setInterval(schedule,60000);
+  draw();
   schedule();
 })();
 

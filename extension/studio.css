@@ -1,3 +1,16 @@
+/* The page colour is present before the portal's own stylesheet or its Wicket views paint. */
+html:root.et-preparing, html:root.et-preparing body {
+  background-color:var(--et-page,light-dark(#f6f4ee,#191c22))!important;
+  color:var(--et-ink,CanvasText)!important;
+  transition:none!important;
+}
+html:root.et-preparing.et-studio {
+  & .l-flex-content, & .content-wrapper, & .content, & header.header, & nav.navigation--student {transition:none!important}
+  &[data-et-route=agenda] body .agenda:not(#et-planner + .agenda),
+  &[data-et-route=resultaten] body:has(nav.navigation--student) :is(.l-flex-content,#eduarte-tools-overlay),
+  &[data-et-route=home] body .now--wrapper:not(:has(.et-home)) > :is(h1,ul) {visibility:hidden!important}
+}
+
 /* Shared surfaces and controls */
 html:root.et-studio {
   --et-pine:#302859;
@@ -62,10 +75,10 @@ html:root.et-studio body .content {
 @media(max-width:680px){
   html:root.et-studio body .content .result-overview--table tbody tr td {padding:8px 3px!important;font-size:12px!important}
 }
-@keyframes et-enter {from{opacity:0;translate:0 6px}}
+@keyframes et-enter {from{opacity:.86;translate:0 3px}}
 @media(prefers-reduced-motion:no-preference){
   html:root.et-studio.et-motion body {
-    & :is(.container-card,.et-card,#et-planner,.header-tabs) {animation:et-enter 190ms ease-out}
+    & :is(.container-card,.et-card,#et-planner,.header-tabs) {animation:et-enter 160ms ease-out}
     & :is(.navigation--student a,.header-tabs a,.lozange,.et-link,.et-card button) {transition:background-color 160ms,color 160ms,scale 160ms,border-radius 180ms!important}
     & :is(.lozange,.et-link,.et-card button):active {scale:.96}
     & .result-overview--grade a:hover {scale:1.05}

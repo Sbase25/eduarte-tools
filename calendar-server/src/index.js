@@ -9,6 +9,26 @@ import { cleanWeek, mergeWeek, randomId, sha256, toIcs } from "./feed.js";
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{32}$/;
 const MAX_BODY = 200_000;
+// Nieuwe agenda-links per uur, per IP-adres en in totaal (tegen volspammen van de database)
+const CREATE_LIMIT_PER_IP = 5;
+const CREATE_LIMIT_TOTAL = 300;
+const HOUR = 3_600_000;
+let creationsTableReady = false;
+
+async function allowCreate(env, request, now) {
+  if (!creationsTableReady) {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS feed_creations (ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+    creationsTableReady = true;
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "onbekend";
+  const ipHash = await sha256(`feed-create:${ip}`);
+  const row = await env.DB.prepare(
+    "SELECT COUNT(*) AS total, COALESCE(SUM(ip_hash = ?), 0) AS mine FROM feed_creations WHERE created_at >= ?"
+  ).bind(ipHash, now - HOUR).first();
+  if (Number(row?.mine) >= CREATE_LIMIT_PER_IP || Number(row?.total) >= CREATE_LIMIT_TOTAL) return false;
+  await env.DB.prepare("INSERT INTO feed_creations (ip_hash, created_at) VALUES (?, ?)").bind(ipHash, now).run();
+  return true;
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -41,9 +61,12 @@ export default {
     }
 
     if (request.method === "POST" && path === "/api/feeds") {
+      const now = Date.now();
+      if (!await allowCreate(env, request, now)) {
+        return json({ error: "Te veel nieuwe agenda-links aangemaakt. Probeer het over een uur opnieuw." }, 429);
+      }
       const id = randomId(24);
       const token = randomId(32);
-      const now = Date.now();
       await env.DB.prepare("INSERT INTO feeds (id, token_hash, events, created_at, updated_at) VALUES (?, ?, '[]', ?, ?)")
         .bind(id, await sha256(token), now, now).run();
       return json({ id, token }, 201);
@@ -92,5 +115,6 @@ export default {
   // Dagelijks: agenda-links die 4 maanden niet zijn bijgewerkt verwijderen
   async scheduled(event, env) {
     await env.DB.prepare("DELETE FROM feeds WHERE updated_at < ?").bind(Date.now() - 120 * 86400000).run();
+    await env.DB.prepare("DELETE FROM feed_creations WHERE created_at < ?").bind(Date.now() - 86400000).run();
   },
 };

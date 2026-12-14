@@ -1,4 +1,4 @@
-// Eduarte Tools - auto login content script (v2.1.4)
+// Eduarte Tools - auto login content script (v3.0.0)
 //
 // Detects WHAT KIND of login page it is looking at from the page's HTML
 // (ADFS, Microsoft account picker / email / password / "stay signed in",
@@ -7,7 +7,7 @@
 // so they can be handled without repeated or stale submissions.
 
 (function () {
-  const STORE = ["eduarteUsername", "eduartePassword", "eduarteEnabled", "eduarteAutosubmit"];
+  const STORE = ["eduarteUsername", "eduarteEnabled", "eduarteAutosubmit"];
   const LOGOUT_KEY = "eduarteForceLogoutTimestamp";
   const POLL_MS = 400;
   const MAX_WATCH_MS = 60000;
@@ -154,6 +154,14 @@
     if (Number.isFinite(logoutAt) && logoutAge >= 0 && logoutAge < MANUAL_LOGOUT_PAUSE_MS) return;
     if (logoutAt) chrome.storage.local.remove(LOGOUT_KEY);
 
+    // Het wachtwoord staat versleuteld; alleen het achtergrondscript kan het ontsleutelen
+    chrome.runtime.sendMessage({ type: "GET_LOGIN_PASSWORD" }, (response) => {
+      if (chrome.runtime.lastError) return;
+      watchLoginSteps({ ...data, eduartePassword: response?.password || "" });
+    });
+  });
+
+  function watchLoginSteps(data) {
     const started = Date.now();
     const tick = () => {
       if (Date.now() - started > MAX_WATCH_MS) return clearInterval(timer);
@@ -175,5 +183,5 @@
       window.removeEventListener("popstate", tick);
       window.removeEventListener("hashchange", tick);
     }, MAX_WATCH_MS);
-  });
+  }
 })();
