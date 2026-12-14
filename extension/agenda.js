@@ -60,7 +60,7 @@
     const subject = li.querySelector(".is-subject")?.title || text(".is-subject");
     const location = text(".is-location");
     const participants = text(".is-participant");
-    const top = Number(li.dataset.etTop) || readPx(styleText, li.id, "top");
+    const top = li.dataset.etTop != null ? Number(li.dataset.etTop) : readPx(styleText, li.id, "top");
     const height = Number(li.dataset.etHeight) || readPx(styleText, li.id, "height");
     const start = top == null ? null : startHour + top / SOURCE_HOUR_PX;
     const end = start == null || height == null ? null : start + height / SOURCE_HOUR_PX;
@@ -77,7 +77,12 @@
   // Lessen van vandaag uit een (opgehaalde) agendapagina
   function getTodayLessons(doc) {
     const day = doc.querySelector(".agenda--day.is-today");
-    if (!day) return [];
+    if (!day) {
+      if (doc.querySelector(".agenda--day")) return [];
+      const now = new Date();
+      const today = [now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join("-");
+      return readAgendaList(doc,now).lessons.filter(l => l.date === today).sort((a,b) => a.start-b.start);
+    }
     const startHour = parseHour(doc.querySelector(".agenda--time li")?.textContent);
     const styleText = Array.from(doc.querySelectorAll("style")).map((s) => s.textContent).join("\n");
     return Array.from(day.querySelectorAll("li.agenda--course, li.agenda--appointment, li.agenda--bpv"))
@@ -87,7 +92,7 @@
   }
 
   function fetchAgendaDocument() {
-    return fetch("/agenda", { credentials: "same-origin" })
+    return fetch("/agenda", { credentials: "same-origin", cache: "no-store" })
       .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((html) => new DOMParser().parseFromString(html, "text/html"));
   }
@@ -115,8 +120,89 @@
     return `${year}-${pad(month + 1)}-${pad(day)}`;
   }
 
+  // In Lijst staan de tijden als tekst in de lesregel, zonder rastercoördinaten.
+  // Laat knoppen, links en Wicket-handlers op hun oorspronkelijke elementen staan.
+  function readAgendaList(doc, today = new Date(), decorate = false) {
+    const filter = doc.querySelector(".agenda-filter");
+    const scope = filter?.closest(".content, .content-wrapper") ||
+      doc.querySelector(".agenda-list, .agenda--list, .content") || (filter && doc.body);
+    const days = [], lessons = [];
+    if (!scope) return {from:null, to:null, lessons};
+    const heading = /^(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|do|vr|za|zo)\.?\s+\d{1,2}\s+[a-z]{3,}\.?(?:\s+(\d{4}))?$/i;
+    const clock = /\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g;
+    const walker = doc.createTreeWalker(scope, 4);
+    const parts = [];
+    for (let text; (text = walker.nextNode());) {
+      const el = text.parentElement;
+      const value = text.data.trim().replace(/\s+/g," ");
+      if (!value || el.closest("script,style,template,nav,.agenda-filter,header.header,[hidden],#et-planner,.jcarousel-clone")) continue;
+      parts.push({el,value});
+    }
+    let date = null;
+    const seen = new Set();
+    for (const {el,value} of parts) {
+      const match = heading.exec(value);
+      if (match) {
+        date = parseDayLabel(value,today);
+        if (!date) continue;
+        if (match[1]) date = match[1]+date.slice(4);
+        days.push(date);
+        if (decorate) el.dataset.etListDay = date;
+        continue;
+      }
+      if (!date || !value.match(clock)) continue;
+      let row = el;
+      for (; row && row !== scope; row = row.parentElement) {
+        if (row.children.length > 32) break;
+        const fields = parts.filter(field => row.contains(field.el));
+        if (fields.length > 32 || fields.some(f => heading.test(f.value))) break;
+        const times = fields.flatMap(f => f.value.match(clock) || []);
+        if (times.length > 2) break;
+        if (times.length !== 2 || seen.has(row)) {
+          if (seen.has(row)) break;
+          continue;
+        }
+        const text = fields.filter(f => /\p{L}/u.test(f.value) && !f.value.match(clock));
+        if (!text.length) continue;
+        const subjectField = text.find(f => f.el.closest(".is-subject,[class*='subject']")) ||
+          text.find(f => f.value.split("-").length >= 3) || text[0];
+        const subject = subjectField.el.dataset.etShortTitle === subjectField.value
+          ? subjectField.el.dataset.etFullSubject : subjectField.value;
+        const chunks = subject.split("-");
+        const coded = chunks.length >= 4 && chunks.some(c => c.split(",").every(t => CLASS_CODE.test(t.trim())));
+        const location = row.querySelector(".is-location")?.textContent.trim() || (coded ? chunks[0] : "");
+        const participants = row.querySelector(".is-participant")?.textContent.trim() || (coded ? chunks.at(-1) : "");
+        const title = coded ? shortenSubject(subject,location,participants) : subject;
+        const start = parseHour(times[0]), end = parseHour(times[1]);
+        if (end <= start) break;
+        seen.add(row);
+        lessons.push({date,start,end,title,subject,location,participants});
+        if (decorate) {
+          row.dataset.etListLesson = "";
+          row.style.setProperty("--et-course",courseColor(title));
+          const label = subjectField.el;
+          label.dataset.etListTitle = "";
+          if (coded && label.childElementCount === 0 && label.textContent.trim() === subject && title !== subject) {
+            label.dataset.etFullSubject = subject;
+            label.dataset.etShortTitle = title;
+            if (!label.title) label.title = subject;
+            label.textContent = title;
+          }
+          for (const field of fields) {
+            if (field.value.match(clock)) field.el.dataset.etListTime = "";
+            else if (/^\d{1,2}(?:\s*[-–]\s*\d{1,2})?$/.test(field.value)) field.el.dataset.etListPeriod = "";
+          }
+        }
+        break;
+      }
+    }
+    days.sort();
+    return {from:days[0] || null,to:days.at(-1) || null,lessons};
+  }
+
   // Alle lessen van de week die in de agenda staat, met datum
   function getWeekLessons(doc, today = new Date()) {
+    if (!doc.querySelector(".agenda--day")) return readAgendaList(doc,today);
     const startHour = parseHour(doc.querySelector(".agenda--time li")?.textContent);
     const styleText = Array.from(doc.querySelectorAll("style")).map((s) => s.textContent).join("\n");
     const days = [];
@@ -194,7 +280,7 @@
 
   // Stuurt een week naar de achtergrond, die hem in je persoonlijke agenda-link zet
   function sendWeekToCalendar(week) {
-    if (!week.from || typeof chrome === "undefined" || !chrome.runtime?.sendMessage) return Promise.resolve(null);
+    if (!week.from || !week.lessons.length || typeof chrome === "undefined" || !chrome.runtime?.sendMessage) return Promise.resolve(null);
     const payload = {
       from: lessonDate(week.from, 0).toISOString(),
       to: lessonDate(week.to, 24).toISOString(),
@@ -263,7 +349,7 @@
         const syncVisibleWeek = () => {
           const week = getWeekLessons(doc);
           const signature = JSON.stringify(week);
-          if (!week.from || signature === lastSignature) return;
+          if (!week.from || !week.lessons.length || signature === lastSignature) return;
           lastSignature = signature;
           sendWeekToCalendar(week);
         };
@@ -288,6 +374,10 @@
 
   // Maakt het weekrooster compacter (64px per uur) en zet korte lesnamen + tijden in de blokken
   function enhanceAgenda(doc) {
+    if (!doc.querySelector(".agenda--day")) {
+      if (doc.querySelector(".agenda-filter")) readAgendaList(doc,new Date(),true);
+      return;
+    }
     const agenda = doc.querySelector(".agenda");
     if (!agenda) return;
     const view = doc.defaultView;
