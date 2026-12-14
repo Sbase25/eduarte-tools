@@ -3,7 +3,7 @@ export const presets = [
   { key: "aurora", name: "Aurora (glas)", dark: true, accent: "#a78bfa", bg: "#0b0716", surface: "#1a1430", text: "#f5f3ff", border: "#3b2f5c" },
   { key: "ocean", name: "Oceaan (glas)", dark: true, accent: "#22d3ee", bg: "#04121f", surface: "#0b2236", text: "#ecfeff", border: "#17405c" },
   { key: "graphite", name: "Grafiet", dark: true, accent: "#ff7a59", bg: "#0c0e13", surface: "#14171f", text: "#eceef3", border: "#252a37" },
-  { key: "dark", name: "Donker", dark: true, accent: "#3b82f6", bg: "#111827", surface: "#1f2937", text: "#f9fafb", border: "#374151" },
+  { key: "dark", name: "Donker", dark: true, accent: "#3b82f6", bg: "#191c22", surface: "#232730", text: "#f9fafb", border: "#353b46" },
   { key: "blue", name: "Blauw", dark: true, accent: "#38bdf8", bg: "#0b192c", surface: "#13253f", text: "#f0f9ff", border: "#1e3a5f" },
   { key: "portal", name: "Nachtblauw", dark: true, accent: "#3478ff", bg: "#080d22", surface: "#111a36", text: "#f3f6ff", border: "#29365f" },
   { key: "purple", name: "Paars", dark: true, accent: "#c084fc", bg: "#130e24", surface: "#20163b", text: "#faf5ff", border: "#3b2d64" },
@@ -12,7 +12,7 @@ export const presets = [
   { key: "oled", name: "OLED Zwart", dark: true, accent: "#38bdf8", bg: "#000000", surface: "#09090b", text: "#ffffff", border: "#27272a" },
   { key: "nord", name: "Nord", dark: true, accent: "#88c0d0", bg: "#242933", surface: "#2e3440", text: "#eceff4", border: "#434c5e" },
   { key: "cyberpunk", name: "Framboos", dark: true, accent: "#f43f5e", bg: "#090717", surface: "#140e2b", text: "#fdf4ff", border: "#2e1c59" },
-  { key: "light", name: "Licht", dark: false, accent: "#2563eb", bg: "#f8fafc", surface: "#ffffff", text: "#0f172a", border: "#e2e8f0" },
+  { key: "light", name: "Licht", dark: false, accent: "#2563eb", bg: "#f6f4ee", surface: "#fffefa", text: "#0f172a", border: "#dedfdc" },
 ];
 
 export const accentSwatches = ["#2563eb", "#10b981", "#f97316", "#ec4899", "#a855f7", "#38bdf8", "#f43f5e"];

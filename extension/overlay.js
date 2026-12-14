@@ -769,7 +769,8 @@
           if (data?.eduarteNotificationsEnabled === false) return;
           const state = data?.[NOTIFY_STATE_KEY] && typeof data[NOTIFY_STATE_KEY] === "object" ? data[NOTIFY_STATE_KEY] : {};
           // Blijft de pagina open staan, dan elke vijf minuten opnieuw kijken
-          window.setInterval(() => {
+          const notificationTimer=window.setInterval(() => {
+            if(!chrome.runtime?.id){window.clearInterval(notificationTimer);return}
             if (document.hidden) return;
             chrome.storage.local.get([NOTIFY_STATE_KEY], (fresh) => {
               const current = fresh?.[NOTIFY_STATE_KEY] && typeof fresh[NOTIFY_STATE_KEY] === "object" ? fresh[NOTIFY_STATE_KEY] : {};
@@ -807,7 +808,7 @@
         if (lessons || !Agenda) return;
         lessons = [];
         const fromDoc = (doc) => { lessons = Agenda.getWeekLessons(doc).lessons; renderResults(); };
-        if (document.querySelector(".agenda")) fromDoc(document);
+        if (document.querySelector(".agenda, .agenda-filter")) fromDoc(document);
         else Agenda.fetchAgendaDocument().then(fromDoc).catch(() => {});
       };
 
@@ -1461,6 +1462,7 @@
             ` : ""}
           `;
 
+          const updateStudyWeek = (showToday || showTodo) ? mountStudyTools(container, showToday, showTodo) : null;
           if (showToday) container.classList.add("et-replaces-native");
 
           if (target.firstChild) {
@@ -1584,11 +1586,15 @@
             Agenda.fetchAgendaDocument()
               .then((doc) => {
                 todayLessons = Agenda.getTodayLessons(doc);
-                weekLessons = Agenda.getWeekLessons(doc).lessons;
+                const week = Agenda.getWeekLessons(doc);
+                weekLessons = week.lessons;
+                updateStudyWeek?.(week);
+                // The week selector is the single timetable. Keep the timeline as a fallback.
+                if (week.from && updateStudyWeek) listEl.closest(".et-today").hidden = true;
                 loaded = true;
                 renderToday(todayLessons, weekLessons);
               })
-              .catch(() => { listEl.innerHTML = `<li class="et-empty" style="display:block">Kon de agenda niet laden.</li>`; });
+              .catch(() => { updateStudyWeek?.(null); listEl.innerHTML = `<li class="et-empty" style="display:block">Kon de agenda niet laden.</li>`; });
             const refresh = window.setInterval(() => {
               if (!container.isConnected) return window.clearInterval(refresh);
               if (loaded) renderToday(todayLessons, weekLessons);
@@ -2290,12 +2296,25 @@
             .panel.mini .head { margin-bottom: 40px; }
           }
           @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+        :host{--grade-primary:var(--et-action);--grade-on-primary:var(--et-action-ink);--grade-surface:var(--et-paper);--grade-surface-high:color-mix(in srgb,var(--et-paper) 92%,var(--et-ink));--grade-on-surface:var(--et-ink);--grade-on-surface-variant:color-mix(in srgb,var(--et-ink) 76%,var(--et-paper));--grade-outline:var(--et-rule);--grade-primary-container:color-mix(in srgb,var(--et-action) 14%,var(--et-paper))}
+          .toggle{width:auto;display:flex;align-items:center;gap:8px;padding:0 18px;font:600 14px system-ui;height:44px;border-radius:22px;background:var(--grade-primary);color:var(--grade-on-primary)}
+          .toggle::after{content:"Berekenen"}
+          .panel{border-radius:22px;box-shadow:0 12px 38px #10103026}
+          .subject-controls{display:flex;align-items:center;gap:6px;margin:12px 0}
+          .subjects,.entry-line input{min-width:0;flex:1;background:var(--grade-surface-high);color:inherit;border:1px solid var(--grade-outline);border-radius:10px;padding:9px;font:inherit}
+          .subject-controls button:disabled{opacity:.55}
+          .entry-line{display:grid;grid-template-columns:1fr 66px;gap:6px;align-items:center}
+          .entry-line .entry{width:100%;margin:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+          .entry-line input{width:100%}
+          .weight-hint{font:12px/1.5 system-ui;color:var(--grade-on-surface-variant)}
+          @media(min-width:1000px){.panel{width:380px}}
+          @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
         </style>
         <button class="toggle" aria-label="Open cijfercalculator" title="Cijfercalculator" aria-expanded="false">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 2v4h10V4H7Zm0 6v2h2v-2H7Zm4 0v2h2v-2h-2Zm4 0v2h2v-2h-2ZM7 14v2h2v-2H7Zm4 0v2h2v-2h-2Zm4 0v6h2v-6h-2ZM7 18v2h2v-2H7Zm4 0v2h2v-2h-2Z"/></svg>
         </button>
         <aside class="panel" aria-hidden="true">
-          <div class="head"><div class="head-text"><p class="eyebrow">Eduarte Tools</p><h2>Cijferoverzicht</h2><p class="mini-summary"></p></div><button class="collapse" type="button" aria-label="Paneel inklappen" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="close" aria-label="Sluiten">×</button></div>
+          <div class="head"><div class="head-text"><p class="eyebrow">Eduarte Tools</p><h2>Cijfercalculator</h2><p class="mini-summary"></p></div><button class="collapse" type="button" aria-label="Paneel inklappen" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="close" aria-label="Sluiten">×</button></div>
           <p class="intro">Selecteer cijfers uit je cijferlijst of voeg ze hieronder toe. De berekening wordt meteen bijgewerkt.</p>
           <div class="tabs" role="tablist" aria-label="Cijfertools">
             <button class="tab" type="button" role="tab" data-tab="calculator" aria-selected="true">Rekenen</button>
@@ -2303,12 +2322,12 @@
             <button class="tab" type="button" role="tab" data-tab="list" aria-selected="false">Lijst</button>
             <button class="tab" type="button" role="tab" data-tab="backup" aria-selected="false">Back-up</button>
           </div>
-          <section class="view" data-view="calculator">
+          <section class="view" data-view="calculator"><div class="subject-controls"><select aria-label="Vak" class="subjects"></select><button class="action pick-course" disabled>Vak laden</button></div><p class="weight-hint">Vak laden vervangt je selectie. Onbekende wegingen starten op 1×. Pas ze rechts aan. Eindcijfers tellen niet mee.</p>
             <div class="cc-head">
               <h3 class="cc-title">Cijfercalculator</h3>
               <button class="cc-add" type="button" data-action="add" title="Cijfer handmatig toevoegen" aria-label="Cijfer handmatig toevoegen" aria-expanded="false">+</button>
             </div>
-            <p class="cc-empty">Bereken hier welk cijfer je moet halen of wat je gemiddelde zal zijn.<br><br>Klik op cijfers in je cijferlijst of voeg ze met + handmatig toe om te beginnen.</p>
+            <p class="cc-empty">Kies een vak of klik op losse cijfers.</p>
             <form class="cc-form" hidden novalidate>
               <p>Voer het cijfer en de weging in.</p>
               <div><input class="cc-grade" type="text" inputmode="decimal" autocomplete="off" placeholder="Cijfer" aria-label="Cijfer"><input class="cc-weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Weging" aria-label="Weging"><button class="action primary" type="submit">Toevoegen</button></div>
@@ -2403,7 +2422,21 @@
           rest.textContent = ` (${weight.toLocaleString("nl-NL", { maximumFractionDigits: 2 })}x) — ${manual ? "Handmatig toegevoegd" : title}`;
           entry.append(grade, rest);
           entry.addEventListener("click", () => row.querySelector(".icon").click());
-          return entry;
+          const line = document.createElement("div");
+          line.className="entry-line";
+          const editor=document.createElement("input");
+          editor.type="number";
+          editor.min="0.01";
+          editor.step="any";
+          editor.value=weight;
+          editor.setAttribute("aria-label","Weging "+title+" "+result);
+          editor.onchange=()=>{
+            if(!editor.validity.valid || !(Number(editor.value)>0)){editor.value=weight;return}
+            row.querySelector(".weight").value=editor.value;
+            calculate();
+          };
+          line.append(entry,editor);
+          return line;
         }));
       }
 
@@ -2712,9 +2745,33 @@
         maximum: gradeMaximum,
       });
 
-      function scan() {
+      const subjects = shadow.querySelector('.subjects');
+      const chooseSubject = shadow.querySelector('.pick-course');
+      function refreshSubjects(grades) {
+        const last=subjects.value;
+        subjects.replaceChildren(new Option("Kies een vak…",""));
+        for(const name of new Set(grades.map(g=>g.title))) subjects.add(new Option(name,name));
+        subjects.value=last;
+        if(subjects.selectedIndex<0)subjects.selectedIndex=0;
+        chooseSubject.disabled=!subjects.value;
+      }
+      subjects.onchange=()=>{chooseSubject.disabled=!subjects.value};
+      chooseSubject.onclick=()=>{
+        const chosen=readGradeCells().filter(g=>g.title===subjects.value);
+        if(!chosen.length)return;
+        for(const el of sourceElements.values())el.classList.remove("eduarte-tools-grade-selected");
+        rows.replaceChildren();
+        for(const g of chosen){
+          addRow(g.result,g.weight,String(g.id),g.title);
+          g.element.classList.add("eduarte-tools-grade-selected");
+        }
+        calculate();
+      };
+      document.addEventListener("et-matrix-change",()=>scan(false));
+      function scan(reset=true) {
         const grades = readGradeCells();
-        rows.innerHTML = "";
+        refreshSubjects(grades);
+        if(reset) rows.replaceChildren();
         sourceElements.forEach((element) => {
           element.classList.remove("eduarte-tools-grade-source", "eduarte-tools-grade-selected");
         });
@@ -2722,12 +2779,14 @@
         grades.forEach(({ element, result, weight, id, title }, index) => {
           const sourceKey = String(id);
           sourceElements.set(sourceKey, element);
+          if([...rows.children].some(r=>r.dataset.source===sourceKey))element.classList.add("eduarte-tools-grade-selected");
           element.classList.add("eduarte-tools-grade-source");
           if (element.dataset.eduarteToolsGradeListener !== "true") {
             element.dataset.eduarteToolsGradeListener = "true";
             element.addEventListener("click", (event) => {
+              if(!panel.classList.contains("open")) return;
               event.preventDefault();
-              event.stopPropagation();
+              event.stopImmediatePropagation();
               const key = element.dataset.eduarteToolsGradeKey;
               const existing = [...rows.querySelectorAll(".row")].find((row) => row.dataset.source === key);
               if (existing) {
@@ -2743,7 +2802,7 @@
                 );
               }
               calculate();
-            });
+            }, true);
           }
           element.dataset.eduarteToolsGradeKey = sourceKey;
           element.dataset.eduarteToolsGradeValue = String(result);
@@ -2777,6 +2836,8 @@
       };
       toggle.addEventListener("click", () => {
         panel.classList.add("open");
+        document.documentElement.classList.add("et-calculating");
+        scan(false);
         panel.setAttribute("aria-hidden", "false");
         toggle.setAttribute("aria-expanded", "true");
         // Op een telefoon begint het blad ingeklapt: eerst cijfers aantikken, dan openklappen
@@ -2785,6 +2846,7 @@
       shadow.querySelector(".close").addEventListener("click", (event) => {
         event.stopPropagation();
         panel.classList.remove("open", "mini");
+        document.documentElement.classList.remove("et-calculating");
         panel.setAttribute("aria-hidden", "true");
         toggle.setAttribute("aria-expanded", "false");
         updateSpacer();
@@ -2914,3 +2976,202 @@
   initGradesOverlay();
   initShortcuts();
 })();
+
+// Home widgets use the existing agenda response and local extension storage.
+function mountStudyTools(container, showWeek, showTasks) {
+  const box = document.createElement('section');
+  box.className = 'et-study';
+  box.setAttribute('aria-label', 'Studieplanning');
+  const root = box.attachShadow({mode:'open'});
+  const el = (parent, tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    parent.append(node);
+    return node;
+  };
+  const button = (parent, text, callback) => {
+    const b = el(parent,'button',text);
+    b.type='button';
+    b.onclick=callback;
+    return b;
+  };
+  const fmt=(date,opts)=>date.toLocaleDateString('nl-NL',opts);
+  const local=(key)=>new Date(key+'T12:00:00');
+  const keyOf=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const hours=m=>[Math.floor(m/60)?Math.floor(m/60)+'u':'',m%60?m%60+' min':''].filter(Boolean).join(' ')||'0 min';
+  el(root,'style',`:host{display:block;min-width:0;color:var(--et-ink,CanvasText);font:14px/1.45 system-ui,sans-serif;--line:var(--et-rule,#80808055);--muted:var(--et-muted,GrayText)}
+*{box-sizing:border-box}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+section{min-width:0;border-radius:20px;padding:20px 24px;background:var(--et-paper,Canvas);border:1px solid var(--line)}
+header,.line,.item,.chart{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between}
+h3{margin:0;font:650 18px/1.35 system-ui;letter-spacing:-.03em}
+p,small{display:block;color:var(--muted);margin:4px 0;font-size:13px}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;border:none;background:none;text-decoration:none;font-size:13px;font-weight:600;transition:background .16s}
+button{border-radius:16px;padding:6px 12px}
+button:hover,a:hover{background:var(--et-accent-soft,#80808033)}
+:focus-visible{outline:2px solid var(--et-action);outline-offset:2px}
+.chart{align-items:flex-end;gap:8px;margin:12px 0}
+.chart button{flex:1;padding:3px;min-width:0;color:var(--muted);text-transform:capitalize}
+.chart i{display:block;background:color-mix(in srgb,var(--et-action) 35%,transparent);border-radius:7px;margin-bottom:5px}
+.chart button[aria-pressed=true] i,.chart button:hover i{background:var(--et-action)}
+.chart button[aria-pressed=true]{color:inherit}
+.detail{font-size:13px;font-weight:550;border-top:1px solid var(--line);padding-top:12px}
+.deadlines header button,.line button[type=submit]{background:#c4f4ce;color:#103c38}
+.deadlines header button:hover,.line button[type=submit]:hover{background:#a3e3b6}
+.list{max-height:208px;overflow:auto;scrollbar-width:thin}
+.list strong{display:block;font:normal 27px/1.15 Georgia,serif;letter-spacing:-.03em;margin:28px 0 8px;max-width:16em}
+.list p{max-width:32ch}
+form{margin-top:12px}
+input{display:block;background:var(--et-page,Canvas);border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0;width:100%}
+.line{flex-wrap:wrap;margin-top:8px}
+.line input{flex:1 1 124px}
+.item{border-bottom:1px solid var(--line);padding:11px 2px}
+.item div{flex:1;min-width:0;overflow-wrap:anywhere}
+.item button{border:1px solid var(--line);padding:4px 9px}
+.item span{font-size:12px;font-weight:600}
+.item .urgent{color:light-dark(#a33b1f,#ffae91)}
+small:empty{display:none}
+
+.grid{gap:32px}
+section{padding:0;background:none;border:0;border-radius:0}
+header{min-height:32px}
+h3{font:600 17px/1.4 "Segoe UI",system-ui;letter-spacing:-.02em}
+button{border-radius:6px}
+header a,.deadlines header button{font:550 13px/1.5 system-ui;color:var(--et-action);background:none;padding:4px 6px}
+.deadlines header button:hover{background:var(--et-accent-soft)}
+.chart{gap:3px;align-items:stretch;margin:15px 0 8px}
+.chart button{display:flex;flex-direction:column-reverse;align-items:center;padding:6px 1px;gap:2px;font:450 12px system-ui}
+.chart b{font:600 16px system-ui}
+.chart button[aria-pressed=true]{background:var(--et-accent-soft);color:var(--et-action)}
+.detail{max-height:182px;overflow:auto;scrollbar-width:thin;padding:0}
+.lesson{display:grid;grid-template-columns:94px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px;font-weight:450}
+.lesson time,.lesson span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lesson b{font-weight:600;overflow-wrap:anywhere}
+.lesson span{max-width:90px;overflow-wrap:anywhere}
+.list strong{font:550 15px/1.4 system-ui;margin:16px 0 3px;letter-spacing:0}
+.list p{max-width:none}
+.detail p{padding:8px 0}
+.list{max-height:270px}
+.deadlines{border-left:1px solid var(--line);padding-left:30px}
+:host{container-type:inline-size}
+@container(max-width:715px){.grid{grid-template-columns:1fr;gap:16px}.deadlines{border-left:none;border-top:1px solid var(--line);padding:16px 0 0}}
+`);
+  el(root,'style',"\n.grid{gap:6px}\nsection{padding:22px 24px;background:var(--dash-low);border-radius:28px;display:flex;flex-direction:column}\n.week:not(:only-child){border-radius:28px 8px 8px 28px}\n.deadlines:not(:only-child){border-radius:8px 28px 28px 8px}\n.deadlines{border:none;background:var(--dash-container)}\nh3{font:650 19px/1.3 var(--dash-type);letter-spacing:-.03em}\nheader a,.deadlines header button{border-radius:20px;padding:8px 14px;background:var(--dash-tonal);color:var(--et-action)}\nheader a:hover,.deadlines header button:hover,.line button[type=submit]{background:var(--et-action);color:var(--dash-on)}\n.chart{gap:4px;margin:12px 0}\n.chart button{font-weight:550;gap:2px;padding:8px 2px;background:var(--dash-container);border-radius:6px;transition:background .18s,border-radius .18s var(--dash-ease)}\n.chart button:first-child{border-radius:22px 6px 6px 22px}\n.chart button:last-child{border-radius:6px 22px 22px 6px}\n.chart b{font:650 18px var(--dash-type)}\n.chart button:hover{border-radius:18px;background:var(--dash-tonal)}\n.chart button[aria-pressed=true]{border-radius:28px;background:var(--et-action);color:var(--dash-on)}\n.lesson:last-child{border-bottom:0}\n.detail{max-height:166px}\n.list:has(strong){flex:1;display:grid;justify-items:center;align-content:center;text-align:center;padding:18px 0}\n.list strong{margin:12px 0 4px;font:600 16px var(--dash-type)}\n.list p{max-width:28ch;margin:0}\n.list:has(strong)::before{content:\"✓\";display:grid;place-items:center;width:60px;height:60px;font:600 25px system-ui;color:var(--et-action);background:var(--dash-tonal);clip-path:polygon(99.0% 50.0%,98.5% 52.5%,97.2% 55.0%,95.4% 57.2%,93.5% 59.3%,91.9% 61.2%,90.9% 63.3%,90.5% 65.6%,90.7% 68.1%,91.0% 70.9%,91.1% 73.8%,90.8% 76.5%,89.6% 78.8%,87.8% 80.6%,85.3% 81.8%,82.5% 82.5%,79.8% 83.1%,77.3% 83.7%,75.3% 84.8%,73.6% 86.4%,72.3% 88.5%,70.9% 91.0%,69.3% 93.4%,67.4% 95.4%,65.1% 96.6%,62.6% 96.9%,59.9% 96.5%,57.2% 95.4%,54.7% 94.3%,52.3% 93.3%,50.0% 93.0%,47.7% 93.3%,45.3% 94.3%,42.8% 95.4%,40.1% 96.5%,37.4% 96.9%,34.9% 96.6%,32.6% 95.4%,30.7% 93.4%,29.1% 91.0%,27.8% 88.5%,26.4% 86.4%,24.7% 84.8%,22.7% 83.7%,20.2% 83.1%,17.5% 82.5%,14.7% 81.8%,12.2% 80.6%,10.4% 78.8%,9.2% 76.5%,8.9% 73.8%,9.0% 70.9%,9.3% 68.1%,9.5% 65.6%,9.1% 63.3%,8.1% 61.2%,6.5% 59.3%,4.6% 57.2%,2.8% 55.0%,1.5% 52.5%,1.0% 50.0%,1.5% 47.5%,2.8% 45.0%,4.6% 42.8%,6.5% 40.7%,8.1% 38.8%,9.1% 36.7%,9.5% 34.4%,9.3% 31.9%,9.0% 29.1%,8.9% 26.3%,9.2% 23.5%,10.4% 21.2%,12.2% 19.4%,14.7% 18.2%,17.5% 17.5%,20.2% 16.9%,22.7% 16.3%,24.7% 15.2%,26.4% 13.6%,27.7% 11.5%,29.1% 9.0%,30.7% 6.6%,32.6% 4.6%,34.9% 3.4%,37.4% 3.1%,40.1% 3.5%,42.8% 4.6%,45.3% 5.7%,47.7% 6.7%,50.0% 7.0%,52.3% 6.7%,54.7% 5.7%,57.2% 4.6%,59.9% 3.5%,62.6% 3.1%,65.1% 3.4%,67.4% 4.6%,69.3% 6.6%,70.9% 9.0%,72.3% 11.5%,73.6% 13.6%,75.3% 15.2%,77.3% 16.3%,79.8% 16.9%,82.5% 17.5%,85.3% 18.2%,87.8% 19.4%,89.6% 21.2%,90.8% 23.5%,91.1% 26.3%,91.0% 29.1%,90.7% 31.9%,90.5% 34.4%,90.9% 36.7%,91.9% 38.8%,93.5% 40.7%,95.4% 42.8%,97.2% 45.0%,98.5% 47.5%)}\n.item button{border-radius:50%}\n@container(max-width:715px){.grid{gap:8px}.grid section:not(:only-child),.grid section{border-radius:22px;padding:16px}.list:has(strong){display:block;text-align:left;padding:8px 0}.list:has(strong)::before{display:none}.list p{max-width:none}}\n@media(prefers-reduced-motion:reduce){button{transition:none!important}}\n");
+  const grid=el(root,'div',null,'grid');
+  const week=showWeek?el(grid,'section',null,'week'):null;
+  if(week) el(week,'p','Rooster laden…');
+  const renderWeek = data => {
+    if(!week) return;
+    week.replaceChildren();
+    const header=el(week,'header');
+    el(header,'h3','Rooster');
+    const link=el(header,'a','Hele week');
+    link.href='/agenda';
+    if(!data?.from){el(week,'p','Geen weekgegevens beschikbaar.');return;}
+    const entries=[];
+    for(let d=local(data.from);keyOf(d)<=data.to && entries.length<7;d.setDate(d.getDate()+1)){
+      const key=keyOf(d);
+      const lessons=data.lessons.filter(l=>l.date===key).sort((a,b)=>a.start-b.start);
+      const mins=lessons.reduce((t,l)=>t+Math.max(0,Math.round((l.end-l.start)*60)),0);
+      entries.push({key,lessons,mins,date:new Date(d)});
+    }
+    const total=entries.reduce((t,d)=>t+d.mins,0);
+    
+    el(week,'p',hours(total)+' ingepland · '+fmt(local(data.from),{day:'numeric',month:'short'})+' – '+fmt(local(data.to),{day:'numeric',month:'short'}));
+    const chart=el(week,'div',null,'chart');
+    const detail=el(week,'div',null,'detail');
+    detail.setAttribute('aria-live','polite');
+    function choose(entry){
+      [...chart.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(entries[i]===entry)));
+      const lessons=entry.lessons;
+      const time=globalThis.EduarteAgenda.formatTime;
+      const label=fmt(entry.date,{weekday:'long'});
+      detail.replaceChildren();
+      if (document.documentElement.classList.contains("et-motion") && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        detail.animate?.([{opacity:.55,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],{duration:180,easing:"cubic-bezier(.2,0,0,1)"});
+      }
+      if(!lessons.length) el(detail,'p','Geen lessen op '+label+'.');
+      for(const lesson of lessons){
+        const row=el(detail,'div',null,'lesson');
+        el(row,'time',time(lesson.start)+' – '+time(lesson.end));
+        el(row,'b',lesson.title || lesson.subject || 'Les');
+        el(row,'span',lesson.location);
+      }
+    }
+    for(const entry of entries){
+      const b=button(chart,'',()=>choose(entry));
+      b.setAttribute('aria-label',fmt(entry.date,{weekday:'long',day:'numeric',month:'long'})+', '+hours(entry.mins));
+      el(b,'b',entry.date.getDate());
+      el(b,'span',fmt(entry.date,{weekday:'short'}).slice(0,2));
+    }
+    const today=keyOf(new Date());
+    const now=new Date().getHours()+new Date().getMinutes()/60;
+    choose(entries.find(e=>e.key===today&&e.lessons.some(l=>l.end>now))||entries.find(e=>e.key>today&&e.mins)||entries.find(e=>e.key===today)||entries.find(e=>e.mins)||entries[0]);
+  };
+  if(showTasks){
+    const card=el(grid,'section',null,'deadlines');
+    const head=el(card,'header');
+    el(head,'h3','Deadlines');
+    const add=button(head,'+ Nieuw',()=>{form.hidden=false;title.focus()});
+    const form=el(card,'form');
+    form.hidden=true;
+    const title=el(form,'input');
+    title.placeholder='Bijv. Verslag Nederlands'; title.required=true;title.maxLength=80;
+    title.setAttribute('aria-label','Opdracht');
+    const line=el(form,'div',null,'line');
+    const date=el(line,'input');date.type='date';date.required=true;date.value=keyOf(new Date());date.setAttribute('aria-label','Inleverdatum');
+    el(line,'button','Bewaar').type='submit';
+    button(line,'Annuleer',()=>{form.hidden=true;add.focus()});
+    const list=el(card,'div',null,'list');
+    const status=el(card,'small');status.setAttribute('role','status');
+    let items=[],busy=false;
+    const render=()=>{
+      list.replaceChildren();
+      if(!items.length){
+        el(list,'strong','Geen deadlines');
+        el(list,'p','Met + Nieuw voeg je een inleverdatum toe.');
+        return;
+      }
+      const today=Date.parse(keyOf(new Date()));
+      for(const item of items){
+        const row=el(list,'div',null,'item');
+        const diff=Math.round((Date.parse(item.date)-today)/86400000);
+        const info=el(row,'div');
+        el(info,'b',item.name);
+        el(info,'small',fmt(local(item.date),{weekday:'short',day:'numeric',month:'short',year:'numeric'}));
+        el(row,'span',diff<0?'Verlopen':diff===0?'Vandaag':diff===1?'Morgen':diff+' dagen',diff<=1?'urgent':'');
+        const done=button(row,'✓',()=>save(items.filter(x=>x!==item),false));
+        done.title='Afronden';done.setAttribute('aria-label',item.name+' afronden');
+      }
+    };
+    async function save(next,adding){
+      if(busy)return;
+      busy=true;
+      try{
+        next.sort((a,b)=>a.date.localeCompare(b.date));
+        await chrome.storage.local.set({eduarteStudyDeadlines:next});
+        items=next;render();
+        if(adding){title.value='';form.hidden=true;add.focus()}
+        status.textContent=adding?'Bewaard in deze browser':'Afgerond';
+      }catch{status.textContent='Opslaan mislukt. Probeer het opnieuw.'}
+      finally{busy=false}
+    }
+    add.disabled=true;
+    chrome.storage.local.get(['eduarteStudyDeadlines'],s=>{
+      if(chrome.runtime.lastError){status.textContent='Laden mislukt.';return}
+      items=Array.isArray(s.eduarteStudyDeadlines)?s.eduarteStudyDeadlines:[];
+      render();add.disabled=false;
+    });
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!title.value.trim()){title.focus();return}
+      save([...items,{name:title.value.trim(),date:date.value}],true);
+    };
+    const refresh=setInterval(()=>{if(!container.isConnected)clearInterval(refresh);else render()},60000);
+  }
+  container.insertBefore(box,container.querySelector('.et-timer,.et-calc,.et-todo'));
+  return renderWeek;
+}
