@@ -56,9 +56,19 @@ async function connect() {
     : res?.error || "Koppelen mislukt.";
 }
 
+async function enableServer() {
+  if (busy.value) return;
+  busy.value = true;
+  const res = await send("CALENDAR_SERVER");
+  busy.value = false;
+  message.value = res?.success ? "Gekoppeld. De server haalt je rooster zo op." : res?.error || "Koppelen mislukt.";
+  readStatus();
+}
+
 async function disconnect() {
   if (!hasChrome) return;
-  await send("CALENDAR_LOGOUT");
+  const result = await send("CALENDAR_LOGOUT");
+  if (!result?.success) { message.value = result?.error || "Ontkoppelen mislukt."; return; }
   message.value = "Eduarte-account ontkoppeld. Je agenda-link wordt niet meer bijgewerkt.";
   readStatus();
 }
@@ -76,7 +86,8 @@ async function syncNow() {
 async function removeLink() {
   if (!hasChrome) return;
   confirmingDelete.value = false;
-  await send("CALENDAR_DELETE");
+  const result = await send("CALENDAR_DELETE");
+  if (!result?.success) { message.value = result?.error || "Verwijderen mislukt."; return; }
   message.value = "Agenda-link verwijderd. Haal het abonnement ook weg in je agenda-app.";
   readStatus();
 }
@@ -97,7 +108,10 @@ function onChanged(changes, area) {
 
 onMounted(() => {
   readStatus();
-  if (hasChrome) chrome.storage.onChanged.addListener(onChanged);
+  if (hasChrome) {
+    chrome.storage.onChanged.addListener(onChanged);
+    send("CALENDAR_STATUS").then(res => { if (res?.error) message.value = res.error; readStatus(); });
+  }
 });
 
 onBeforeUnmount(() => {
@@ -114,7 +128,7 @@ function formatTime(ms) {
     <h3 class="setting-title">Rooster in je agenda</h3>
     <span class="setting-subtitle">
       Krijg je lessen in Outlook, Google Agenda of de agenda van je telefoon, met uitval (❌) en wijzigingen (⚠️).
-      Eduarte Tools haalt je rooster elke 2 uur zelf op zolang je browser aanstaat, ook als Eduarte niet open is.
+      {{ account?.server ? "De server werkt je rooster elke twee uur bij, ook als je browser gesloten is." : "De lokale koppeling werkt je rooster elke twee uur bij zolang je browser draait." }}
     </span>
 
     <div v-if="!account" class="actions">
@@ -136,6 +150,13 @@ function formatTime(ms) {
     </template>
 
     <template v-else>
+      <details v-if="!account?.server">
+        <summary style="cursor:pointer">Ook bijwerken als mijn browser dicht is</summary>
+        <p>Geef de agendaservice van Eduarte Tools apart toegang tot je schoolaccount. De server bewaart je vernieuwingssleutel versleuteld en haalt elke twee uur je rooster op. Dit vervangt de lokale koppeling. Met Ontkoppelen verwijder je de sleutel.</p>
+        <md-filled-tonal-button type="button" :disabled="busy" @click="enableServer">
+          Toestemming geven via Eduarte
+        </md-filled-tonal-button>
+      </details>
       <code class="link" title="Je persoonlijke agenda-link">{{ link() }}</code>
       <div class="actions">
         <md-filled-tonal-button type="button" @click="copyLink">{{ copied ? "Gekopieerd!" : "Kopieer link" }}</md-filled-tonal-button>

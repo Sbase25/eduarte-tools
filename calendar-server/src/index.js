@@ -1,3 +1,4 @@
+import { runDue, serverAction } from "./sync.js";
 // Eduarte Tools - agenda-server (Cloudflare Worker + D1)
 //
 // POST   /api/feeds          -> nieuwe agenda-link: { id, token }
@@ -33,7 +34,7 @@ async function allowCreate(env, request, now) {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+    headers: { "Cache-Control": "no-store", "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
   });
 }
 
@@ -72,6 +73,14 @@ export default {
       return json({ id, token }, 201);
     }
 
+    const syncMatch = /^\/api\/feeds\/([A-Za-z0-9_-]{32})\/server$/.exec(path);
+    if (syncMatch) {
+      const id=syncMatch[1];
+      if (!await authorized(env,id,request)) return json({error:"Ongeldige agenda-link."},403);
+      try { return await serverAction(request,env,id,json); }
+      catch { return json({error:"De serverkoppeling is tijdelijk niet beschikbaar."},503); }
+    }
+
     const apiMatch = /^\/api\/feeds\/([^/]+)$/.exec(path);
     if (apiMatch && ID_PATTERN.test(apiMatch[1])) {
       const id = apiMatch[1];
@@ -84,6 +93,8 @@ export default {
       }
 
       if (request.method === "PUT") {
+        const job=await env.DB.prepare("SELECT 1 FROM calendar_jobs WHERE feed_id=?").bind(id).first();
+        if (job) return json({error:"Deze agenda wordt door de server bijgewerkt."},409);
         const body = await request.text();
         if (body.length > MAX_BODY) return json({ error: "Te veel gegevens." }, 413);
         let feed;
@@ -114,6 +125,7 @@ export default {
 
   // Dagelijks: agenda-links die 4 maanden niet zijn bijgewerkt verwijderen
   async scheduled(event, env) {
+    if (event.cron === "* * * * *") return runDue(env);
     await env.DB.prepare("DELETE FROM feeds WHERE updated_at < ?").bind(Date.now() - 120 * 86400000).run();
     await env.DB.prepare("DELETE FROM feed_creations WHERE created_at < ?").bind(Date.now() - 86400000).run();
   },
