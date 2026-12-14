@@ -22,7 +22,7 @@
   </div>
   <div class="setting">
     <h3 class="setting-title">Privacy</h3>
-    <span class="setting-subtitle">Je inloggegevens en instellingen blijven in deze browser. Idee of probleem? Stuur een DM op Instagram.</span>
+    <span class="setting-subtitle">Je instellingen blijven lokaal. Bij serversynchronisatie bewaart de agendaservice ook een versleutelde vernieuwingssleutel. Idee of probleem? Stuur een DM op Instagram.</span>
   </div>
 </template>
 
