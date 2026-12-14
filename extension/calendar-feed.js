@@ -1,9 +1,6 @@
 // Eduarte Tools - calendar-feed.js
-// Houdt je persoonlijke agenda-link bij. Het rooster komt uit de REST-API van de
-// Eduarte Student-app: je logt één keer in zoals de app dat doet, daarna houdt de
-// extensie je ingelogd met een refresh token en ververst ze het rooster elke 2 uur
-// zelf, zonder dat je Eduarte hoeft te openen. De agenda-server krijgt alleen de
-// lessen; je login blijft (versleuteld) in deze browser.
+// Lokale koppelingen blijven in de browser. Serversynchronisatie gebruikt een
+// aparte OAuth-toestemming en een eigen serverclient.
 //
 // Credits: deze werkwijze (app-login met PKCE en refresh token, de endpoints
 // /account/me, /afspraak en /afspraakwijzigingen, ❌/⚠️ bij uitval en wijzigingen,
@@ -63,7 +60,51 @@
     }
   }
 
+  async function serverRequest(feed, action, data={}) {
+    if (!feed) throw Error("Maak eerst een agenda-link.");
+    const headers={Authorization:"Bearer "+feed.token,"Content-Type":"application/json"};
+    const method=action==="status"?"GET":action==="disconnect"?"DELETE":"POST";
+    return request("/api/feeds/"+feed.id+"/server",{
+      method,headers,body:method==="POST"?JSON.stringify({action,...data}):undefined
+    });
+  }
+
+  async function serverConnect() {
+    const data=await get([FEED_KEY,PORTAL_KEY,ACCOUNT_KEY]);
+    const feed=data[FEED_KEY], apiHost=apiHostFor(data[PORTAL_KEY]);
+    if (!apiHost) throw Error("Open je Eduarte-portaal eerst.");
+    if (data[ACCOUNT_KEY]?.server) throw Error("Ontkoppel eerst de server.");
+    const config=await serverRequest(feed,"config",{apiHost});
+    const redirect=chrome.identity.getRedirectURL("calendar");
+    if (redirect!==config.redirect) throw Error("Deze extensie is nog niet geregistreerd voor serverkoppeling.");
+    const {verifier,challenge}=await pkcePair();
+    const state=base64Url(crypto.getRandomValues(new Uint8Array(32)));
+    const params=new URLSearchParams({response_type:"code",client_id:config.clientId,
+      redirect_uri:redirect,state,code_challenge:challenge,code_challenge_method:"S256"});
+    const result=await chrome.identity.launchWebAuthFlow({interactive:true,url:AUTHORIZE_URL+"?"+params});
+    const callback=new URL(result);
+    const code=callback.searchParams.get("code");
+    if (callback.origin+callback.pathname!==redirect || callback.searchParams.get("state")!==state || !code)
+      throw Error("De serverkoppeling is geannuleerd.");
+    await serverRequest(feed,"connect",{apiHost,code,verifier});
+    await set({[ACCOUNT_KEY]:{apiHost,server:true,connectedAt:Date.now()},eduarteCalendarLastError:"",eduarteCalendarLastSync:0});
+    await local().remove([LOGIN_KEY,SENT_KEY]);
+    return {success:true};
+  }
+
+  async function serverStatus() {
+    const data=await get([FEED_KEY,ACCOUNT_KEY]);
+    if (!data[ACCOUNT_KEY]?.server) return {success:true};
+    const status=await serverRequest(data[FEED_KEY],"status");
+    const error=!status.enabled || status.status==="expired" ? "Ontkoppel en geef opnieuw toestemming." :
+      status.status==="retry" ? "Server probeert het over 15 minuten opnieuw." : "";
+    await set({eduarteCalendarLastSync:status.last_ok||0,eduarteCalendarLastError:error});
+    return {success:true};
+  }
+
   async function logout() {
+    const data=await get([FEED_KEY,ACCOUNT_KEY]);
+    if (data[ACCOUNT_KEY]?.server) await serverRequest(data[FEED_KEY],"disconnect");
     await local().remove([LOGIN_KEY, ACCOUNT_KEY, SENT_KEY]);
     return { success: true };
   }
@@ -97,6 +138,7 @@
   }
 
   async function startLogin() {
+    if ((await get([ACCOUNT_KEY]))[ACCOUNT_KEY]?.server) throw Error("Ontkoppel eerst de server.");
     const { [PORTAL_KEY]: portalHost } = await get([PORTAL_KEY]);
     const apiHost = apiHostFor(portalHost);
     if (!apiHost) {
@@ -141,6 +183,7 @@
       await set({ eduarteCalendarLastError: `Inloggen mislukt (fout ${res.status}).` });
       return true;
     }
+    if ((await get([ACCOUNT_KEY]))[ACCOUNT_KEY]?.server) return true;
     await saveLogin({ refreshToken: res.data.refresh_token, apiHost: pending.apiHost });
     await set({ [ACCOUNT_KEY]: { apiHost: pending.apiHost, connectedAt: Date.now() }, eduarteCalendarLastError: "" });
     sync();
@@ -171,6 +214,7 @@
     return async function call(path, params = [], headers = {}) {
       const query = new URLSearchParams(params).toString();
       const res = await fetch(`${base}${path}${query ? `?${query}` : ""}`, {
+        redirect: "error", signal: AbortSignal.timeout(15000),
         headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...headers },
       });
       if (res.status === 416) return { res, body: [] }; // pagina voorbij het einde, bijv. lege week
@@ -335,7 +379,7 @@
 
   async function request(path, options = {}) {
     const res = await fetch(`${SERVER}${path}`, {
-      ...options,
+      ...options, redirect:"error",
       headers: { "Content-Type": "application/json", ...options.headers },
     });
     const data = await res.json().catch(() => null);
@@ -353,8 +397,8 @@
   async function remove() {
     const { [FEED_KEY]: feed } = await get([FEED_KEY]);
     if (feed) {
-      await request(`/api/feeds/${feed.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${feed.token}` } })
-        .catch(() => { /* bestaat al niet meer */ });
+      await request(`/api/feeds/${feed.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${feed.token}` } });
+      if ((await get([ACCOUNT_KEY]))[ACCOUNT_KEY]?.server) await local().remove(ACCOUNT_KEY);
     }
     await set({ [FEED_KEY]: null, [SENT_KEY]: [], eduarteCalendarLastSync: 0, eduarteCalendarLastError: "" });
     return { success: true };
@@ -367,6 +411,11 @@
     const run = async () => {
       const { [FEED_KEY]: feed, [SENT_KEY]: sentIds } = await get([FEED_KEY, SENT_KEY]);
       if (!feed) return { success: false, error: "Maak eerst een agenda-link via Eduarte Tools → Startpagina." };
+      if ((await get([ACCOUNT_KEY]))[ACCOUNT_KEY]?.server) {
+        const updated=await serverRequest(feed,"sync");
+        await serverStatus();
+        return updated;
+      }
       const call = apiClient(await accessToken());
       const rooster = await fetchRooster(call, new Set(sentIds || []));
       await request(`/api/feeds/${feed.id}`, { method: "PUT", headers: { Authorization: `Bearer ${feed.token}` }, body: JSON.stringify(rooster) });
@@ -392,7 +441,7 @@
     chrome.alarms?.onAlarm?.addListener(async (alarm) => {
       if (alarm.name !== ALARM) return;
       const { [FEED_KEY]: feed, [ACCOUNT_KEY]: account } = await get([FEED_KEY, ACCOUNT_KEY]);
-      if (feed && account) sync();
+      if (feed && account && !account.server) sync();
     });
     const schedule = () => chrome.alarms?.create(ALARM, { periodInMinutes: SYNC_MINUTES, delayInMinutes: 1 });
     chrome.runtime?.onInstalled?.addListener(schedule);
@@ -400,7 +449,7 @@
   }
 
   return {
-    SERVER, feedUrl, create, remove, sync, startLogin, logout, handleRedirect,
+    apiClient, serverConnect, serverStatus, SERVER, feedUrl, create, remove, sync, startLogin, logout, handleRedirect,
     apiHostFor, authorizeUrl, toLesson, applyChanges, toEvents, getAllItems, fetchRooster, isoWeek, mondayOf,
   };
 });
