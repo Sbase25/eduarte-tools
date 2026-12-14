@@ -53,16 +53,27 @@ function icsText(value) {
   return String(value || "").replace(/\\/g, "\\\\").replace(/[;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
 }
 
-// Regels langer dan 75 tekens moeten worden afgebroken (RFC 5545)
+// Regels langer dan 75 octetten (UTF-8) moeten worden afgebroken (RFC 5545).
+// Tel bytes in plaats van tekens, anders worden regels met é, ë of emoji te lang.
+const encoder = new TextEncoder();
+
 function fold(line) {
   const parts = [];
-  let rest = line;
-  while (rest.length > 74) {
-    parts.push(rest.slice(0, 74));
-    rest = ` ${rest.slice(74)}`;
+  let current = "";
+  let size = 0;
+  for (const char of line) {
+    const bytes = encoder.encode(char).length;
+    const limit = parts.length ? 74 : 75; // vervolgregels beginnen met een spatie
+    if (size + bytes > limit) {
+      parts.push(current);
+      current = "";
+      size = 0;
+    }
+    current += char;
+    size += bytes;
   }
-  parts.push(rest);
-  return parts.join("\r\n");
+  parts.push(current);
+  return parts.join("\r\n ");
 }
 
 function uid(event) {

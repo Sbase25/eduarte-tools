@@ -119,6 +119,11 @@ footer:has(small:empty:only-child){display:none}
   @keyframes et-score-pick{from{transform:scale(.91);border-radius:17px}to{transform:scale(1)}}
   :host-context(.et-motion) button:active{transform:scale(.97)}
 }
+main[aria-busy=true] .frame,main[aria-busy=true] footer{display:none}
+#loading{margin:0;padding:16px 0;color:var(--faded);font-size:14px;display:flex;align-items:center;gap:12px}
+#loading::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid var(--et-tonal);border-top-color:var(--et-action)}
+@media(prefers-reduced-motion:no-preference){:host-context(.et-motion) #loading::before{animation:wait .8s linear infinite}}
+@keyframes wait{to{transform:rotate(1turn)}}
 </style>
 <main>
   <header>
@@ -126,6 +131,7 @@ footer:has(small:empty:only-child){display:none}
     <h1>Cijfers</h1>
     <button id="native">Matrix en toetsdetails ↗</button>
   </header>
+  <p id="loading" role="status" hidden>Cijfers ophalen…</p>
   <div class="frame">
     <div class="tools">
       <div class="switch" role="group" aria-label="Weergave">
@@ -151,12 +157,29 @@ footer:has(small:empty:only-child){display:none}
   }
   const format=n=>n.toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:2});
   const number=el=>Number(el.value.trim().replace(',','.'));
-  let marks=[],matrix=true,grouped=false,calculator=null,filter='',first=true,enabled=true,min=1,max=10,threshold=5.5;
+  let marks=[],matrix=true,grouped=false,calculator=null,filter='',enabled=true,min=1,max=10,threshold=5.5;
   const back=node('button','Mijn cijfers');
   back.id='et-forest-return';
   back.type='button';
-  back.onclick=()=>root.classList.add('et-forest-open');
-  q('#native').onclick=()=>{if(calculator?.isVisible)calculator.hide();root.classList.remove('et-forest-open');back.focus()};
+  let waiting=false, timer, nativeChosen=false;
+  function showNative(){
+    nativeChosen=true;
+    clearTimeout(timer);
+    if(calculator?.isVisible)calculator.hide();
+    root.classList.remove('et-forest-open');
+    if(back.isConnected)back.focus();
+  }
+  back.onclick=()=>{nativeChosen=false;root.classList.add('et-forest-open')};
+  q('#native').onclick=showNative;
+  // Give the live Wicket table time to load without displaying a second, empty matrix.
+  if(root.classList.contains('et-studio') && document.querySelector('nav.navigation--student, table.result-overview--table')){
+    waiting=true;
+    q('main').setAttribute('aria-busy','true');
+    q('#loading').hidden=false;
+    document.body.append(host);
+    root.classList.add('et-forest-open');
+    timer=setTimeout(()=>{if(waiting)showNative()},3500);
+  }
   q('#menu').onclick=()=>q('#native').click();
   q('#calculator').onclick=()=>calculator.isVisible?calculator.hide():calculator.show(true);
   q('#matrix').onclick=()=>{filter='';matrix=true;grouped=false;render()};
@@ -267,7 +290,7 @@ footer:has(small:empty:only-child){display:none}
   }
   function update(){
     const table=document.querySelector('table.result-overview--table');
-    if(!table){root.classList.remove('et-forest-open');return}
+    if(!table){if(!waiting)root.classList.remove('et-forest-open');return}
     const grades=new Map(EduarteApi.getGrades(document,{minimum:min,maximum:max}).map(g=>[g.element,g]));
     const prev=new Map(marks.map(m=>[m.key,m]));
     const items=[];
@@ -286,7 +309,11 @@ footer:has(small:empty:only-child){display:none}
           value,weight:prev.get(key)?.weight??g?.weight??1,unknown:g&&!g.hasWeight});
       });
     });
-    if(!items.length){root.classList.remove('et-forest-open');return}
+    if(!items.length){if(!waiting)root.classList.remove('et-forest-open');return}
+    clearTimeout(timer);
+    waiting=false;
+    q('main').removeAttribute('aria-busy');
+    q('#loading').hidden=true;
     marks=items;
     if(!marks.some(m=>m.subject===filter))filter='';
     const period=document.querySelector('[data-periode]')?.dataset.periode||document.querySelector('.content select option:checked')?.textContent.match(/periode\s+\d+/i)?.[0];
@@ -294,7 +321,7 @@ footer:has(small:empty:only-child){display:none}
     q('footer small').textContent=enabled?(marks.some(m=>m.unknown)?'Zonder opgegeven weging telt een cijfer 1×. Pas dit aan in de calculator.':'Klik op een cijfer om het mee te laten tellen.'):'';
     if(!host.isConnected)document.body.append(host);
     if(!back.isConnected)table.before(back);
-    if(first){first=false;root.classList.add('et-forest-open')}
+    if(!nativeChosen)root.classList.add('et-forest-open');
     render();
   }
   chrome.storage.local.get(['eduarteGradesEnabled','eduartePassThreshold','eduarteGradeMinimum','eduarteGradeMaximum'],s=>{

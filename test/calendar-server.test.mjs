@@ -46,3 +46,53 @@ describe("toIcs", () => {
     expect(a.split("\r\n").every((line) => line.length <= 75)).toBe(true);
   });
 });
+
+describe("toIcs line folding", () => {
+  it("keeps every line within 75 UTF-8 bytes without breaking characters", () => {
+    const title = "Spaanse taalvaardigheid – ééé ëëë 📅 ".repeat(6);
+    const ics = toIcs([{ start: "2026-12-14T08:00:00.000Z", end: "2026-12-14T09:00:00.000Z", title }]);
+    const lines = ics.split("\r\n");
+    expect(lines.every((line) => new TextEncoder().encode(line).length <= 75)).toBe(true);
+    expect(ics.replace(/\r\n /g, "")).toContain(title.trim());
+  });
+});
+
+describe("feed creation rate limit", () => {
+  function fakeDb() {
+    const creations = [];
+    return {
+      creations,
+      prepare(sql) {
+        let args = [];
+        return {
+          bind(...values) { args = values; return this; },
+          async run() {
+            if (sql.startsWith("INSERT INTO feed_creations")) creations.push({ ip_hash: args[0], created_at: args[1] });
+            return {};
+          },
+          async first() {
+            const [ipHash, since] = args;
+            const recent = creations.filter((row) => row.created_at >= since);
+            return { total: recent.length, mine: recent.filter((row) => row.ip_hash === ipHash).length };
+          },
+        };
+      },
+    };
+  }
+
+  it("allows five new links per IP address per hour", async () => {
+    const { default: worker } = await import("../calendar-server/src/index.js");
+    const env = { DB: fakeDb() };
+    const create = (ip) => worker.fetch(new Request("https://agenda.test/api/feeds", {
+      method: "POST",
+      headers: { "CF-Connecting-IP": ip },
+    }), env);
+
+    for (let i = 0; i < 5; i += 1) expect((await create("1.2.3.4")).status).toBe(201);
+    const blocked = await create("1.2.3.4");
+    expect(blocked.status).toBe(429);
+    expect((await blocked.json()).error).toMatch(/Te veel/);
+    expect((await create("5.6.7.8")).status).toBe(201);
+    expect(env.DB.creations.some((row) => row.ip_hash.includes("1.2.3.4"))).toBe(false);
+  });
+});
