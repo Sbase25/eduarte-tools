@@ -19,7 +19,9 @@
   "permissions": [
     "storage",
     "geolocation",
-    "offscreen"
+    "offscreen",
+    "alarms",
+    "webRequest"
   ],
   "background": {
     "service_worker": "background.js"
