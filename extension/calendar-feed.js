@@ -114,7 +114,8 @@
   function apiHostFor(portalHost) {
     const m = /^([a-z0-9-]+)\.educus\.nl$/i.exec(String(portalHost || ""));
     if (!m || /^(login|www)$/i.test(m[1]) || /-rest$/i.test(m[1])) return null;
-    return `${m[1].toLowerCase()}-rest.educus.nl`;
+    const school = m[1].toLowerCase().replace(/-(student|deelnemer|docent|medewerker|ouder)$/, "");
+    return `${school}-rest.educus.nl`;
   }
 
   // ---------- inloggen (OAuth2 + PKCE, zoals de app) ----------
@@ -407,6 +408,29 @@
   // Eén sync tegelijk: twee tegelijk zouden dezelfde refresh token gebruiken
   let queue = Promise.resolve();
 
+  // De eerdere agendaservice verwacht per week "lessons" in plaats van "events".
+  async function uploadRoster(feed, roster) {
+    const send = body => request("/api/feeds/" + feed.id, {
+      method: "PUT", headers: { Authorization: "Bearer " + feed.token }, body: JSON.stringify(body)
+    });
+    try {
+      await send(roster);
+    } catch (error) {
+      if (error.message !== "Ongeldige week.") throw error;
+      const end = Date.parse(roster.to);
+      for (let from = Date.parse(roster.from); from < end;) {
+        const next = new Date(from);
+        next.setDate(next.getDate() + 7);
+        const to = Math.min(+next, end);
+        const lessons = roster.events
+          .filter(e => Date.parse(e.start) >= from && Date.parse(e.start) < to)
+          .map(({title,location,start,end,description}) => ({title,location,start,end,subject:description}));
+        await send({from:new Date(from).toISOString(),to:new Date(to).toISOString(),lessons});
+        from = to;
+      }
+    }
+  }
+
   function sync() {
     const run = async () => {
       const { [FEED_KEY]: feed, [SENT_KEY]: sentIds } = await get([FEED_KEY, SENT_KEY]);
@@ -418,7 +442,7 @@
       }
       const call = apiClient(await accessToken());
       const rooster = await fetchRooster(call, new Set(sentIds || []));
-      await request(`/api/feeds/${feed.id}`, { method: "PUT", headers: { Authorization: `Bearer ${feed.token}` }, body: JSON.stringify(rooster) });
+      await uploadRoster(feed, rooster);
       await set({ [SENT_KEY]: rooster.events.map((e) => e.id), eduarteCalendarLastSync: Date.now(), eduarteCalendarLastError: "" });
       return { success: true, lessons: rooster.events.length };
     };
@@ -449,7 +473,7 @@
   }
 
   return {
-    apiClient, serverConnect, serverStatus, SERVER, feedUrl, create, remove, sync, startLogin, logout, handleRedirect,
+    apiClient, uploadRoster, serverConnect, serverStatus, SERVER, feedUrl, create, remove, sync, startLogin, logout, handleRedirect,
     apiHostFor, authorizeUrl, toLesson, applyChanges, toEvents, getAllItems, fetchRooster, isoWeek, mondayOf,
   };
 });
