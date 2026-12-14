@@ -38,9 +38,9 @@ describe("getTodayLessons", () => {
   });
 });
 
-describe("week export", () => {
-  it("reads every day of the week with dates and builds an .ics file", async () => {
-    const { getWeekLessons, parseDayLabel, toIcs } = await import("../extension/agenda.js");
+describe("week reading", () => {
+  it("reads every day of the week with dates", async () => {
+    const { getWeekLessons, parseDayLabel } = await import("../extension/agenda.js");
     const today = new Date(2026, 10, 9);
     expect(parseDayLabel("ma 9 nov", today)).toBe("2026-11-09");
     expect(parseDayLabel("vr 2 jan", new Date(2026, 11, 29))).toBe("2027-01-02");
@@ -65,11 +65,5 @@ describe("week export", () => {
     expect(week.to).toBe("2026-11-14");
     expect(week.lessons.map((l) => [l.date, l.title])).toEqual([["2026-11-09", "BUCO"], ["2026-11-10", "MEB"]]);
 
-    const ics = toIcs(week.lessons, new Date(Date.UTC(2026, 10, 9)));
-    expect(ics).toContain("BEGIN:VCALENDAR");
-    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
-    expect(ics).toContain("SUMMARY:BUCO");
-    expect(ics).toContain("LOCATION:ka202c\\, ka202b");
-    expect(ics.split("\r\n").length).toBeGreaterThan(10);
   });
 });

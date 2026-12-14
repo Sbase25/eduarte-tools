@@ -1,6 +1,15 @@
 // Eduarte Tools - calendar-feed.js
-// Houdt je persoonlijke agenda-link bij: stuurt het rooster naar de agenda-server,
-// waarna Outlook, Google of Apple Agenda de link zelf blijft verversen.
+// Houdt je persoonlijke agenda-link bij. Het rooster komt uit de REST-API van de
+// Eduarte Student-app: je logt één keer in zoals de app dat doet, daarna houdt de
+// extensie je ingelogd met een refresh token en ververst ze het rooster elke 2 uur
+// zelf, zonder dat je Eduarte hoeft te openen. De agenda-server krijgt alleen de
+// lessen; je login blijft (versleuteld) in deze browser.
+//
+// Credits: deze werkwijze (app-login met PKCE en refresh token, de endpoints
+// /account/me, /afspraak en /afspraakwijzigingen, ❌/⚠️ bij uitval en wijzigingen,
+// vaste UID per afspraak) komt van Eduarte-to-iCal door Vexirale:
+// https://github.com/Vexirale/Eduarte-to-iCal
+//
 // Wordt geladen in de achtergrond (service worker in Chrome, achtergrondpagina in Firefox).
 
 (function (root, factory) {
@@ -10,15 +19,316 @@
 })(globalThis, function () {
   const SERVER = "https://eduarte-agenda.sbaselmans1.workers.dev";
   const FEED_KEY = "eduarteCalendarFeed";
+  const LOGIN_KEY = "eduarteAppLogin"; // versleutelde { refreshToken, apiHost }
+  const ACCOUNT_KEY = "eduarteAppAccount"; // { apiHost, connectedAt }, zonder geheimen, voor de popup
+  const PORTAL_KEY = "eduartePortalHost";
+  const SENT_KEY = "eduarteCalendarSentIds";
+  const PENDING_KEY = "eduarteAppLoginPending";
+  const ALARM = "eduarte-calendar-sync";
 
-  function storageGet(keys) {
-    return new Promise((resolve) => chrome.storage.local.get(keys, resolve));
+  const AUTHORIZE_URL = "https://login.educus.nl/oauth2/authorize";
+  const TOKEN_URL = "https://login.educus.nl/oauth2/token";
+  const CLIENT_ID = "c42c95ad-1dc4-43f0-b975-63f0cc184cb1";
+  const REDIRECT_URI = "eduartestudent://app/oauthCallback";
+  const WEEKS_AHEAD = 4;
+  const PAGE_SIZE = 100;
+  const SYNC_MINUTES = 120;
+  const LOGIN_TIMEOUT = 10 * 60 * 1000;
+  // Zelfde categorieën als de app
+  const CATEGORIES = ["INDIVIDUEEL", "BPV", "PRIVE", "BESCHERMD", "EXTERN", "BESCHIKBAARHEID_OLS", "ROOSTER"];
+  const DAY = 86400000;
+
+  // ---------- opslag ----------
+  const local = () => chrome.storage.local;
+  const session = () => chrome.storage.session || chrome.storage.local;
+  const get = (keys) => local().get(keys);
+  const set = (values) => local().set(values);
+
+  function vault() {
+    if (!globalThis.EduarteVault) throw new Error("Kluis niet beschikbaar.");
+    return globalThis.EduarteVault;
   }
 
-  function storageSet(values) {
-    return new Promise((resolve) => chrome.storage.local.set(values, resolve));
+  async function saveLogin(login) {
+    await set({ [LOGIN_KEY]: await vault().encrypt(JSON.stringify(login)) });
   }
 
+  async function loadLogin() {
+    const { [LOGIN_KEY]: stored } = await get([LOGIN_KEY]);
+    if (!stored) return null;
+    try {
+      return JSON.parse(await vault().decrypt(stored));
+    } catch {
+      return null;
+    }
+  }
+
+  async function logout() {
+    await local().remove([LOGIN_KEY, ACCOUNT_KEY, SENT_KEY]);
+    return { success: true };
+  }
+
+  // ---------- school ----------
+  // summacollege.educus.nl -> summacollege-rest.educus.nl
+  function apiHostFor(portalHost) {
+    const m = /^([a-z0-9-]+)\.educus\.nl$/i.exec(String(portalHost || ""));
+    if (!m || /^(login|www)$/i.test(m[1]) || /-rest$/i.test(m[1])) return null;
+    return `${m[1].toLowerCase()}-rest.educus.nl`;
+  }
+
+  // ---------- inloggen (OAuth2 + PKCE, zoals de app) ----------
+  const base64Url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+  async function pkcePair() {
+    const verifier = base64Url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = base64Url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    return { verifier, challenge };
+  }
+
+  function authorizeUrl(challenge) {
+    const params = new URLSearchParams({
+      redirect_uri: REDIRECT_URI,
+      response_type: "code",
+      client_id: CLIENT_ID,
+      code_challenge_method: "S256",
+      code_challenge: challenge,
+    });
+    return `${AUTHORIZE_URL}?${params}`;
+  }
+
+  async function startLogin() {
+    const { [PORTAL_KEY]: portalHost } = await get([PORTAL_KEY]);
+    const apiHost = apiHostFor(portalHost);
+    if (!apiHost) {
+      return { success: false, error: "Open eerst je Eduarte-portaal (…educus.nl), dan weet Eduarte Tools bij welke school je hoort." };
+    }
+    const { verifier, challenge } = await pkcePair();
+    const tab = await chrome.tabs.create({ url: authorizeUrl(challenge) });
+    await session().set({ [PENDING_KEY]: { verifier, apiHost, tabId: tab.id, startedAt: Date.now() } });
+    await set({ eduarteCalendarLastError: "" });
+    return { success: true, started: true };
+  }
+
+  async function postToken(body) {
+    const res = await fetch(TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: CLIENT_ID, ...body }),
+    });
+    const data = await res.json().catch(() => null);
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  // Aangeroepen voor elke redirect/URL in een tabblad; pakt de code uit eduartestudent://...
+  async function handleRedirect(url, tabId) {
+    if (typeof url !== "string" || !url.startsWith("eduartestudent://")) return false;
+    const { [PENDING_KEY]: pending } = await session().get([PENDING_KEY]);
+    if (!pending || pending.tabId !== tabId) return false;
+    await session().remove(PENDING_KEY);
+    Promise.resolve(chrome.tabs.remove(tabId)).catch(() => {});
+    if (Date.now() - pending.startedAt > LOGIN_TIMEOUT) {
+      await set({ eduarteCalendarLastError: "Inloggen duurde te lang. Probeer het opnieuw." });
+      return true;
+    }
+    const query = new URL(url.replace(/^eduartestudent:/, "https:")).searchParams;
+    const code = query.get("code");
+    if (!code) {
+      await set({ eduarteCalendarLastError: `Inloggen mislukt (${query.get("error") || "geen code"}).` });
+      return true;
+    }
+    const res = await postToken({ grant_type: "authorization_code", code, redirect_uri: REDIRECT_URI, code_verifier: pending.verifier });
+    if (!res.ok || !res.data?.refresh_token) {
+      await set({ eduarteCalendarLastError: `Inloggen mislukt (fout ${res.status}).` });
+      return true;
+    }
+    await saveLogin({ refreshToken: res.data.refresh_token, apiHost: pending.apiHost });
+    await set({ [ACCOUNT_KEY]: { apiHost: pending.apiHost, connectedAt: Date.now() }, eduarteCalendarLastError: "" });
+    sync();
+    return true;
+  }
+
+  // De refresh token wisselt bij elk gebruik: de nieuwe meteen bewaren, vóór iets anders
+  async function accessToken() {
+    const login = await loadLogin();
+    if (!login?.refreshToken) throw new Error("Koppel eerst je Eduarte-account (Startpagina → Rooster in je agenda).");
+    const res = await postToken({ grant_type: "refresh_token", refresh_token: login.refreshToken });
+    if (!res.ok || !res.data?.access_token) {
+      if (res.status === 400 || res.status === 401) {
+        await logout();
+        throw new Error("Je Eduarte-koppeling is verlopen. Koppel opnieuw.");
+      }
+      throw new Error(`Eduarte-login gaf fout ${res.status}.`);
+    }
+    if (res.data.refresh_token && res.data.refresh_token !== login.refreshToken) {
+      await saveLogin({ ...login, refreshToken: res.data.refresh_token });
+    }
+    return { token: res.data.access_token, apiHost: login.apiHost };
+  }
+
+  // ---------- rooster ophalen ----------
+  function apiClient({ token, apiHost }) {
+    const base = `https://${apiHost}/eduario/rest/v1`;
+    return async function call(path, params = [], headers = {}) {
+      const query = new URLSearchParams(params).toString();
+      const res = await fetch(`${base}${path}${query ? `?${query}` : ""}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...headers },
+      });
+      if (res.status === 416) return { res, body: [] }; // pagina voorbij het einde, bijv. lege week
+      if (res.status !== 200 && res.status !== 206) throw new Error(`Eduarte gaf fout ${res.status} bij ${path}.`);
+      return { res, body: await res.json() };
+    };
+  }
+
+  // De API pagineert met "Range: items=a-b" en antwoordt 206 + Content-Range
+  async function getAllItems(call, path, params) {
+    const items = [];
+    let start = 0;
+    for (;;) {
+      const { res, body } = await call(path, params, { Range: `items=${start}-${start + PAGE_SIZE - 1}` });
+      const page = Array.isArray(body) ? body : body?.items || [];
+      items.push(...page);
+      const m = /items (\d+)-(\d+)\/(\d+)/.exec(res.headers.get("Content-Range") || "");
+      if (!page.length || !m || Number(m[2]) + 1 >= Number(m[3])) return items;
+      if (Number(m[1]) !== start) throw new Error(`Eduarte negeerde de paginering bij ${path}.`);
+      start = Number(m[2]) + 1;
+    }
+  }
+
+  function selfId(obj) {
+    return (obj?.links || []).find((link) => link.rel === "self")?.id ?? null;
+  }
+
+  // Alleen de velden van de les zelf en de afkorting van de docent.
+  // De API stuurt ook gegevens van klasgenoten mee; die worden nooit gelezen.
+  function toLesson(item) {
+    const id = selfId(item);
+    if (id == null || !item.beginDatumTijd || !item.eindDatumTijd) return null;
+    const teachers = [];
+    for (const p of item.participanten || []) {
+      const code = p?.medewerker?.afkorting;
+      if (code && !teachers.includes(code)) teachers.push(code);
+    }
+    const product = item.onderwijsproduct || {};
+    return {
+      id: String(id),
+      title: item.titel || product.afkorting || "Les",
+      start: new Date(item.beginDatumTijd).toISOString(),
+      end: new Date(item.eindDatumTijd).toISOString(),
+      location: item.afspraakLocatie || "",
+      teachers,
+      fullName: product.titel || "",
+      description: String(item.omschrijving || "").trim(),
+      cancelled: false,
+      notes: [],
+    };
+  }
+
+  function formatTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  // Wijzigingen markeren; een geschrapte les alleen tonen als hij eerder in de feed stond
+  function applyChanges(lessons, changes, previousIds = new Set()) {
+    for (const c of changes || []) {
+      const id = c?.afspraakId == null ? null : String(c.afspraakId);
+      if (!id) continue;
+      const kind = c.afspraakWijzigingType;
+      const lesson = lessons.get(id);
+      const old = c.waardeOud || "?";
+      const now = c.waardeNieuw || "?";
+      if (kind === "AFSPRAAK_VERWIJDERD") {
+        if (lesson) lesson.cancelled = true;
+        else if (previousIds.has(id) && c.begindatumAfspraak && c.einddatumAfspraak) {
+          lessons.set(id, {
+            id, title: c.afspraakTitel || "Les", location: "", teachers: [], fullName: "", description: "", notes: [],
+            start: new Date(c.begindatumAfspraak).toISOString(), end: new Date(c.einddatumAfspraak).toISOString(), cancelled: true,
+          });
+        }
+      } else if (!lesson) {
+        continue;
+      } else if (kind === "AFSPRAAKLOCATIE_GEWIJZIGD") lesson.notes.push(`⚠️ Lokaal gewijzigd: ${old} → ${now}`);
+      else if (kind === "BEGINDATUM_TIJD_GEWIJZIGD") lesson.notes.push(`⚠️ Begintijd gewijzigd, was ${formatTime(old)}`);
+      else if (kind === "EINDDATUM_TIJD_GEWIJZIGD") lesson.notes.push(`⚠️ Eindtijd gewijzigd, was ${formatTime(old)}`);
+      else if (kind === "AFSPRAAKTYPE_GEWIJZIGD") lesson.notes.push(`⚠️ Type gewijzigd: ${old} → ${now}`);
+    }
+    return lessons;
+  }
+
+  function toEvents(lessons) {
+    return [...lessons.values()]
+      .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+      .map((l) => ({
+        id: l.id,
+        title: `${l.cancelled ? "❌ " : ""}${l.notes.length ? "⚠️ " : ""}${l.title}`,
+        start: l.start,
+        end: l.end,
+        location: l.location,
+        cancelled: l.cancelled,
+        description: [
+          l.cancelled && "❌ Vervallen",
+          ...l.notes,
+          l.fullName && l.fullName !== l.title && l.fullName,
+          l.teachers.length && `Docent: ${l.teachers.join(", ")}`,
+          l.description,
+        ].filter(Boolean).join("\n"),
+      }));
+  }
+
+  function mondayOf(now) {
+    const date = new Date(now);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+    return date;
+  }
+
+  function isoWeek(date) {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+    const year = d.getUTCFullYear();
+    return { year, week: Math.ceil(((d - Date.UTC(year, 0, 1)) / DAY + 1) / 7) };
+  }
+
+  const dateOnly = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+  async function fetchRooster(call, previousIds, now = new Date()) {
+    const { body: me } = await call("/account/me");
+    const deelnemer = selfId(me?.deelnemer);
+    if (deelnemer == null) throw new Error("Geen deelnemer gevonden in je Eduarte-account.");
+    const monday = mondayOf(now);
+    const lessons = new Map();
+    for (let w = 0; w < WEEKS_AHEAD; w += 1) {
+      const start = new Date(monday);
+      start.setDate(start.getDate() + 7 * w);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 7);
+      const { year, week } = isoWeek(start);
+      const params = [
+        ["deelnemer", deelnemer],
+        ["beginDatumTijdAfter", dateOnly(start)],
+        ["beginDatumTijdBefore", dateOnly(end)],
+        ...CATEGORIES.map((c) => ["categories", c]),
+        ["geoorloofdAfwezig", "BOTH"],
+        ["isoWeek", week],
+        ["isoJaar", year],
+        ["sort", "asc-beginDatumTijd"],
+      ];
+      for (const item of await getAllItems(call, "/afspraak", params)) {
+        const lesson = toLesson(item);
+        if (lesson) lessons.set(lesson.id, lesson);
+      }
+    }
+    const last = new Date(monday);
+    last.setDate(last.getDate() + 7 * WEEKS_AHEAD - 1);
+    const { body } = await call(`/deelnemer/${deelnemer}/afspraakwijzigingen`, [["datumVanaf", dateOnly(monday)], ["datumTot", dateOnly(last)]]);
+    applyChanges(lessons, Array.isArray(body) ? body : body?.items || [], previousIds);
+    const to = new Date(monday);
+    to.setDate(to.getDate() + 7 * WEEKS_AHEAD);
+    return { from: monday.toISOString(), to: to.toISOString(), events: toEvents(lessons) };
+  }
+
+  // ---------- agenda-server ----------
   function feedUrl(id) {
     return `${SERVER}/cal/${id}.ics`;
   }
@@ -35,41 +345,62 @@
 
   async function create() {
     const { id, token } = await request("/api/feeds", { method: "POST" });
-    await storageSet({ [FEED_KEY]: { id, token }, eduarteCalendarLastSync: 0, eduarteCalendarLastError: "" });
+    await set({ [FEED_KEY]: { id, token }, [SENT_KEY]: [], eduarteCalendarLastSync: 0, eduarteCalendarLastError: "" });
+    if (await loadLogin()) sync();
     return { success: true, url: feedUrl(id) };
   }
 
   async function remove() {
-    const { [FEED_KEY]: feed } = await storageGet([FEED_KEY]);
+    const { [FEED_KEY]: feed } = await get([FEED_KEY]);
     if (feed) {
       await request(`/api/feeds/${feed.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${feed.token}` } })
         .catch(() => { /* bestaat al niet meer */ });
     }
-    await storageSet({ [FEED_KEY]: null, eduarteCalendarLastSync: 0, eduarteCalendarLastError: "" });
+    await set({ [FEED_KEY]: null, [SENT_KEY]: [], eduarteCalendarLastSync: 0, eduarteCalendarLastError: "" });
     return { success: true };
   }
 
-  // Zelfde week niet steeds opnieuw versturen
-  const sent = new Map();
+  // Eén sync tegelijk: twee tegelijk zouden dezelfde refresh token gebruiken
   let queue = Promise.resolve();
 
-  function syncWeek(week) {
+  function sync() {
     const run = async () => {
-      const { [FEED_KEY]: feed } = await storageGet([FEED_KEY]);
+      const { [FEED_KEY]: feed, [SENT_KEY]: sentIds } = await get([FEED_KEY, SENT_KEY]);
       if (!feed) return { success: false, error: "Maak eerst een agenda-link via Eduarte Tools → Startpagina." };
-      const body = JSON.stringify(week);
-      if (sent.get(week.from) === body) return { success: true, unchanged: true, lessons: week.lessons.length };
-      await request(`/api/feeds/${feed.id}`, { method: "PUT", headers: { Authorization: `Bearer ${feed.token}` }, body });
-      sent.set(week.from, body);
-      await storageSet({ eduarteCalendarLastSync: Date.now(), eduarteCalendarLastError: "" });
-      return { success: true, lessons: week.lessons.length };
+      const call = apiClient(await accessToken());
+      const rooster = await fetchRooster(call, new Set(sentIds || []));
+      await request(`/api/feeds/${feed.id}`, { method: "PUT", headers: { Authorization: `Bearer ${feed.token}` }, body: JSON.stringify(rooster) });
+      await set({ [SENT_KEY]: rooster.events.map((e) => e.id), eduarteCalendarLastSync: Date.now(), eduarteCalendarLastError: "" });
+      return { success: true, lessons: rooster.events.length };
     };
-    queue = queue.then(run, run).catch(async (error) => {
-      await storageSet({ eduarteCalendarLastError: error.message });
+    queue = queue.catch(() => {}).then(run).catch(async (error) => {
+      await set({ eduarteCalendarLastError: error.message });
       return { success: false, error: error.message };
     });
     return queue;
   }
 
-  return { SERVER, feedUrl, create, remove, syncWeek };
+  // ---------- luisteraars (bovenaan geregistreerd, zodat ze de service worker wekken) ----------
+  if (typeof chrome !== "undefined") {
+    chrome.webRequest?.onBeforeRedirect?.addListener(
+      (details) => { handleRedirect(details.redirectUrl, details.tabId); },
+      { urls: ["https://login.educus.nl/*"] }
+    );
+    chrome.tabs?.onUpdated?.addListener((tabId, change) => {
+      if (change.url) handleRedirect(change.url, tabId);
+    });
+    chrome.alarms?.onAlarm?.addListener(async (alarm) => {
+      if (alarm.name !== ALARM) return;
+      const { [FEED_KEY]: feed, [ACCOUNT_KEY]: account } = await get([FEED_KEY, ACCOUNT_KEY]);
+      if (feed && account) sync();
+    });
+    const schedule = () => chrome.alarms?.create(ALARM, { periodInMinutes: SYNC_MINUTES, delayInMinutes: 1 });
+    chrome.runtime?.onInstalled?.addListener(schedule);
+    chrome.runtime?.onStartup?.addListener(schedule);
+  }
+
+  return {
+    SERVER, feedUrl, create, remove, sync, startLogin, logout, handleRedirect,
+    apiHostFor, authorizeUrl, toLesson, applyChanges, toEvents, getAllItems, fetchRooster, isoWeek, mondayOf,
+  };
 });

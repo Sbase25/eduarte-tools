@@ -30,10 +30,6 @@ function createBackground(cachedGrades) {
       },
       local: { get: vi.fn() },
     },
-    action: {
-      setBadgeText: vi.fn(),
-      setBadgeBackgroundColor: vi.fn(),
-    },
   };
   vm.runInNewContext(backgroundSource, {
     chrome,
@@ -97,5 +93,51 @@ describe("background pack opening", () => {
     expect(sessionWrites[0].eduartePackGradeCache.grades).toEqual([
       { id: "ok", result: 8, weight: 1, hasWeight: false, title: "Goed" },
     ]);
+  });
+});
+
+describe("background weather", () => {
+  function runWeather(weather) {
+    const listeners = [];
+    const fetch = vi.fn(async () => ({ ok: true, json: async () => weather }));
+    vm.runInNewContext(backgroundSource, {
+      chrome: {
+        runtime: {
+          getURL: (path) => `chrome-extension://extension-test/${path}`,
+          onMessage: { addListener: (listener) => listeners.push(listener) },
+          onStartup: { addListener: vi.fn() },
+        },
+        storage: { local: { get: vi.fn(), set: vi.fn() } },
+      },
+      URL,
+      Date,
+      console,
+      fetch,
+    });
+    return new Promise((resolve) => {
+      for (const listener of listeners) {
+        listener(
+          { type: "FETCH_WEATHER", coordinates: { latitude: 52, longitude: 5 }, locationLabel: "Utrecht" },
+          {},
+          resolve
+        );
+      }
+    });
+  }
+
+  it("takes the precipitation chance of the location's current hour", async () => {
+    const response = await runWeather({
+      current_weather: { time: "2026-12-14T03:00", temperature: 4, weathercode: 61, windspeed: 10, is_day: 0 },
+      hourly: {
+        time: ["2026-12-14T00:00", "2026-12-14T01:00", "2026-12-14T02:00", "2026-12-14T03:00"],
+        precipitation_probability: [5, 10, 20, 85],
+      },
+    });
+    expect(response).toMatchObject({ success: true, city: "Utrecht", precipitation: 85 });
+  });
+
+  it("reports an error instead of crashing when the weather data is missing", async () => {
+    const response = await runWeather({ error: true });
+    expect(response).toMatchObject({ success: false });
   });
 });

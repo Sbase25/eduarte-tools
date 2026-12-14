@@ -64,81 +64,6 @@ html.et-compact-agenda body:has(.agenda) #et-planner[data-day] + .agenda {
   --et-line:var(--et-rule);
   gap:20px;
 }
-:root body #eduarte-tools-widgets-container .et-card {
-  background:var(--et-paper);
-  border-radius:20px;
-  box-shadow:none;
-}
-:root body #eduarte-tools-widgets-container .et-hello {
-  background:none;
-  padding:12px 0 8px;
-  border:none;
-}
-:root body #eduarte-tools-widgets-container .et-hello h2 {
-  font:normal clamp(32px,3.8vw,54px)/1.13 Georgia,serif !important;
-  letter-spacing:-.045em;
-  overflow-wrap:anywhere;
-}
-:root body #eduarte-tools-widgets-container .et-hello h2 span {font:inherit !important;color:inherit}
-:root body #eduarte-tools-widgets-container .et-hello small {display:block;font-size:14px}
-:root body #eduarte-tools-widgets-container .et-chip {
-  background:var(--et-paper);
-  border:1px solid var(--et-rule);
-  color:var(--et-ink);
-}
-:root body #eduarte-tools-widgets-container .et-now {
-  --et-text:#f6faf3;
-  --et-muted:#ccdfda;
-  --et-line:#416861;
-  --et-surface-2:#39635d;
-  --et-accent:var(--et-mint);
-  background:var(--et-pine);
-  color:var(--et-text);
-  border:0;
-  padding:24px;
-}
-:root body #eduarte-tools-widgets-container .et-now .et-tag {
-  background:var(--et-mint);
-  color:var(--et-pine);
-  font-size:12px;
-}
-:root body #eduarte-tools-widgets-container .et-now h4 {
-  font:normal clamp(30px,3vw,42px)/1.15 Georgia,serif !important;
-  letter-spacing:-.03em;
-  color:var(--et-text) !important;
-}
-:root body #eduarte-tools-widgets-container .et-now :is(.et-meta,.et-after,.et-when,.et-bar-row) {color:var(--et-muted) !important}
-:root body #eduarte-tools-widgets-container .et-now :is(b,.et-left) {color:var(--et-text) !important}
-:root body #eduarte-tools-widgets-container .et-now .et-bar {height:6px}
-:root body #eduarte-tools-widgets-container .et-today {padding:24px}
-:root body #eduarte-tools-widgets-container .et-label {font-size:18px;font-weight:650;letter-spacing:-.025em}
-:root body #eduarte-tools-widgets-container .et-label a {font-size:13px;color:var(--et-accent);opacity:1}
-:root body #eduarte-tools-widgets-container .et-tl li {padding-block:14px}
-:root body #eduarte-tools-widgets-container .et-tl li.is-current {background:var(--et-accent-soft);border-radius:13px}
-:root body #eduarte-tools-widgets-container .et-tl-foot {background:var(--et-mint);color:var(--et-pine)}
-:root body #eduarte-tools-widgets-container .et-links {padding:12px}
-:root body #eduarte-tools-widgets-container .et-link span {
-  color:var(--et-accent);background:var(--et-accent-soft);border-radius:12px;
-}
-:root body #eduarte-tools-widgets-container .et-link:hover span {color:var(--et-pine);background:var(--et-mint)}
-:root body #eduarte-tools-widgets-container .et-seg {gap:5px}
-:root body #eduarte-tools-widgets-container .et-seg button {border-radius:20px}
-:root body #eduarte-tools-widgets-container :is(.et-primary,.et-seg button.is-on,.et-todo-form button[type=submit]) {
-  color:var(--et-pine);background:var(--et-mint);box-shadow:none;border-radius:22px;
-}
-:root body #eduarte-tools-widgets-container :is(.et-primary,.et-todo-form button[type=submit]):hover {background:#a6e9bb}
-:root body #eduarte-tools-widgets-container .et-ring .et-ring-fg {stroke:var(--et-action)}
-:root body #eduarte-tools-widgets-container .et-ring-text b {font:normal 30px Georgia,serif}
-:root body #eduarte-tools-widgets-container .et-need {
-  background:var(--et-pine);border:0;border-radius:14px;
-}
-:root body #eduarte-tools-widgets-container .et-need :is(span,small) {color:#ebf9ee}
-:root body #eduarte-tools-widgets-container .et-need b {font:normal 35px Georgia,serif;color:var(--et-mint)}
-:root body #eduarte-tools-widgets-container .et-need b.is-bad {color:#ffbbaa}
-@media(max-width:600px){
-  :root body #eduarte-tools-widgets-container {gap:12px}
-  :root body #eduarte-tools-widgets-container :is(.et-now,.et-today,.et-timer,.et-calc){padding:16px}
-}
 
 :root body #eduarte-tools-portal-actions .et-portal-avatar {
   --et-tb-accent:var(--et-mint);
@@ -156,36 +81,8 @@ html.et-compact-agenda body:has(.agenda) #et-planner[data-day] + .agenda {
 :root body #eduarte-tools-widgets-container :is(.et-fields,.et-todo-form) input::placeholder {
   color:var(--et-muted);
 }
-:root body #eduarte-tools-widgets-container .et-now .et-tag::before {animation:none}
-:root body #eduarte-tools-widgets-container .et-now.is-free .et-tag,
-:root body #eduarte-tools-widgets-container .et-now.is-next .et-tag {color:var(--et-pine); background:var(--et-mint)}
-
 :root body #eduarte-tools-widgets-container .et-chip:is([hidden],:empty) {display:none !important}
 :root body #eduarte-tools-widgets-container .et-now.is-free h4::first-letter {text-transform:uppercase}
-@media(min-width:800px) {
-  :root body #eduarte-tools-widgets-container:has(.et-now.is-free):has(.et-today) .et-now.is-free {
-    grid-column:1 / 8;
-    grid-row:2;
-  }
-  :root body #eduarte-tools-widgets-container:has(.et-now.is-free) .et-today {
-    grid-column:8 / -1;
-    grid-row:2;
-  }
-  :root body #eduarte-tools-widgets-container:has(.et-now.is-free) .et-links {
-    grid-column:1 / -1;
-    grid-row:auto;
-    grid-template-columns:repeat(auto-fit,minmax(82px,1fr));
-  }
-  :root body #eduarte-tools-widgets-container:has(.et-now.is-free) .et-link {
-    padding:6px 0; min-width:0;gap:6px;
-  }
-  :root body #eduarte-tools-widgets-container:has(.et-now.is-free) .et-link span {
-    width:34px;height:34px;
-  }
-  :root body #eduarte-tools-widgets-container:has(.et-now.is-free) .et-link em {font-size:11px}
-  :root body #eduarte-tools-widgets-container .et-ig {order:4}
-}
-
 /* Home has no title or tabs. Keep the corner actions and mobile menu usable. */
 html:root body:has(#eduarte-tools-widgets-container) header.header:not(:has(.header-tabs)),
 html:root body:has(#eduarte-tools-widgets-container) header.header:not(:has(.header-tabs)) > .header-toolbar {
@@ -220,186 +117,188 @@ html:root body #eduarte-tools-widgets-container > .et-study {grid-column:1 / -1;
 @media(max-width:959px){
   html:root body .now--wrapper:has(#eduarte-tools-widgets-container .et-hello) {margin-top:-22px !important}
 }
-/* Home: one reading column with a separate planning strip. */
-html:root body #eduarte-tools-portal-actions > :is(.et-portal-search-button,.et-portal-bell,.et-avatar-wrap) {display:none !important}
-html:root body #eduarte-tools-portal-actions:not(:has(.et-portal-search.open,.et-notif-toast,.et-portal-notifications.open)) {display:none !important}
-html:root body #eduarte-tools-widgets-container {
-  --dash-line:color-mix(in srgb,var(--et-text) 15%,transparent);
-  --dash-type:Inter,"Segoe UI",system-ui,sans-serif;
-  font-family:var(--dash-type);
-  gap:0 32px;
-  max-width:1060px;
+html:root body #eduarte-tools-portal-actions > :is(.et-portal-search-button,.et-avatar-wrap) {display:none !important}
+html:root body #eduarte-tools-portal-actions:not(:has(.et-portal-search.open)) {display:none !important}
+/* Home. Keep navigation, timetable and tools on the same baseline. */
+html:root body #eduarte-tools-widgets-container.et-home.et-replaces-native {
+  --dash-type:var(--ui,"Segoe UI",system-ui,sans-serif);
+  --dash-line:color-mix(in srgb,var(--et-ink) 13%,transparent);
+  --dash-tone:color-mix(in srgb,var(--et-action) 12%,var(--et-paper));
+  --dash-fill:color-mix(in srgb,var(--et-ink) 6%,var(--et-paper));
+  --et-text:var(--et-ink);
+  --et-muted:color-mix(in srgb,var(--et-ink) 72%,var(--et-page));
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  max-width:1100px;
   margin-inline:auto;
+  padding:18px clamp(4px,2vw,24px) 32px;
+  box-sizing:border-box;
+  font:14px/1.45 var(--dash-type);
+  color:var(--et-ink);
+  & [hidden], & .et-card[hidden], & .et-study [slot][hidden] {display:none!important}
+  & .et-card {border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;border-radius:0!important}
+  & > * {animation:none!important;min-width:0}
+  & :focus-visible {outline:2px solid var(--et-action)!important;outline-offset:3px}
+  & .et-hello.et-card {display:flex;flex-flow:row wrap;align-items:center;gap:12px;padding:0!important;overflow:visible;z-index:10}
+  & .et-greeting {margin-right:auto;min-width:0}
+  & .et-hello small {display:block;color:var(--et-muted);font:500 13px/1.5 var(--dash-type)}
+  & .et-hello.et-card h2 {margin:3px 0 0!important;font:680 clamp(26px,3vw,34px)/1.16 var(--dash-type)!important;letter-spacing:-.04em!important;overflow-wrap:anywhere}
+  & .et-hello h2 span {font:inherit!important;color:var(--et-action)!important}
+  & .et-weather {background:none;border:0;color:var(--et-muted);padding:6px;min-width:0;font:450 13px var(--dash-type);white-space:normal}
+  & .et-weather b {font-weight:600;color:var(--et-ink)}
+  & .et-no-widgets {color:var(--et-muted);margin:0;padding:24px 0;border-top:1px solid var(--dash-line)}
+  & .et-config {position:relative;margin-left:auto;flex:none}
+  & .et-greeting:not([hidden]) ~ .et-config {margin-left:0}
+  & summary {list-style:none;cursor:pointer;user-select:none}
+  & summary::-webkit-details-marker {display:none}
+  & .et-config summary, & .et-config button {
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--et-paper);color:var(--et-ink);padding:0 16px;
+    height:38px;border:1px solid var(--dash-line);border-radius:24px;
+    font:600 13px/1 var(--dash-type);cursor:pointer
+  }
+  & .et-config summary:hover, & .et-config[open] summary {background:var(--dash-tone);color:var(--et-action);border-color:transparent}
+  & .et-config-panel {
+    position:absolute;right:0;top:calc(100% + 10px);box-sizing:border-box;
+    background:var(--et-paper);color:var(--et-ink);
+    box-shadow:0 6px 26px rgb(0 0 0 / .13);border:1px solid var(--dash-line);border-radius:20px;
+    padding:18px 18px 14px;width:min(298px,calc(100vw - 56px));max-height:min(65dvh,520px);
+    overflow:auto;overscroll-behavior:contain;transform-origin:top right
+  }
+  & .et-config:not([open]) .et-config-panel {display:none}
+  & .et-config-panel h3 {margin:0 0 10px;font:650 17px/1.4 var(--dash-type);color:var(--et-ink);letter-spacing:-.02em}
+  & .et-options label {
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:0;padding:0;min-height:39px;width:auto;cursor:pointer;
+    color:var(--et-ink);font:500 14px/1.3 var(--dash-type)
+  }
+  & .et-options input[type=checkbox] {
+    appearance:none;display:block;position:static;opacity:1;cursor:pointer;flex:none;
+    box-sizing:border-box;width:36px;height:22px;border-radius:22px;border:0;
+    padding:3px;margin:0;background:color-mix(in srgb,var(--et-ink) 25%,var(--et-paper));box-shadow:none
+  }
+  & .et-options input::before {
+    content:"";display:block;width:16px;height:16px;background:var(--et-paper);
+    border-radius:50%;transform:scale(.8)
+  }
+  & .et-options input[type=checkbox]:checked {background:var(--et-action)}
+  & .et-options input:checked::before {transform:translateX(14px);background:var(--et-action-ink)}
+  & .et-options label:hover {color:var(--et-action)}
+  & .et-config-foot {display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:12px;margin-top:8px;border-top:1px solid var(--dash-line);color:var(--et-muted);font-size:13px}
+  & .et-config button {background:var(--et-action);color:var(--et-action-ink);height:34px;border:0}
+  & .et-links {
+    display:flex;align-items:center;flex-flow:row wrap;gap:3px 6px;order:1;
+    padding:0 0 13px!important;border-bottom:1px solid var(--dash-line)!important
+  }
+  & .et-bm {flex-basis:100%}
+  & .et-custom {max-width:180px}
+  & .et-links .et-link {
+    display:flex;align-items:center;flex:0 0 auto;flex-direction:row;width:auto;
+    padding:7px 10px!important;gap:7px!important;min-height:34px;
+    color:var(--et-text);background:transparent;border-radius:18px
+  }
+  & .et-link span {
+    width:17px!important;height:17px!important;border:none!important;box-shadow:none!important;
+    color:var(--et-action)!important;background:none!important;transform:none!important;clip-path:none!important
+  }
+  & .et-link em {font:500 13px var(--dash-type)!important}
+  & .et-links .et-link.is-add {justify-content:center;background:var(--dash-fill);width:34px;padding:0!important}
+  & .et-link.is-add span {font:400 18px/1 var(--dash-type)}
+  & .et-link.is-add em {position:absolute;clip-path:inset(50%);width:1px;height:1px}
+  & .et-link:not(.is-add):has(+ .et-more) {padding-right:28px!important}
+  & .et-more {top:3px;right:0}
+  & .et-links .et-link:hover, & .et-links .et-link:focus-visible {background:var(--dash-tone)}
+  & > .et-study {order:2;width:100%;margin:0}
+  /* Slots participate directly in the two grids, not the old twelve-column layout. */
+  & .et-study > [slot] {grid-area:auto!important;order:0!important;min-width:0}
+  & .et-now.is-next .et-meta {margin-bottom:0}
+  & .et-now .et-tag::before {animation:none}
+  & .et-ig {order:5}
+  & .et-now {
+    --et-surface-2:color-mix(in srgb,var(--et-action) 16%,transparent);
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;
+    align-items:center;gap:3px 12px;min-height:148px;padding:18px 22px!important;
+    background:var(--dash-tone)!important;color:var(--et-text);border-radius:20px!important;
+    overflow-wrap:anywhere
+  }
+  & .et-lesson-count {grid-column:2;grid-row:1;justify-self:end;color:var(--et-muted);font:450 12px/1.3 var(--dash-type)}
+  & .et-now .et-tag {grid-column:1;grid-row:1;color:var(--et-action);font:600 13px/1.4 var(--dash-type);background:none;padding:0}
+  & .et-now h4 {grid-column:1/-1;margin:0;font:660 23px/1.25 var(--dash-type)!important;letter-spacing:-.025em;color:var(--et-ink)!important}
+  & .et-now.is-live h4 {grid-column:1}
+  & .et-meta {grid-column:1/-1;line-height:1.35;font-size:13px}
+  & .et-now.is-live .et-meta {grid-column:1}
+  & .et-after {grid-column:2;grid-row:2/4;margin:0;flex-wrap:wrap}
+  & .et-progress, & .et-when {grid-column:1/-1;margin:0;padding-top:10px}
+  & .et-when {border:0}
+  & .et-bar {height:5px;margin-bottom:6px}
+  & .et-bar > div {background:var(--et-action)}
+  & .et-label {color:var(--et-ink);font:650 18px/1.35 var(--dash-type);letter-spacing:-.025em;margin:0}
+  & .et-label > svg {display:none}
+  & .et-study :is(.et-todo,.et-calc,.et-timer) {padding:18px 0!important;margin:0;border-top:1px solid var(--dash-line)!important}
+  & .et-study [data-first-tool] {border-top:none!important}
+  & .et-todo-form {margin:12px 0 0}
+  & .et-todo-list:not(:empty) {margin-top:10px}
+  & .et-todo-empty {display:none}
+  & .et-todo-form input, & .et-fields input {background:var(--dash-fill)!important;border:0!important;border-radius:12px!important;height:38px;box-shadow:none}
+  & .et-todo-form button[type=submit] {width:38px;height:38px;background:var(--et-action);color:var(--et-action-ink);border-radius:14px}
+  & .et-timer {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+  & .et-timer .et-seg {display:flex;gap:3px;justify-self:end;width:auto;margin:0;max-width:100%}
+  & .et-timer .et-seg button {font:550 12px var(--dash-type);min-width:0;padding:0 10px;height:31px;border-radius:5px;background:var(--dash-fill)}
+  & .et-seg button:first-child {border-radius:16px 5px 5px 16px}
+  & .et-seg button:last-child {border-radius:5px 16px 16px 5px}
+  & .et-timer .et-seg button.is-on {background:var(--dash-tone);color:var(--et-action);border-radius:18px}
+  & .et-timer .et-ring {display:flex;align-items:center;gap:8px;width:auto;height:40px;margin:0}
+  & .et-ring svg {position:static;width:32px;height:32px}
+  & .et-ring .et-ring-fg {stroke:var(--et-action)}
+  & .et-ring-text {position:static}
+  & .et-ring-text b {font:620 24px/1 var(--dash-type);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+  & .et-ring-text small {display:none}
+  & .et-timer .et-row {margin:0;align-items:center;max-width:160px;justify-self:end;gap:6px}
+  & .et-timer .et-primary {border-radius:22px;background:var(--et-action);color:var(--et-action-ink);height:36px;min-height:36px;box-shadow:none;padding:0 10px}
+  & .et-timer .et-ghost {background:var(--dash-fill);border-radius:50%;width:36px;height:36px}
+  & .et-calc {display:block}
+  & .et-calc summary {display:flex;justify-content:space-between;align-items:center}
+  & .et-calc summary::after {content:"";width:8px;height:8px;border:solid var(--et-muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 10px 4px}
+  & .et-calc[open] summary::after {transform:rotate(225deg);margin:4px 10px 0}
+  & .et-calc[open] summary {margin-bottom:14px}
+  & .et-calc:not([open]) > :not(summary) {display:none}
+  & .et-need {padding:12px 14px;background:var(--dash-tone);border:0;border-radius:14px}
+  & .et-need :is(span,small) {color:var(--et-text)}
+  & .et-need b {font:630 26px var(--dash-type);color:var(--et-action)}
+  & .et-need b.is-bad {color:var(--warn)}
+  @media(max-width:1110px){
+    & .et-links {column-gap:2px}
+    & .et-links .et-link {padding-inline:6px!important}
+  }
+  @media(max-width:760px){
+    & .et-hello.et-card {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+    & .et-config {grid-column:2;grid-row:1;justify-self:end}
+    & .et-weather {grid-column:1/-1;grid-row:2;justify-self:start;padding:0}
+    & .et-greeting[hidden] + .et-weather {grid-column:1;grid-row:1}
+    & .et-links {gap:3px 0}
+    & .et-links .et-link:not(.is-add):has(+ .et-more) {padding-right:28px!important}
+    & .et-links .et-link {padding:7px!important}
+    & .et-after {grid-column:1/-1;grid-row:auto}
+    & .et-now.is-live :is(h4,.et-meta) {grid-column:1/-1}
+  }
+  @container(max-width:370px){
+    & .et-timer .et-seg button {padding-inline:6px}
+    & .et-ring svg {display:none}
+    & .et-timer {gap:8px}
+    & .et-now {padding:16px!important}
+  }
 }
-html:root body #eduarte-tools-widgets-container .et-card {
-  background:transparent!important;
-  box-shadow:none!important;
-  border:none!important;
-  border-radius:0!important;
-  padding:22px 0!important;
-  animation:none!important;
-}
-html:root body #eduarte-tools-widgets-container .et-hello {padding:8px 0 16px!important;gap:12px}
-html:root body #eduarte-tools-widgets-container .et-hello h2 {font:650 clamp(25px,3vw,34px)/1.22 var(--dash-type)!important;letter-spacing:-.035em}
-html:root body #eduarte-tools-widgets-container .et-hello small {font-size:13px;font-weight:450}
-html:root body #eduarte-tools-widgets-container .et-chip {background:none;border:none;padding:4px 0;font-weight:450;color:var(--et-muted)}
-html:root body #eduarte-tools-widgets-container .et-chips {gap:18px}
-html:root body #eduarte-tools-widgets-container .et-now {
-  --et-text:var(--et-ink,CanvasText);--et-muted:color-mix(in srgb,var(--et-text) 73%,var(--et-paper,Canvas));
-  --et-surface-2:var(--dash-line);
-  --et-accent:var(--et-action);
-  border-top:1px solid var(--dash-line)!important;
-  justify-content:flex-start;
-}
-html:root body #eduarte-tools-widgets-container .et-now h4 {font:600 23px/1.3 var(--dash-type)!important;letter-spacing:-.02em;margin-top:8px}
-html:root body #eduarte-tools-widgets-container .et-now .et-tag {background:none!important;color:var(--et-accent)!important;padding:0;font:600 13px var(--dash-type)}
-html:root body #eduarte-tools-widgets-container .et-now .et-progress {margin-top:0}
-html:root body #eduarte-tools-widgets-container .et-today {border-top:1px solid var(--dash-line)!important}
-html:root body #eduarte-tools-widgets-container .et-today .et-tl li {padding-block:8px}
-html:root body #eduarte-tools-widgets-container:has(.et-today .et-empty) .et-now.is-free {
-  grid-column:1/-1!important;grid-row:auto!important;
-  flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap;
-  padding:0 0 20px!important;border:none!important;
-}
-html:root body #eduarte-tools-widgets-container:has(.et-today .et-empty) .et-now.is-free .et-tag {display:none}
-html:root body #eduarte-tools-widgets-container:has(.et-today .et-empty) .et-now.is-free h4 {font:450 16px/1.4 var(--dash-type)!important;margin:0;color:var(--et-muted)!important}
-html:root body #eduarte-tools-widgets-container:has(.et-now.is-free) .et-today:has(.et-empty) {display:none}
-html:root body #eduarte-tools-widgets-container .et-links {
-  display:flex;flex-flow:row wrap;gap:4px 12px;align-items:center;
-  grid-column:1/-1!important;grid-row:auto!important;order:1;
-  padding:12px 0!important;
-  border-block:1px solid var(--dash-line)!important;
-}
-html:root body #eduarte-tools-widgets-container .et-bm {flex-basis:100%}
-html:root body #eduarte-tools-widgets-container .et-custom {max-width:180px}
-html:root body #eduarte-tools-widgets-container .et-link {
-  display:flex;flex-direction:row;align-items:center;
-  padding:8px 6px!important;gap:7px!important;border-radius:6px;min-height:36px;
-}
-html:root body #eduarte-tools-widgets-container .et-link span {
-  width:18px!important;height:18px!important;box-shadow:none!important;border:none!important;
-  background:none!important;color:color-mix(in srgb,var(--tile,var(--et-action)) 54%,var(--et-ink))!important;
-  transform:none!important;clip-path:none!important;
-}
-html:root body #eduarte-tools-widgets-container .et-link span svg.et-i {width:17px;height:17px}
-html:root body #eduarte-tools-widgets-container .et-link em {font:500 13px var(--dash-type)!important}
-html:root body #eduarte-tools-widgets-container .et-link.is-add {color:var(--et-muted)!important}
-html:root body #eduarte-tools-widgets-container .et-link.is-add span {font:400 18px var(--dash-type)}
-html:root body #eduarte-tools-widgets-container .et-link:not(.is-add):has(+ .et-more) {padding-right:29px!important}
-html:root body #eduarte-tools-widgets-container .et-more {top:4px;right:0}
-html:root body #eduarte-tools-widgets-container:has(.et-links) .et-now:not(.is-free) {grid-row:auto!important;grid-column:span 5}
-html:root body #eduarte-tools-widgets-container:has(.et-links) .et-today {grid-row:auto!important;grid-column:span 7}
-html:root body #eduarte-tools-widgets-container > .et-study {grid-column:1/-1;order:2;padding:24px 0;border-bottom:1px solid var(--dash-line)}
-html:root body #eduarte-tools-widgets-container .et-label {font:600 17px/1.4 var(--dash-type);letter-spacing:-.02em}
-html:root body #eduarte-tools-widgets-container .et-label > svg {display:none}
-html:root body #eduarte-tools-widgets-container :is(.et-timer,.et-calc) {order:3;grid-column:span 6}
-html:root body #eduarte-tools-widgets-container .et-todo {order:4;border-top:1px solid var(--dash-line)!important}
-html:root body #eduarte-tools-widgets-container .et-ig {order:5}
-html:root body #eduarte-tools-widgets-container .et-ring {height:72px;margin:12px 0;width:100%}
-html:root body #eduarte-tools-widgets-container .et-ring svg {position:absolute;width:60px;height:60px;left:8px;top:6px}
-html:root body #eduarte-tools-widgets-container .et-ring-text b {font:550 32px/1.2 var(--dash-type);font-variant-numeric:tabular-nums}
-html:root body #eduarte-tools-widgets-container .et-seg button,html:root body #eduarte-tools-widgets-container .et-primary,html:root body #eduarte-tools-widgets-container .et-ghost,html:root body #eduarte-tools-widgets-container .et-todo-form button,html:root body #eduarte-tools-widgets-container .et-fields input,html:root body #eduarte-tools-widgets-container .et-todo-form input {border-radius:7px!important}
-html:root body #eduarte-tools-widgets-container .et-fields input,html:root body #eduarte-tools-widgets-container .et-todo-form input {background:var(--et-paper)!important;box-shadow:none}
-html:root body #eduarte-tools-widgets-container .et-need {padding:8px 0;background:none!important;border-top:1px solid var(--dash-line);border-radius:0}
-html:root body #eduarte-tools-widgets-container .et-need :is(span,small){color:var(--et-text)}
-html:root body #eduarte-tools-widgets-container .et-need b {font:600 24px var(--dash-type);color:var(--et-action)}
-html:root body #eduarte-tools-widgets-container .et-need b.is-bad {color:light-dark(#a33b1f,#ffae91)}
-@media(max-width:760px){
-  html:root body #eduarte-tools-widgets-container :is(.et-timer,.et-calc,.et-today,.et-now) {grid-column:1/-1!important;grid-row:auto!important}
-  html:root body #eduarte-tools-widgets-container .et-links {gap:2px 6px}
-  html:root body #eduarte-tools-widgets-container .et-link {padding:6px 4px!important}
+@keyframes et-widgets-open {from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media(prefers-reduced-motion:no-preference){
+  html.et-motion #eduarte-tools-widgets-container.et-home {
+    & .et-config[open] .et-config-panel {animation:et-widgets-open .17s var(--et-spring,ease-out)}
+    & .et-options input, & .et-options input::before, & .et-config summary, & .et-link, & .et-calc summary::after {
+      transition:background .16s,transform .18s var(--et-spring,ease-out)
+    }
+  }
 }
 
-html:root body #eduarte-tools-widgets-container .et-links {
-  column-gap:6px; justify-content:space-between;
-}
-html:root body #eduarte-tools-widgets-container .et-links .et-link {
-  padding:7px 3px!important;
-  width:auto;flex:0 0 auto;
-}
-html:root body #eduarte-tools-widgets-container .et-links .et-link.is-add {
-  width:32px;justify-content:center;
-}
-html:root body #eduarte-tools-widgets-container .et-link.is-add em {
-  position:absolute;clip-path:inset(50%);width:1px;height:1px;
-}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring {
-  display:flex;align-items:center;justify-content:center;gap:14px;
-}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring svg,
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring-text {position:static}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring svg {width:46px;height:46px}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring-text {text-align:left}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring-text small {margin-top:0}
-@media(max-width:760px) {
-  html:root body #eduarte-tools-widgets-container .et-links {justify-content:flex-start;column-gap:12px}
-}
-/* Expressive controls and paired surfaces */
-html:root body #eduarte-tools-widgets-container {
-  --dash-type:"Segoe UI Variable Display", "Segoe UI", system-ui,sans-serif;
-  --dash-container:color-mix(in srgb,var(--et-ink) 4%,var(--et-paper));
-  --dash-low:color-mix(in srgb,var(--et-page) 42%,var(--et-paper));
-  --dash-tonal:color-mix(in srgb,var(--et-action) 16%,var(--et-paper));
-  --dash-on:var(--et-action-ink);
-  --dash-ease:cubic-bezier(.2,0,0,1);
-  column-gap:6px;
-}
-html:root body #eduarte-tools-widgets-container .et-hello h2 {font:680 clamp(28px,3vw,40px)/1.14 var(--dash-type)!important;letter-spacing:-.043em}
-html:root body #eduarte-tools-widgets-container .et-hello h2 span {color:var(--et-action)!important}
-html:root body #eduarte-tools-widgets-container .et-hello small {font-size:14px;font-weight:550}
-html:root body #eduarte-tools-widgets-container .et-hello {padding-bottom:10px!important}
-html:root body #eduarte-tools-widgets-container .et-chip {background:var(--dash-low);padding:10px 16px;border-radius:22px;color:var(--et-text)}
-html:root body #eduarte-tools-widgets-container .et-now:not(.is-free),html:root body #eduarte-tools-widgets-container .et-today {padding:20px!important;background:var(--dash-low)!important;border:0!important;border-radius:26px!important;margin-bottom:12px}
-html:root body #eduarte-tools-widgets-container .et-now:not(.is-free) .et-tag {background:var(--dash-tonal)!important;padding:4px 12px;border-radius:14px}
-html:root body #eduarte-tools-widgets-container .et-links {
-  padding:0 0 20px!important;
-  border:none!important;
-  gap:4px;
-  justify-content:flex-start;
-}
-html:root body #eduarte-tools-widgets-container .et-links .et-link {
-  padding:9px 10px!important;border-radius:6px;background:var(--dash-container);
-  flex:1 0 auto;justify-content:center;min-height:44px;
-  transition:background .18s var(--dash-ease),border-radius .18s var(--dash-ease);
-}
-html:root body #eduarte-tools-widgets-container .et-links > :first-child {border-radius:24px 6px 6px 24px}
-html:root body #eduarte-tools-widgets-container .et-links .et-link.is-add {flex:0 0 46px;border-radius:6px 24px 24px 6px;background:var(--dash-tonal)}
-html:root body #eduarte-tools-widgets-container .et-links .et-link:hover,html:root body #eduarte-tools-widgets-container .et-links .et-link:focus-visible {border-radius:24px;background:var(--dash-tonal)}
-html:root body #eduarte-tools-widgets-container .et-links .et-link:active {border-radius:10px;background:var(--et-accent-tonal)}
-html:root body #eduarte-tools-widgets-container .et-links .et-link span {color:var(--et-action)!important}
-html:root body #eduarte-tools-widgets-container > .et-study {padding:0 0 16px;border:0}
-html:root body #eduarte-tools-widgets-container :is(.et-timer,.et-calc) {background:var(--dash-low)!important;padding:22px 24px!important;border-radius:28px 8px 8px 28px!important}
-html:root body #eduarte-tools-widgets-container .et-calc {border-radius:8px 28px 28px 8px!important}
-html:root body #eduarte-tools-widgets-container .et-label {font:650 19px/1.3 var(--dash-type);letter-spacing:-.03em;color:var(--et-text)}
-html:root body #eduarte-tools-widgets-container .et-seg {gap:4px}
-html:root body #eduarte-tools-widgets-container .et-timer .et-seg button {height:40px;border-radius:6px!important;background:var(--dash-container);transition:border-radius .18s var(--dash-ease),background .18s}
-html:root body #eduarte-tools-widgets-container .et-timer .et-seg button:first-child {border-radius:24px 6px 6px 24px!important}
-html:root body #eduarte-tools-widgets-container .et-timer .et-seg button:last-child {border-radius:6px 24px 24px 6px!important}
-html:root body #eduarte-tools-widgets-container .et-timer .et-seg button.is-on {background:var(--et-action);color:var(--dash-on);border-radius:24px!important}
-html:root body #eduarte-tools-widgets-container .et-timer .et-seg button.is-on::before {content:"✓";margin-right:6px}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring {height:106px;gap:18px}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring svg {width:64px;height:64px}
-html:root body #eduarte-tools-widgets-container .et-ring-text b {font:620 48px/1 var(--dash-type);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ring-text small {padding-left:3px;margin-top:3px}
-html:root body #eduarte-tools-widgets-container .et-timer .et-primary {border-radius:24px!important;color:var(--dash-on);background:var(--et-action)}
-html:root body #eduarte-tools-widgets-container .et-timer .et-ghost {border-radius:15px!important;background:var(--dash-tonal)}
-html:root body #eduarte-tools-widgets-container .et-fields input {border:none!important;background:var(--dash-container)!important;border-radius:12px!important}
-html:root body #eduarte-tools-widgets-container .et-calc .et-need {padding:12px 16px;background:var(--dash-tonal)!important;border-radius:18px;border:0}
-html:root body #eduarte-tools-widgets-container .et-calc .et-need b {font-size:30px}
-html:root body #eduarte-tools-widgets-container .et-todo {border-top:none!important;margin-top:6px}
-html:root body #eduarte-tools-widgets-container .et-todo .et-todo-form input {border-radius:24px!important}
-html:root body #eduarte-tools-widgets-container .et-todo .et-todo-form button {border-radius:15px!important}
-@media(max-width:850px) {
-  html:root body #eduarte-tools-widgets-container .et-links .et-link {padding:10px 6px!important}
-  html:root body #eduarte-tools-widgets-container .et-links .et-link em {font-size:12px!important}
-}
-@media(max-width:760px) {
-  html:root body #eduarte-tools-widgets-container .et-links {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-  html:root body #eduarte-tools-widgets-container .et-links .et-link {flex-direction:column;border-radius:14px!important;width:100%;min-width:0}
-  html:root body #eduarte-tools-widgets-container .et-links .et-link.is-add em {clip-path:none;position:static;width:auto;height:auto}
-  html:root body #eduarte-tools-widgets-container .et-links .et-link em {font-size:11px!important}
-  html:root body #eduarte-tools-widgets-container :is(.et-timer,.et-calc) {border-radius:22px!important;padding:18px!important;margin-bottom:8px}
-}
 
 /* Agenda: retain the native menu toggle and date controls in one toolbar. */
 @media(min-width:701px) {
@@ -480,9 +379,7 @@ html:root body #eduarte-tools-widgets-container .et-todo .et-todo-form button {b
 
 
 @media(min-width:701px) {
-  html:root body:has(.agenda) .agenda--days > .agenda--day {
-    flex:1 0 158px !important;min-width:158px!important;
-  }
+
   html:root body:has(.agenda) .agenda--day > .lead .et-dow {
     min-width:28px!important;max-width:none!important;overflow:visible!important;
   }
@@ -543,4 +440,67 @@ html:root body #eduarte-tools-widgets-container:has(.et-today[hidden]) .et-now{g
   html.et-motion .agenda-filter .popover-tabs li.is-selected {animation:et-agenda-pick .19s cubic-bezier(.2,.8,.2,1.15)}
   @keyframes et-list-arrive{from{transform:translateY(7px);opacity:.5}}
   @keyframes et-agenda-pick{from{transform:scaleX(.9);border-radius:10px}}
+}
+
+/* Let the portal retain lesson positions, overlaps and the detail links. */
+html:root.et-studio.et-compact-agenda[data-et-route=agenda] body #et-planner:not([data-day]) + .agenda {
+  & .agenda--days {border:1px solid var(--et-rule)!important;border-radius:16px!important;scrollbar-width:thin}
+  & .agenda--days > .agenda--day {
+    container-type:inline-size;box-sizing:border-box!important;
+    flex:1 0 0!important;min-width:94px!important;
+    background:var(--et-paper)!important;border-inline-end:1px solid var(--et-rule)!important;
+  }
+  & .agenda--days > .agenda--day:last-child {border-inline-end:0!important}
+  & .agenda--days > .agenda--day:nth-child(n+6) {background:color-mix(in srgb,var(--et-page) 60%,var(--et-paper))!important}
+  & .agenda--days > .agenda--day.is-today {background:color-mix(in srgb,var(--et-action) 6%,var(--et-paper))!important}
+  & .agenda--day > .lead {
+    gap:6px!important;justify-content:center!important;align-items:center!important;
+    background:none!important;box-shadow:none!important;padding-inline:0!important
+  }
+  & .agenda--day > .lead .et-dow {min-width:0!important;color:var(--faded)!important;letter-spacing:.04em}
+  & .agenda--day > .lead .et-dnum {
+    color:var(--et-ink)!important;font:660 16px/30px var(--display)!important;
+    padding:0!important;width:30px!important;height:30px!important;text-align:center;border-radius:50%!important
+  }
+  & .agenda--day.is-today > .lead .et-dnum {background:var(--et-action)!important;color:var(--et-action-ink)!important}
+  & .agenda--day ul:not(.dropdown--list) {margin-inline:4px!important}
+  & .agenda--day li.agenda--course > div {
+    border-width:0 0 0 3px!important;border-radius:9px!important;padding:5px 8px!important;
+    background:color-mix(in srgb,var(--et-course,var(--et-action)) 14%,var(--et-paper))!important;
+    color:var(--et-ink)!important;box-shadow:none!important;
+  }
+  & .agenda--day li.agenda--course:is(:hover,:focus-within) > div {
+    background:color-mix(in srgb,var(--et-course,var(--et-action)) 26%,var(--et-paper))!important;
+    border-radius:12px!important
+  }
+  & .agenda--day li.agenda--course .et-lesson-head {line-height:16px!important}
+  & .agenda--day li.agenda--course .is-subject {color:var(--et-ink)!important;font:660 13px/16px var(--ui)!important}
+  & .agenda--day li.agenda--course .et-agenda-time {font:500 11.5px/15px var(--ui)!important;opacity:.85!important}
+  & .agenda--day li.agenda--course span.et-lesson-meta {font:450 11.5px/15px var(--ui)!important;opacity:.8!important}
+  @container(max-width:188px){
+    & .agenda--day li.agenda--course > div {padding:5px 6px!important}
+    & .agenda--day li.agenda--course span.et-lesson-head {display:block!important;padding:0!important}
+    & .agenda--day li.agenda--course span.et-lesson-head > span {display:block!important;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+    & .agenda--day li.agenda--course span.et-lesson-head > .et-agenda-time {font-size:11px!important;letter-spacing:-.02em}
+    & .agenda--day li.agenda--course.et-short-lesson .et-agenda-time {display:none!important}
+  }
+  @container(max-width:119px) {
+    & .agenda--day ul:not(.dropdown--list) {margin-inline:2px!important}
+    & .agenda--day li.agenda--course > div {padding-inline:4px!important}
+    & .agenda--day li.agenda--course span.et-lesson-head > .et-agenda-time {font-size:10px!important;letter-spacing:-.035em}
+    & .agenda--day li.agenda--course .is-subject {font-size:12px!important}
+  }
+  @media(max-width:700px){& .agenda--days > .agenda--day {min-width:128px!important}}
+}
+@media(min-width:701px) and (max-width:1150px){
+  html:root.et-studio[data-et-route=agenda] body .agenda-filter {
+    padding-inline:10px 60px!important;
+    & .popover-tabs ul li {width:auto!important;min-width:0!important;flex:0 0 auto!important}
+    & .popover-tabs ul li a {font-size:12px!important;min-width:54px!important;padding-inline:10px!important}
+    & div.datepicker {width:118px!important;min-width:118px!important;flex:0 0 118px!important}
+    & .filter--inner {gap:4px!important}
+    & .filter-checkbox {padding-inline:4px!important;font-size:12px!important}
+    & .et-cal-actions {gap:3px!important}
+    & .et-cal-actions button {width:32px!important;min-width:32px!important;padding-inline:0!important}
+  }
 }

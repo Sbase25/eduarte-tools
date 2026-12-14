@@ -285,7 +285,7 @@
     html, body {
       background-color: ${effectiveBg} !important;
       color: ${effectiveText} !important;
-      transition: background-color 180ms ease, color 180ms ease;
+      transition: none;
     }
 
     .l-container, .l-flex-content, .content-wrapper, .content, main, .main-content {
@@ -3116,11 +3116,11 @@
       window.setTimeout(() => {
         shadow.querySelector(".splash").classList.add("is-leaving");
         window.setTimeout(() => host.remove(), 420);
-      }, Math.max(0, 650 - (Date.now() - shownAt)));
+      }, Math.max(0, 180 - (Date.now() - shownAt)));
     };
-    if (document.readyState === "complete") leave();
-    else window.addEventListener("load", leave, { once: true });
-    window.setTimeout(leave, 3500);
+    if (document.readyState !== "loading") leave();
+    else document.addEventListener("DOMContentLoaded", leave, { once: true });
+    window.setTimeout(leave, 1500);
   }
 
   // Kleuren van het actieve thema en de instellingen onthouden voor het volgende opstartscherm
@@ -3135,7 +3135,33 @@
     });
   }
 
+  // Match the first paint to the previous page, including while Eduarte parses its HTML.
   applyCachedTheme();
+  if (window.top === window && document.documentElement) {
+    const html = document.documentElement;
+    const route = (location.pathname.split("/")[1] || "home").toLowerCase();
+    html.dataset.etRoute = route;
+    html.classList.add("et-preparing");
+    const prepare = () => {
+      if (!document.querySelector("nav.navigation--student, .result-overview--table, .content-wrapper .content")) return;
+      html.classList.add("et-studio");
+      observer.disconnect();
+    };
+    const observer = new MutationObserver(prepare);
+    observer.observe(html, { childList: true, subtree: true });
+    prepare();
+    const finish = () => {
+      observer.disconnect();
+      html.classList.remove("et-preparing");
+    };
+    const ready = () => {
+      if (window.requestAnimationFrame) window.requestAnimationFrame(() => window.requestAnimationFrame(finish));
+      else finish();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready, { once: true });
+    else ready();
+    window.setTimeout(finish, 1800);
+  }
   showSplash();
   chrome.storage.local.get(["eduarteSplashEnabled", "eduarteAnimations"], (data) => {
     rememberSplashState({ enabled: data.eduarteSplashEnabled !== false, animations: data.eduarteAnimations !== false });
