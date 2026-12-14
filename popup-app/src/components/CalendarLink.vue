@@ -6,6 +6,7 @@ const hasChrome = typeof chrome !== "undefined" && chrome.runtime?.sendMessage;
 const SERVER = "https://eduarte-agenda.sbaselmans1.workers.dev";
 
 const feed = ref(null);
+const account = ref(null);
 const lastSync = ref(0);
 const lastError = ref("");
 const busy = ref(false);
@@ -18,8 +19,9 @@ const link = () => (feed.value ? `${SERVER}/cal/${feed.value.id}.ics` : "");
 
 function readStatus() {
   if (!hasChrome) return;
-  chrome.storage.local.get(["eduarteCalendarFeed", "eduarteCalendarLastSync", "eduarteCalendarLastError"], (data) => {
+  chrome.storage.local.get(["eduarteCalendarFeed", "eduarteAppAccount", "eduarteCalendarLastSync", "eduarteCalendarLastError"], (data) => {
     feed.value = data.eduarteCalendarFeed || null;
+    account.value = data.eduarteAppAccount || null;
     lastSync.value = data.eduarteCalendarLastSync || 0;
     lastError.value = data.eduarteCalendarLastError || "";
   });
@@ -43,6 +45,34 @@ async function createLink() {
   readStatus();
 }
 
+async function connect() {
+  if (!hasChrome || busy.value) return;
+  busy.value = true;
+  message.value = "";
+  const res = await send("CALENDAR_LOGIN");
+  busy.value = false;
+  message.value = res?.success
+    ? "Log in het nieuwe tabblad in met je schoolaccount. Daarna sluit het tabblad vanzelf."
+    : res?.error || "Koppelen mislukt.";
+}
+
+async function disconnect() {
+  if (!hasChrome) return;
+  await send("CALENDAR_LOGOUT");
+  message.value = "Eduarte-account ontkoppeld. Je agenda-link wordt niet meer bijgewerkt.";
+  readStatus();
+}
+
+async function syncNow() {
+  if (!hasChrome || busy.value) return;
+  busy.value = true;
+  message.value = "";
+  const res = await send("CALENDAR_SYNC");
+  busy.value = false;
+  message.value = res?.success ? `${res.lessons} lessen bijgewerkt.` : res?.error || "Bijwerken mislukt.";
+  readStatus();
+}
+
 async function removeLink() {
   if (!hasChrome) return;
   confirmingDelete.value = false;
@@ -62,7 +92,7 @@ async function copyLink() {
 }
 
 function onChanged(changes, area) {
-  if (area === "local" && Object.keys(changes).some((k) => k.startsWith("eduarteCalendar"))) readStatus();
+  if (area === "local" && Object.keys(changes).some((k) => k.startsWith("eduarteCalendar") || k === "eduarteAppAccount")) readStatus();
 }
 
 onMounted(() => {
@@ -83,8 +113,18 @@ function formatTime(ms) {
   <div class="setting calendar">
     <h3 class="setting-title">Rooster in je agenda</h3>
     <span class="setting-subtitle">
-      Krijg je lessen in Outlook, Google Agenda of de agenda van je telefoon. Je agenda-app haalt de wijzigingen
-      zelf op; Eduarte Tools werkt de link bij elke keer dat je Eduarte opent.
+      Krijg je lessen in Outlook, Google Agenda of de agenda van je telefoon, met uitval (❌) en wijzigingen (⚠️).
+      Eduarte Tools haalt je rooster elke 2 uur zelf op zolang je browser aanstaat, ook als Eduarte niet open is.
+    </span>
+
+    <div v-if="!account" class="actions">
+      <md-filled-tonal-button type="button" :disabled="busy" @click="connect">
+        {{ busy ? "Bezig…" : "Koppel je Eduarte-account" }}
+      </md-filled-tonal-button>
+    </div>
+    <span v-else class="status">
+      Gekoppeld met {{ account.apiHost }}
+      <md-text-button type="button" @click="disconnect">Ontkoppelen</md-text-button>
     </span>
 
     <template v-if="!feed">
@@ -99,6 +139,7 @@ function formatTime(ms) {
       <code class="link" title="Je persoonlijke agenda-link">{{ link() }}</code>
       <div class="actions">
         <md-filled-tonal-button type="button" @click="copyLink">{{ copied ? "Gekopieerd!" : "Kopieer link" }}</md-filled-tonal-button>
+        <md-text-button v-if="account" type="button" :disabled="busy" @click="syncNow">Nu bijwerken</md-text-button>
         <md-text-button v-if="!confirmingDelete" type="button" @click="confirmingDelete = true">Verwijderen</md-text-button>
         <template v-else>
           <md-text-button type="button" @click="removeLink">Ja, verwijderen</md-text-button>
@@ -133,6 +174,11 @@ function formatTime(ms) {
     </template>
 
     <span v-if="message" class="status" role="status">{{ message }}</span>
+    <span class="hint">
+      Werkwijze overgenomen van
+      <a href="https://github.com/Vexirale/Eduarte-to-iCal" target="_blank" rel="noreferrer">Eduarte-to-iCal</a>
+      door Vexirale.
+    </span>
   </div>
 </template>
 

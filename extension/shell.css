@@ -66,22 +66,19 @@ html:root.et-studio:not([data-et-route=agenda]):not([data-et-route=home]) body {
   & header.header, & header.header .header-toolbar {
     border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;background:var(--et-page)!important;
   }
-  & header.header .header-toolbar>h1 {color:var(--et-ink)!important;font:730 clamp(23px,2.2vw,34px)/1.14 var(--display)!important;letter-spacing:-.042em!important}
+  & header.header .header-toolbar>h1 {color:var(--et-ink)!important;font:680 clamp(23px,2.25vw,32px)/1.14 var(--display)!important;letter-spacing:-.042em!important}
   & header.header .header-tabs>ul {gap:4px!important;display:flex!important;align-items:center!important;overflow-x:auto!important;scrollbar-width:thin!important}
   & header.header .header-tabs>ul>li {background:none!important;border:none!important;flex-shrink:0!important}
   & header.header .header-tabs>ul>li>a,.et-work-filter button {
     display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;
-    font:600 14px/1.25 var(--ui)!important;padding:0 17px!important;color:var(--et-ink)!important;background:var(--et-high)!important;
-    border:0!important;height:40px!important;min-height:40px!important;box-shadow:none!important;cursor:pointer!important;
-    border-radius:6px!important;
+    font:560 13px/1.25 var(--ui)!important;padding:0 15px!important;color:var(--faded)!important;background:transparent!important;
+    border:0!important;height:36px!important;min-height:36px!important;box-shadow:none!important;cursor:pointer!important;
+    border-radius:18px!important;
   }
-  & header.header .header-tabs>ul>li:first-child>a,.et-work-filter button:first-child {border-radius:22px 6px 6px 22px!important}
-  & header.header .header-tabs>ul>li:last-child>a,.et-work-filter button:last-child {border-radius:6px 22px 22px 6px!important}
   & header.header .header-tabs>ul>li>a:hover,.et-work-filter button:hover {background:var(--et-tonal)!important}
   & header.header .header-tabs>ul>li.is-selected>a,.et-work-filter button[aria-pressed=true] {
-    background:var(--et-action)!important;color:var(--et-action-ink)!important;border-radius:24px!important;font-weight:680!important
+    background:var(--et-action)!important;color:var(--et-action-ink)!important;border-radius:20px!important;font-weight:640!important
   }
-  & header.header .header-tabs>ul>li.is-selected>a::before,.et-work-filter button[aria-pressed=true]::before {content:"";display:inline-block;width:10px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);margin-right:9px}
   & header.header .header-toolbar .et-primary-action {padding:0 18px!important;min-height:42px!important;display:inline-flex!important;align-items:center!important;gap:7px!important;font:650 14px/1.2 var(--ui)!important;background:var(--et-action)!important;color:var(--et-action-ink)!important;border-radius:22px!important}
   & .s5-filterbar-toggle a,& .s5-filterbar-toggle button {border-radius:16px 0 0 16px!important;background:var(--et-tonal)!important;color:var(--et-action)!important;border:none!important;box-shadow:none!important}
   & .s5-filterbar-toggle a svg,& .et-primary-action svg {fill:currentColor!important;color:inherit!important}
@@ -89,17 +86,21 @@ html:root.et-studio:not([data-et-route=agenda]):not([data-et-route=home]) body {
   & .et-no-items h2{color:var(--et-ink)!important;font:680 23px/1.25 var(--display)!important;letter-spacing:-.035em;margin:4px 0 0}
   & .et-no-items .et-symbol{color:var(--et-action)!important;width:68px!important;height:68px!important;padding:17px;box-sizing:border-box;background:var(--et-tonal);border-radius:26px 26px 12px 26px}
 }
-html:root.et-studio:is([data-et-route=presentie],[data-et-route=absentie],[data-et-route=werklijst],[data-et-route=studiewijzer],[data-et-route=studie],[data-et-route=stage],[data-et-route=account]) body {
+html:root.et-studio:not([data-et-route=home],[data-et-route=agenda],[data-et-route=resultaten],[data-et-route=alleresultaten],[data-et-route=studievoortgang]) body {
   & .content-wrapper .content {max-width:1260px!important;width:100%!important;margin-inline:auto!important;box-sizing:border-box!important}
   & .content :is(.card,.container-card) {background:var(--et-paper)!important;border-radius:22px!important;border:0!important;box-shadow:none!important}
   & .content :is(.card-header,.container-card-header) {background:transparent!important;padding:20px 22px 10px!important;border:0!important;font:680 19px/1.3 var(--display)!important}
-  & .content table {background:transparent!important;border:0!important;border-radius:0!important;border-collapse:separate!important;border-spacing:0 4px!important}
-  & .content table thead tr th {background:none!important;color:var(--faded)!important;border:none!important;font:600 13px/1.4 var(--ui)!important;padding:12px 16px!important}
-  & .content table tbody tr>td {background:var(--et-paper)!important;border:none!important;font:500 14px/1.5 var(--ui)!important;padding:17px 16px!important}
+  & .content table {background:transparent!important;border:0!important;border-radius:0!important;border-collapse:separate!important;border-spacing:0!important}
+  & .content table thead tr th {background:none!important;color:var(--faded)!important;border:none!important;font:600 12.5px/1.4 var(--ui)!important;padding:12px 14px!important}
+  & .content table tbody tr>td {background:var(--et-paper)!important;border:none!important;border-top:1px solid var(--line)!important;font:440 14px/1.45 var(--ui)!important;padding:13px 14px!important;font-variant-numeric:tabular-nums}
   & .content table tbody tr:hover>td {background:var(--et-high)!important}
-  & .content table tbody tr>td:first-child {font-weight:620!important;border-radius:16px 0 0 16px!important}
-  & .content table tbody tr>td:last-child {border-radius:0 16px 16px 0!important}
-  & .et-work-filter {display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 16px}
+  & .content table tbody tr>td:first-child {font-weight:600!important;border-radius:0!important}
+  & .content table tbody tr>td:last-child {border-radius:0!important}
+  & .et-work-filter {display:flex;flex-wrap:wrap;gap:3px;margin:2px 0 12px}
+  & .et-work-filter button:not([aria-pressed=true]):hover {color:var(--et-ink)!important}
+  & .content table tbody tr > td:only-child {font-weight:450!important}
+  & .content table tbody tr > td:not(:first-child) > a:not(.btn,.lozange) {font-weight:480!important}
+  & .content table td[data-et-status] {white-space:nowrap}
   & [data-et-filtered]{display:none!important}
   & .content td[data-et-status] :is(span,.lozange):not(:empty), & .content .lozange {display:inline-flex!important;align-items:center!important;border-radius:20px!important;background:var(--et-tonal)!important;color:var(--et-action)!important;font:600 12px/1.3 var(--ui)!important;padding:5px 10px!important;text-transform:none!important}
   & .content td[data-et-status=open] :is(span,.lozange):not(:empty) {background:var(--et-high)!important;color:var(--et-ink)!important}
@@ -136,7 +137,7 @@ html:root.et-studio body #et-attendance-stats {display:block!important;grid-colu
 html:root.et-studio[data-et-route=presentie] body header.header {
   & .header-toolbar h1.et-clean-title {font-size:0!important;letter-spacing:0!important}
   & .header-toolbar h1.et-clean-title>* {display:none!important}
-  & .header-toolbar h1.et-clean-title::before {content:attr(data-title)!important;font:730 clamp(23px,2.2vw,34px)/1.14 var(--display)!important;letter-spacing:-.042em!important;color:var(--et-ink)!important}
+  & .header-toolbar h1.et-clean-title::before {content:attr(data-title)!important;font:680 clamp(23px,2.25vw,32px)/1.14 var(--display)!important;letter-spacing:-.042em!important;color:var(--et-ink)!important}
   & .header-toolbar .et-primary-action, & .header-toolbar .et-primary-action * {color:var(--et-action-ink)!important;-webkit-text-fill-color:var(--et-action-ink)!important}
   & .header-toolbar .et-primary-action svg, & .header-toolbar .et-primary-action svg * {fill:var(--et-action-ink)!important}
 }
@@ -146,10 +147,10 @@ html:root.et-studio:not([data-et-route=agenda]) body .s5-filterbar-toggle li {
 }
 html:root.et-studio:not([data-et-route=agenda]) body .s5-filterbar-toggle a {background:var(--et-tonal)!important;box-shadow:none!important;border:0!important}
 @media(min-width:960px){
-  html:root.et-studio:is([data-et-route=presentie],[data-et-route=werklijst],[data-et-route=studie],[data-et-route=account],[data-et-route=stage],[data-et-route=studiewijzer]) body header.header {
+  html:root.et-studio:not([data-et-route=home],[data-et-route=agenda]) body header.header {
     & .header-toolbar, & .header-tabs {
-      box-sizing:border-box!important;width:100%!important;max-width:1220px!important;align-self:center!important;
-      margin-inline:auto!important;padding-inline:20px!important;
+      box-sizing:border-box!important;width:100%!important;max-width:1260px!important;align-self:center!important;
+      margin-inline:auto!important;padding-inline:24px!important;
     }
     & .header-tabs>ul {padding-inline:0!important;flex-wrap:nowrap!important;justify-content:flex-start!important}
   }
@@ -161,3 +162,55 @@ html:root.et-studio:not([data-et-route=agenda]) body .s5-filterbar-toggle a {bac
   html:root.et-studio[data-et-route=presentie] body header.header .header-tabs>ul>li>a {font-size:12px!important;padding-inline:10px!important}
 }
 html:root.et-studio[data-et-route=presentie] body header.header .header-toolbar h1.et-has-crumb a{display:inline!important;color:inherit!important;font:inherit!important;letter-spacing:inherit!important}
+
+/* Consistent portal controls. Keep the existing links, forms and action colours. */
+html:root.et-studio body {
+  & :is(.content-wrapper,.s5-filterbar,.s5-filterbar-content,.modal-content,.ui-dialog) {
+    & :is(input:not([type]),input[type=text],input[type=date],input[type=number],input[type=search],input[type=email],select,textarea):not(#eduarte-tools-widgets-container *, .agenda-filter *, .datepicker *) {
+      box-sizing:border-box!important;max-width:100%;min-height:38px;
+      background-color:var(--et-high)!important;color:var(--et-ink)!important;
+      font:460 14px/1.4 var(--ui)!important;border-radius:11px!important;
+      border:1px solid var(--line)!important;padding-inline:12px;box-shadow:none!important
+    }
+    & select {padding-inline-end:32px!important}
+    & textarea {padding-block:10px;resize:vertical}
+    & :is(input,textarea):not([type=checkbox],[type=radio])::placeholder {color:var(--faded);opacity:.88}
+    & :is(input[type=checkbox],input[type=radio]) {accent-color:var(--et-action)}
+    & :is(input,textarea,select):is([aria-invalid=true],.is-invalid) {border-color:var(--warn)!important}
+    & :is(.btn,button[type=submit],input[type=submit]):not(.agenda-filter *,#eduarte-tools-widgets-container *,.et-work-filter *) {
+      border-radius:18px!important;font:600 13.5px/1.35 var(--ui)!important;box-shadow:none!important
+    }
+    & :is(.btn-primary,.btn.is-primary,.btn--primary):not(.agenda-filter *) {
+      padding:10px 18px!important;background:var(--et-action)!important;color:var(--et-action-ink)!important;border:0!important
+    }
+    & :is(button,input,select):disabled {cursor:not-allowed}
+  }
+  & :is(.s5-filterbar,.s5-filterbar-content,.s5-filterbar-panel,.modal-content,.ui-dialog) {
+    color:var(--et-ink)!important;background:var(--et-paper)!important;
+    border-color:var(--et-rule)!important;font-family:var(--ui)!important;
+    & :is(h1,h2,h3,h4,label) {color:var(--et-ink)!important;letter-spacing:-.015em}
+    & :is(h3,h4,label) {font:600 14px/1.4 var(--ui)!important}
+    & .popover-tabs li {background:transparent!important;border:0!important}
+    & .popover-tabs li a {background:var(--et-high)!important;color:var(--et-ink)!important;border-radius:18px!important}
+    & .popover-tabs .is-selected a {background:var(--et-action)!important;color:var(--et-action-ink)!important}
+  }
+  & :is(.modal-content,.ui-dialog) {border-radius:20px!important;box-shadow:0 12px 32px rgb(0 0 0 / .15)!important}
+  & .header-toolbar h1:has(>a) > a:not(:only-child) {color:var(--faded)!important;font-weight:510!important}
+  & .header-toolbar h1 > a:first-child:not(:last-child) {margin-inline-end:4px}
+  & .header-toolbar h1 > a:hover {color:var(--et-action)!important}
+  & .content :is(.card,.container-card) :is(.card,.container-card) {box-shadow:none!important}
+  & .content table thead th :is(a,span:not(.lozange)) {color:inherit!important;font-weight:inherit!important}
+  & .content :is(.card-body,.container-card-body) > p {line-height:1.55}
+}
+@media(max-width:980px){
+  html:root.et-studio:not([data-et-route=agenda]):not([data-et-route=home]) body {
+    & header.header .header-tabs>ul {gap:3px!important;padding-block:4px!important;flex-wrap:nowrap!important;justify-content:flex-start!important}
+    & header.header .header-tabs>ul>li>a {font-size:13px!important;padding-inline:12px!important}
+    & .content table :is(tbody tr>td,thead tr>th){padding:11px 10px!important;font-size:13px!important}
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  html:root.et-studio.et-motion body :is(.content table tbody td,.content .btn,.s5-filterbar-toggle a,.s5-filterbar .popover-tabs a){
+    transition:background-color .16s ease,color .16s ease,border-radius .18s var(--et-spring)!important
+  }
+}
