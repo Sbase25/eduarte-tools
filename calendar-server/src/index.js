@@ -1,14 +1,14 @@
 // Eduarte Tools - agenda-server (Cloudflare Worker + D1)
 //
 // POST   /api/feeds          -> nieuwe agenda-link: { id, token }
-// PUT    /api/feeds/:id      -> week bijwerken (Authorization: Bearer <token>)
+// PUT    /api/feeds/:id      -> rooster bijwerken: { from, to, events } (Authorization: Bearer <token>)
 // DELETE /api/feeds/:id      -> agenda-link verwijderen (Authorization: Bearer <token>)
 // GET    /cal/:id.ics        -> de agenda zelf, voor Outlook / Google / Apple
 
-import { cleanWeek, mergeWeek, randomId, sha256, toIcs } from "./feed.js";
+import { cleanFeed, mergeEvents, randomId, sha256, toIcs } from "./feed.js";
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{32}$/;
-const MAX_BODY = 200_000;
+const MAX_BODY = 600_000;
 // Nieuwe agenda-links per uur, per IP-adres en in totaal (tegen volspammen van de database)
 const CREATE_LIMIT_PER_IP = 5;
 const CREATE_LIMIT_TOTAL = 300;
@@ -86,13 +86,13 @@ export default {
       if (request.method === "PUT") {
         const body = await request.text();
         if (body.length > MAX_BODY) return json({ error: "Te veel gegevens." }, 413);
-        let week;
-        try { week = cleanWeek(JSON.parse(body)); } catch { week = null; }
-        if (!week) return json({ error: "Ongeldige week." }, 400);
-        const events = mergeWeek(JSON.parse(row.events || "[]"), week);
+        let feed;
+        try { feed = cleanFeed(JSON.parse(body)); } catch { feed = null; }
+        if (!feed) return json({ error: "Ongeldig rooster. Werk Eduarte Tools bij naar de nieuwste versie." }, 400);
+        const events = mergeEvents(JSON.parse(row.events || "[]"), feed);
         await env.DB.prepare("UPDATE feeds SET events = ?, updated_at = ? WHERE id = ?")
           .bind(JSON.stringify(events), Date.now(), id).run();
-        return json({ success: true, lessons: week.lessons.length });
+        return json({ success: true, lessons: feed.events.length });
       }
     }
 

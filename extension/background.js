@@ -15,21 +15,19 @@ function isEduarteTab(tab) {
 }
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request?.type === "CALENDAR_SYNC_WEEK") {
-    if (!sender.tab || !isEduarteTab(sender.tab)) {
-      sendResponse({ success: false, error: "Het rooster kan alleen vanaf een Eduarte-pagina worden gesynchroniseerd." });
-      return;
-    }
-    globalThis.EduarteCalendar.syncWeek(request.week || {}).then(sendResponse);
-    return true;
-  }
-
-  if (request?.type === "CALENDAR_CREATE" || request?.type === "CALENDAR_DELETE") {
+  if (["CALENDAR_CREATE", "CALENDAR_DELETE", "CALENDAR_LOGIN", "CALENDAR_LOGOUT", "CALENDAR_SYNC"].includes(request?.type)) {
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) {
       sendResponse({ success: false, error: "Deze actie is alleen beschikbaar vanuit Eduarte Tools." });
       return;
     }
-    const action = request.type === "CALENDAR_CREATE" ? globalThis.EduarteCalendar.create : globalThis.EduarteCalendar.remove;
+    const calendar = globalThis.EduarteCalendar;
+    const action = {
+      CALENDAR_CREATE: calendar.create,
+      CALENDAR_DELETE: calendar.remove,
+      CALENDAR_LOGIN: calendar.startLogin,
+      CALENDAR_LOGOUT: calendar.logout,
+      CALENDAR_SYNC: calendar.sync,
+    }[request.type];
     action().then(sendResponse, (error) => sendResponse({ success: false, error: error.message }));
     return true;
   }
@@ -403,14 +401,27 @@ function getVaultKey() {
 const toBase64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const fromBase64 = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
 
+async function encryptText(text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await getVaultKey(), new TextEncoder().encode(text));
+  return { iv: toBase64(iv), data: toBase64(data) };
+}
+
+async function decryptText(encrypted) {
+  if (!encrypted?.iv || !encrypted?.data) throw new Error("Geen versleutelde gegevens.");
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(encrypted.iv) }, await getVaultKey(), fromBase64(encrypted.data));
+  return new TextDecoder().decode(plain);
+}
+
+// Ook gebruikt door calendar-feed.js voor de Eduarte-app-login
+globalThis.EduarteVault = { encrypt: encryptText, decrypt: decryptText };
+
 async function savePassword(password) {
   if (typeof password !== "string" || !password) {
     await chrome.storage.local.remove([PASSWORD_KEY, LEGACY_PASSWORD_KEY]);
     return;
   }
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await getVaultKey(), new TextEncoder().encode(password.slice(0, 512)));
-  await chrome.storage.local.set({ [PASSWORD_KEY]: { iv: toBase64(iv), data: toBase64(data) } });
+  await chrome.storage.local.set({ [PASSWORD_KEY]: await encryptText(password.slice(0, 512)) });
   await chrome.storage.local.remove(LEGACY_PASSWORD_KEY);
 }
 
@@ -425,12 +436,7 @@ async function loadPassword() {
   const encrypted = stored[PASSWORD_KEY];
   if (!encrypted?.iv || !encrypted?.data) return "";
   try {
-    const plain = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: fromBase64(encrypted.iv) },
-      await getVaultKey(),
-      fromBase64(encrypted.data)
-    );
-    return new TextDecoder().decode(plain);
+    return await decryptText(encrypted);
   } catch (error) {
     // Sleutel kwijt (bijv. extensiegegevens gewist): opnieuw invullen in de popup
     console.warn("Saved password could not be decrypted.", error);

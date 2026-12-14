@@ -17,6 +17,11 @@
   const host = location.hostname;
   const onEduarte = /(^|\.)(educus|eduarte)\.nl$/.test(host);
 
+  // Onthouden bij welk Eduarte-portaal je hoort, voor de agenda-koppeling (zie calendar-feed.js)
+  if (window.top === window && /^[a-z0-9-]+\.educus\.nl$/i.test(host) && !/^(login|www)\.|-rest\./i.test(host)) {
+    chrome.storage.local.set({ eduartePortalHost: host });
+  }
+
   if (onEduarte) {
     document.addEventListener("click", (event) => {
       const control = event.target instanceof Element

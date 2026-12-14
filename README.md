@@ -63,9 +63,12 @@ Magister](https://github.com/QkeleQ10/Study-Tools).
 - **Eigen thema** — kies 4 basiskleuren (achtergrond, oppervlak, tekst,
   randen); de rest wordt automatisch afgeleid.
 - **Rooster in je agenda** — zet je Eduarte-rooster in Outlook, Google Agenda
-  of de agenda van je telefoon via een persoonlijke agenda-link. Je agenda-app
-  haalt wijzigingen zelf op. Alleen lesnaam, tijden, lokaal en docentcode gaan
-  naar de agendaserver; zie het [privacybeleid](docs/privacy.html).
+  of de agenda van je telefoon via een persoonlijke agenda-link. Je koppelt één
+  keer je Eduarte-account (de login van de Eduarte Student-app); daarna haalt de
+  extensie elke 2 uur zelf 4 weken rooster op, ook als Eduarte niet open is.
+  Uitgevallen lessen krijgen ❌, gewijzigde ⚠️. Je login blijft versleuteld in je
+  browser; alleen lesnaam, tijden, lokaal, docentcode en wijzigingen gaan naar de
+  agendaserver. Zie het [privacybeleid](docs/privacy.html).
 - **Huiswerk & Deadlines Widget** — houd zelf je huiswerk en deadlines bij
   (vak, omschrijving, datum) met kleurcodering naar urgentie, direct op het
   dashboard.
@@ -73,6 +76,11 @@ Magister](https://github.com/QkeleQ10/Study-Tools).
   de Cijfercalculator als CSV-bestand (Excel-compatibel) met één klik.
 - De gewogen-gemiddelde- en voorspellingberekening is aangepast van Study Tools;
   de licentievermelding staat in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+- De agenda-koppeling werkt zoals [Eduarte-to-iCal](https://github.com/Vexirale/Eduarte-to-iCal)
+  van Vexirale: de app-login met PKCE en een refresh token, de API-endpoints
+  `/account/me`, `/afspraak` en `/afspraakwijzigingen`, ❌/⚠️ bij uitval en
+  wijzigingen, en een vaste UID per afspraak. De code is opnieuw geschreven in
+  JavaScript; dank aan Vexirale voor het uitzoekwerk.
 - **Aanpasbare Sneltoetsen** — spring met een zelf ingestelde toetscombinatie
   (bijv. Alt+Shift+A voor Agenda, Alt+Shift+R voor Resultaten) direct naar een Eduarte-pagina.
 - **Aan/uit-zetbare Widgets** — Pomodoro Focus Timer, Snelle Cijfercalculator en

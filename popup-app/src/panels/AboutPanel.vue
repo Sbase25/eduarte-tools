@@ -12,6 +12,15 @@
     </span>
   </div>
   <div class="setting">
+    <h3 class="setting-title">Credits</h3>
+    <span class="setting-subtitle">
+      Het rooster in je agenda werkt zoals
+      <a href="https://github.com/Vexirale/Eduarte-to-iCal" target="_blank" rel="noopener noreferrer">Eduarte-to-iCal</a>
+      van Vexirale: via de login van de Eduarte Student-app, met uitval en wijzigingen gemarkeerd.
+      Geïnspireerd door <a href="https://github.com/QkeleQ10/Study-Tools" target="_blank" rel="noopener noreferrer">Study Tools</a>.
+    </span>
+  </div>
+  <div class="setting">
     <h3 class="setting-title">Privacy</h3>
     <span class="setting-subtitle">Je inloggegevens en instellingen blijven in deze browser. Idee of probleem? Stuur een DM op Instagram.</span>
   </div>
