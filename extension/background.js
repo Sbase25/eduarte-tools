@@ -15,13 +15,15 @@ function isEduarteTab(tab) {
 }
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (["CALENDAR_CREATE", "CALENDAR_DELETE", "CALENDAR_LOGIN", "CALENDAR_LOGOUT", "CALENDAR_SYNC"].includes(request?.type)) {
+  if (["CALENDAR_SERVER", "CALENDAR_STATUS", "CALENDAR_CREATE", "CALENDAR_DELETE", "CALENDAR_LOGIN", "CALENDAR_LOGOUT", "CALENDAR_SYNC"].includes(request?.type)) {
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) {
       sendResponse({ success: false, error: "Deze actie is alleen beschikbaar vanuit Eduarte Tools." });
       return;
     }
     const calendar = globalThis.EduarteCalendar;
     const action = {
+      CALENDAR_SERVER: calendar.serverConnect,
+      CALENDAR_STATUS: calendar.serverStatus,
       CALENDAR_CREATE: calendar.create,
       CALENDAR_DELETE: calendar.remove,
       CALENDAR_LOGIN: calendar.startLogin,
