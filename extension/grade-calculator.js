@@ -17,27 +17,31 @@
     );
     if (!grades.length) return null;
 
-    const totalWeight = grades.reduce((total, grade) => total + grade.weight, 0);
-    const weightedTotal = grades.reduce((total, grade) => total + grade.result * grade.weight, 0);
-    const weightedAverage = weightedTotal / totalWeight;
+    // Adapted from Study Tools for Magister, Quinten Althues (MIT).
+    const N = grades.length;
+    const totalWeight = grades.reduce((sum, grade) => sum + grade.weight, 0);
+    const weightedTotal = grades.reduce((sum, grade) => sum + (grade.result * grade.weight), 0);
+    const unweightedTotal = grades.reduce((sum, grade) => sum + grade.result, 0);
+    const weightedAverage = totalWeight > 0 ? weightedTotal / totalWeight : 0;
+    const unweightedAverage = N > 0 ? unweightedTotal / N : 0;
     const medianGrade = median(grades.map(({ result }) => result));
     const medianWeight = median(grades.map(({ weight }) => weight));
 
     if (!Number.isFinite(goal) || goal < minimum || goal > maximum ||
         !Number.isFinite(futureWeight) || futureWeight <= 0) {
-      return { totalWeight, weightedAverage, median: medianGrade, medianWeight };
+      return { totalWeight, weightedAverage, unweightedAverage, median: medianGrade, medianWeight };
     }
 
     const needed = (goal * (totalWeight + futureWeight) - weightedTotal) / futureWeight;
     const boundedNeeded = Math.max(minimum, Math.min(maximum, needed));
     return {
       totalWeight,
-      weightedAverage,
+      weightedAverage, unweightedAverage,
       median: medianGrade,
       medianWeight,
       needed,
       achievable: needed <= maximum,
-      roundedNeeded: Math.ceil((needed - Number.EPSILON) * 10) / 10,
+      roundedNeeded: Math.ceil(needed * 10 - 1e-10) / 10,
       projectedAverage: (weightedTotal + boundedNeeded * futureWeight) / (totalWeight + futureWeight),
       currentlyPassing: weightedAverage >= goal,
     };

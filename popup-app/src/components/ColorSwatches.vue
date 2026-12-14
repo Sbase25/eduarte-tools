@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from "vue";
 import Icon from "./Icon.vue";
-import { accentSwatches } from "../themePresets.js";
+import { accentSwatches, accentNames } from "../themePresets.js";
 
 const props = defineProps(["modelValue"]);
 const emit = defineEmits(["update:modelValue"]);
@@ -19,10 +19,10 @@ function isSelected(color) {
 <template>
   <div class="swatches">
     <button v-for="color in accentSwatches" :key="color" type="button" class="swatch" :style="{ background: color }"
-      :class="{ selected: isSelected(color) }" :aria-label="`Accentkleur ${color}`" :aria-pressed="isSelected(color)" @click="value = color">
+      :class="{ selected: isSelected(color) }" :aria-label="`Accentkleur ${accentNames[color] || color}`" :aria-pressed="isSelected(color)" @click="value = color">
       <Icon class="check">check</Icon>
     </button>
-    <label class="swatch custom" title="Eigen kleur kiezen">
+    <label class="swatch custom" title="Eigen kleur kiezen" aria-label="Eigen kleur kiezen">
       <Icon>palette</Icon>
       <input type="color" :value="value" @input="value = $event.target.value">
     </label>
