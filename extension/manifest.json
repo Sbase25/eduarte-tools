@@ -21,6 +21,7 @@
     "geolocation",
     "offscreen",
     "alarms",
+    "identity",
     "webRequest"
   ],
   "background": {
