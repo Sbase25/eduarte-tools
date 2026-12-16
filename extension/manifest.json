@@ -89,7 +89,9 @@
         "results.js",
         "shell.js",
         "presence.js",
-        "attendance-charts.js"
+        "attendance-charts.js",
+        "wrapped-core.js",
+        "wrapped-collector.js"
       ],
       "run_at": "document_end",
       "all_frames": false
