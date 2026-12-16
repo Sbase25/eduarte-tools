@@ -11,7 +11,7 @@
 </head>
 <body>
   <h1>Privacybeleid Eduarte Tools</h1>
-  <p><strong>Laatst bijgewerkt: 9 november 2026</strong></p>
+  <p><strong>Laatst bijgewerkt: 16 december 2026</strong></p>
 
   <p>Eduarte Tools is een onafhankelijke browserextensie die de gebruikerservaring
   van Eduarte-portalen verbetert met lokale loginassistentie, thema's, navigatie
@@ -19,7 +19,8 @@
 
   <h2>Welke gegevens worden gebruikt?</h2>
   <p>Als je de loginassistentie inschakelt, kan de extensie een gebruikersnaam en
-  wachtwoord lokaal in je browser (Chrome, Edge of Firefox) opslaan. Deze gegevens worden niet door Eduarte
+  wachtwoord lokaal in je browser (Chrome, Edge of Firefox) opslaan. Het wachtwoord wordt versleuteld
+  (AES-GCM) bewaard met een sleutel die alleen de extensie zelf kan gebruiken. Deze gegevens worden niet door Eduarte
   Tools naar een eigen server gestuurd.</p>
   <p>Als je de weerwidget instelt op je huidige locatie, vraagt de browser om
   toestemming voor locatiegebruik. De extensie bewaart de coördinaten lokaal,
@@ -31,16 +32,38 @@
   functie Mijn team. Dit gebeurt alleen op jouw apparaat, wordt nergens heen
   gestuurd en je kunt het op elk moment verwijderen op de Team-pagina.</p>
 
-  <p>Alleen als je zelf een agenda-link maakt (Startpagina → Rooster in je agenda),
-  stuurt de extensie de lessen uit je Eduarte-agenda naar de agenda-server van
-  Eduarte Tools (<code>eduarte-agenda.sbaselmans1.workers.dev</code>, gehost bij Cloudflare).
-  Dat zijn per les: de lesnaam, begin- en eindtijd, het lokaal en de docentcode.
+  <p>Alleen als je zelf je Eduarte-account koppelt (Startpagina → Rooster in je agenda),
+  logt de extensie in bij <code>login.educus.nl</code> zoals de Eduarte Student-app dat doet.
+  De refresh token die je daarbij krijgt, blijft versleuteld (AES-GCM) op je eigen apparaat
+  en gaat nergens anders heen. Daarmee haalt de extensie elke 2 uur je rooster van de komende
+  4 weken op bij de Eduarte-server van je school (<code>&lt;school&gt;-rest.educus.nl</code>).
+  Die server stuurt bij elke les ook gegevens van klasgenoten mee; de extensie leest die niet
+  en bewaart of verstuurt ze nooit. Ontkoppelen wist de login direct.</p>
+
+  <p>Alleen als je daarnaast een agenda-link maakt, stuurt de extensie je lessen naar de
+  agenda-server van Eduarte Tools (<code>eduarte-agenda.sbaselmans1.workers.dev</code>, gehost bij Cloudflare).
+  Dat zijn per les: de lesnaam, de volledige vaknaam, begin- en eindtijd, het lokaal, de docentcode,
+  de omschrijving van de les en of hij is vervallen of gewijzigd.
   Je naam, studentnummer, cijfers en logingegevens worden niet verstuurd. De server
   maakt daar een agenda-bestand van dat alleen bereikbaar is via jouw persoonlijke,
   willekeurige link, zodat Outlook, Google of Apple Agenda het kan ophalen. Lessen
   ouder dan 60 dagen worden verwijderd; een link die 4 maanden niet is bijgewerkt
   wordt in zijn geheel verwijderd. Met de knop <em>Verwijderen</em> in de extensie
   wis je je agenda-link en de bijbehorende lessen direct van de server.</p>
+
+  <p>Je taalkeuze, aanwezigheidsdoel en lesduur blijven lokaal. De extensie
+  gebruikt de weergegeven presentie voor de berekening en wijzigt geen registraties.</p>
+  <p>Bij Deadlines kun je een Teams-link plakken of in Teams met de rechtermuisknop
+  een link kiezen. Het menu gebruikt alleen de aangeklikte link voor het formulier.
+  Je bewaart titel, datum en link lokaal. Dit geeft Eduarte Tools geen toegang tot
+  je Teams-account. Via Open in Teams ga je zelf naar Microsoft.</p>
+  <p>Je stations en de minuten naar station en school staan lokaal. Bij het openen
+  van de reisinstellingen vraagt de extensie de openbare stationslijst aan bij de
+  agendaserver. Via Plan bij NS open je de reisplanner met beide stations en de
+  gewenste aankomsttijd. Als automatisch reisadvies beschikbaar is en je het zelf
+  inschakelt, stuurt de extensie bij een zichtbaar rooster de stationscodes en
+  gewenste aankomsttijd via de agendaserver naar NS. De server bewaart geen
+  reisgeschiedenis. Met Route wissen stop je deze aanvragen.</p>
 
   <h2>Opslag en delen</h2>
   <p>Voorkeuren en eventuele logingegevens worden uitsluitend opgeslagen in
@@ -66,9 +89,11 @@
   <p>Alleen als je locatiegebruik aanzet voor het weer, communiceert de extensie
   met <code>api.open-meteo.com</code>, <code>geocoding-api.open-meteo.com</code>
   en <code>nominatim.openstreetmap.org</code>. Daarbij worden alleen coördinaten
-  of een plaatsnaam verstuurd, nooit logingegevens of cijfers. Alleen als je een
-  agenda-link maakt, communiceert de extensie met <code>eduarte-agenda.sbaselmans1.workers.dev</code>
-  zoals hierboven beschreven. Andere externe verbindingen worden niet gemaakt.</p>
+  of een plaatsnaam verstuurd, nooit logingegevens of cijfers. Als je je
+  Eduarte-account koppelt en een agenda-link maakt, communiceert de extensie met
+  <code>login.educus.nl</code>, de Eduarte-server van je school en
+  <code>eduarte-agenda.sbaselmans1.workers.dev</code>, zoals hierboven beschreven.
+  Bij NS-reisplanning kan diezelfde server contact maken met <code>gateway.apiportal.ns.nl</code>.</p>
 
   <h2>Contact</h2>
   <p>Eduarte Tools is een onafhankelijk, niet-officieel project en is niet

@@ -4,17 +4,19 @@ import { reactive, watch } from "vue";
  * Reactieve wrapper rond chrome.storage.local die de bestaande "eduarte*"
  * opslagsleutels hergebruikt, zodat background.js/content.js/overlay.js/
  * theme.js ongewijzigd blijven werken met deze nieuwe Vue-popup.
+ * Uitzondering: het wachtwoord staat versleuteld en loopt via background.js
+ * (GET_LOGIN_PASSWORD / SET_LOGIN_PASSWORD), nooit leesbaar in de opslag.
  */
 const KEYS = [
   "eduarteThemePreset", "eduarteDarkMode", "eduarteAccentColor", "eduarteModernStyle",
   "eduarteWallpaperUrl", "eduarteWallpaperBlur", "eduarteWallpaperOverlay", "eduarteFont",
-  "eduarteCustomTheme", "eduarteCustomColors", "eduarteEnabled", "eduarteUsername", "eduartePassword",
+  "eduarteCustomTheme", "eduarteCustomColors", "eduarteEnabled", "eduarteUsername",
   "eduarteAutosubmit", "eduarteModernNav", "eduarteAnimations", "eduarteFloatingCards",
   "eduarteStartEnabled", "eduarteWeatherEnabled", "eduarteWeatherUseLocation", "eduarteWeatherCoordinates",
   "eduarteWeatherLocationLabel", "eduarteWeatherCity", "eduarteGreetingEnabled",
   "eduarteShortcutsEnabled", "eduartePomodoroEnabled", "eduarteQuickCalcEnabled",
   "eduarteAnimationSpeed", "eduarteGradesEnabled", "eduarteGradeMinimum", "eduarteGradeMaximum",
-  "eduartePassThreshold", "eduarteShortcutKeysEnabled", "eduarteShortcuts", "eduarteBadgeEnabled",
+  "eduartePassThreshold", "eduarteShortcutKeysEnabled", "eduarteShortcuts",
   "eduartePortalLayoutEnabled", "eduarteContextMenuEnabled",
   "eduarteTodayEnabled", "eduarteCompactAgenda",
 ];
@@ -54,10 +56,9 @@ const DEFAULTS = {
   eduartePassThreshold: 5.5,
   eduarteShortcutKeysEnabled: true,
   eduarteShortcuts: {
-    "/agenda": { key: "a", ctrl: true, alt: false, shift: false },
-    "/resultaten": { key: "r", ctrl: true, alt: false, shift: false },
+    "/agenda": { key: "a", ctrl: false, alt: true, shift: true },
+    "/resultaten": { key: "r", ctrl: false, alt: true, shift: true },
   },
-  eduarteBadgeEnabled: true,
   eduartePortalLayoutEnabled: true,
   eduarteContextMenuEnabled: true,
   eduarteTodayEnabled: true,
@@ -66,7 +67,29 @@ const DEFAULTS = {
 
 const hasChrome = typeof chrome !== "undefined" && chrome.storage && chrome.storage.local;
 
+function sendMessage(message) {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage(message, (response) => {
+      resolve(chrome.runtime.lastError ? null : response);
+    });
+  });
+}
+
 export function createStore() {
+  // Oude standaardwaarden (Ctrl+A / Ctrl+R) botsten met browsertoetsen.
+  function migrateLegacyShortcuts(shortcuts) {
+    if (!shortcuts) return shortcuts;
+    const legacy = { "/agenda": "a", "/resultaten": "r" };
+    const result = { ...shortcuts };
+    for (const [page, key] of Object.entries(legacy)) {
+      const combo = result[page];
+      if (combo && combo.key === key && combo.ctrl && !combo.alt && !combo.shift) {
+        result[page] = { key, ctrl: false, alt: true, shift: true };
+      }
+    }
+    return result;
+  }
+
   const state = reactive({ ...DEFAULTS });
   const loaded = reactive({ value: false });
 
@@ -80,8 +103,12 @@ export function createStore() {
         for (const key of KEYS) {
           if (data[key] !== undefined) state[key] = data[key];
         }
-        loaded.value = true;
-        resolve();
+        state.eduarteShortcuts = migrateLegacyShortcuts(state.eduarteShortcuts);
+        sendMessage({ type: "GET_LOGIN_PASSWORD" }).then((response) => {
+          state.eduartePassword = response?.password || "";
+          loaded.value = true;
+          resolve();
+        });
       });
     });
   }
@@ -98,6 +125,11 @@ export function createStore() {
   watch(state, () => {
     if (loaded.value) save();
   }, { deep: true });
+
+  // Meteen versturen (geen vertraging): de popup kan elk moment sluiten
+  watch(() => state.eduartePassword, (password) => {
+    if (loaded.value && hasChrome) sendMessage({ type: "SET_LOGIN_PASSWORD", password });
+  });
 
   return { state, loaded, load, save };
 }

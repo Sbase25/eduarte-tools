@@ -42,7 +42,9 @@ describe("theme CSS generation", () => {
     expect(css).toContain("li:not(:has(> a))");
     expect(css).toContain("max-width: 220px");
     expect(css).toContain(".result-overview--table > tbody > tr > td");
-    expect(css).toContain("#111827");
+    expect(css).toContain("--et-page: #191c22");
+    expect(css).toContain("grid-column: 6 / -1");
+    expect(css).toContain("border-inline-start: 3px solid var(--et-course");
   });
 
   it("uses the selected theme background and accent in the portal layout", () => {
@@ -77,13 +79,13 @@ describe("theme CSS generation", () => {
     expect(css).toContain("white-space: normal");
   });
 
-  it("styles the left menu as a Material 3 Expressive panel in the theme colours", () => {
+  it("styles the left menu as a compact panel in the theme colours", () => {
     const css = buildTheme({ eduarteThemePreset: "oled" });
 
-    expect(css).toContain("--et-nav-active: color-mix(in srgb, #38bdf8 26%, #09090b)");
-    expect(css).toContain("border-radius: 28px !important");
+    expect(css).toContain("--et-nav-active: color-mix(in srgb, #38bdf8 15%, #09090b)");
+    expect(css).toContain("border-radius: 10px !important");
     expect(css).toContain("@keyframes et-nav-indicator");
-    expect(css).toContain("clip-path: polygon(");
+    expect(css).toContain("box-shadow: inset 3px 0 var(--et-nav-active-icon)");
     // Eduarte markeert de huidige pagina in de voettekst op de link zelf, niet op de <li>
     expect(css).toContain('.navigation-footer ul > li > a:is(.is-selected, [aria-current="page"])');
     // De lijnen van Eduarte's eigen .navigation-items-wrapper gaan weg

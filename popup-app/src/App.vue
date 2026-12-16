@@ -9,15 +9,15 @@ import SidebarPanel from "./panels/SidebarPanel.vue";
 import StartPanel from "./panels/StartPanel.vue";
 import GradesPanel from "./panels/GradesPanel.vue";
 import ShortcutsPanel from "./panels/ShortcutsPanel.vue";
-import IdeasPanel from "./panels/IdeasPanel.vue";
 import AboutPanel from "./panels/AboutPanel.vue";
+import WrappedCard from "./components/WrappedCard.vue";
 
 const { state, load } = createStore();
 const tab = ref("theme");
 
 const panels = {
   theme: ThemePanel, login: LoginPanel, sidebar: SidebarPanel, start: StartPanel,
-  grades: GradesPanel, shortcuts: ShortcutsPanel, ideas: IdeasPanel, about: AboutPanel,
+  grades: GradesPanel, shortcuts: ShortcutsPanel, about: AboutPanel,
 };
 
 onMounted(load);
@@ -28,6 +28,7 @@ onMounted(load);
     <NavigationRail v-model="tab" />
     <main id="content">
       <TopAppBar title="Eduarte Tools" />
+      <WrappedCard />
       <transition name="panel" mode="out-in">
         <section class="panel" :key="tab">
           <component :is="panels[tab]" :state="state" />
@@ -52,7 +53,10 @@ onMounted(load);
   scrollbar-color: var(--color-outline-variant) transparent;
 }
 .panel { padding: 8px 16px 20px; }
-.panel-enter-active, .panel-leave-active { transition: opacity 220ms ease, transform 220ms cubic-bezier(.22,1,.36,1); }
+.panel-enter-active, .panel-leave-active { transition: opacity 160ms ease, transform 180ms cubic-bezier(.22,1,.36,1); }
 .panel-enter-from { opacity: 0; transform: translateY(8px) scale(.985); }
 .panel-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .panel-enter-active, .panel-leave-active { transition: none; }
+}
 </style>

@@ -1,0 +1,86 @@
+/* The page colour is present before the portal's own stylesheet or its Wicket views paint. */
+html:root.et-preparing, html:root.et-preparing body {
+  background-color:var(--et-page,light-dark(#f6f4ee,#191c22))!important;
+  color:var(--et-ink,CanvasText)!important;
+  transition:none!important;
+}
+html:root.et-preparing.et-studio {
+  & .l-flex-content, & .content-wrapper, & .content, & header.header, & nav.navigation--student {transition:none!important}
+  &[data-et-route=agenda] body .agenda:not(#et-planner + .agenda),
+  &[data-et-route=resultaten] body:has(nav.navigation--student) :is(.l-flex-content,#eduarte-tools-overlay),
+  &[data-et-route=home] body .now--wrapper:not(:has(.et-home)) > :is(h1,ul) {visibility:hidden!important}
+}
+
+/* Shared surfaces and controls */
+html:root.et-studio {
+  --et-pine:#302859;
+  --et-mint:#dcd5ff;
+  --et-action:light-dark(#5942bb,#c5b7ff);
+  --et-action-ink:light-dark(#faf8ff,#24194e);
+  --soft:color-mix(in srgb,var(--et-action) 13%,var(--et-paper));
+  --quiet:color-mix(in srgb,var(--et-ink) 74%,var(--et-paper));
+  --ui:Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  font-family:var(--ui)!important;
+  & body, & .content, & .container-card, & .content input, & .content select {font-family:var(--ui)!important}
+  & body :focus-visible {outline:2px solid var(--et-action)!important;outline-offset:2px}
+  & body header.header:has(>.header-tabs) {
+    background:var(--et-page)!important;
+    box-shadow:none!important;border:none!important;border-radius:0!important;
+    & .header-toolbar {border:0!important;background:transparent!important}
+    & .header-toolbar > h1 {font:720 29px/1.2 var(--ui)!important;letter-spacing:-.04em!important}
+    & .header-tabs {background:transparent!important;border:none!important}
+    & .header-tabs>ul {gap:5px!important;padding-inline:16px!important}
+    & .header-tabs>ul>li>a {font:600 14px/36px var(--ui)!important;height:36px!important;border-radius:18px!important;color:var(--quiet)!important}
+    & .header-tabs>ul>li>a:hover {background:var(--soft)!important}
+    & .header-tabs>ul>li.is-selected>a {background:var(--soft)!important;color:var(--et-action)!important;box-shadow:none!important;border:none!important}
+  }
+  & body .content .container-card {background:var(--et-paper)!important;border:0!important;box-shadow:none!important;border-radius:18px!important}
+  & body .content .container-card-header {background:transparent!important;color:var(--et-ink)!important;font:650 17px/1.4 var(--ui)!important}
+  & body .content select {border-radius:11px!important;color:var(--et-ink)!important;background-color:var(--soft)!important}
+  & body .content table {font-variant-numeric:tabular-nums}
+  & body .content table tbody td {color:var(--et-ink)!important;border-color:var(--et-rule)!important}
+  &[data-et-route=studievoortgang] .content svg text {fill:var(--et-ink)!important}
+  &[data-et-route=studievoortgang] .content .container-card canvas {max-height:230px;object-fit:contain}
+  &[data-et-route=account] .container-card .container-card {padding:0!important;border:none!important}
+}
+/* Preserve links, expose every item of the native carousel. */
+html:root.et-studio body .content {
+  & .result-overview--table {
+    width:100%!important;table-layout:fixed!important;
+    & thead tr th {text-align:left!important;background:var(--soft)!important;color:var(--quiet)!important;font:600 13px/1.4 var(--ui)!important;padding:12px!important}
+    & th[colspan="2"] {width:32%!important}
+    & th:last-child:not(:first-child) {width:clamp(92px,16%,170px)!important}
+    & tbody tr td {height:auto!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:11px 12px!important;vertical-align:middle!important}
+    & tbody tr td.result-overview--course {font:600 14px/1.4 var(--ui)!important}
+    & .result--overview-structure:empty {padding:0!important}
+    & :is(.result-overview--grades-container,.result-overview--carousel,.result-overview--carousel ul) {
+      position:static!important;overflow:visible!important;height:auto!important;max-height:none!important;
+      width:100%!important;min-width:0!important;transform:none!important;margin:0!important;padding:0!important;
+    }
+    & .result-overview--carousel ul {display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+    & .result-overview--carousel ul>li,& .result-overview--grade {display:inline-flex!important;float:none!important;width:auto!important;height:auto!important;flex:none!important;margin:0!important;padding:0!important}
+    & :is(.result-overview--carousel-prev,.result-overview--carousel-next,.jcarousel-clone) {display:none!important}
+  }
+  & :is(.result-overview--grade .lozange,[data-et-grade]) {
+    background:var(--soft)!important;color:var(--et-ink)!important;
+    font:650 15px/1.4 var(--ui)!important;display:inline-flex!important;justify-content:center!important;align-items:center!important;
+    width:fit-content!important;min-width:46px!important;max-width:none!important;height:auto!important;
+    padding:6px 10px!important;border-radius:10px!important;opacity:1!important;box-shadow:none!important;
+    & span {color:inherit!important;opacity:1!important;font:inherit!important;overflow:visible!important}
+  }
+  & .is-average .lozange {background:var(--et-mint)!important;color:var(--et-pine)!important}
+  & [data-et-grade="low"].lozange, & [data-et-grade="low"] {background:light-dark(#ffe1dc,#593638)!important;color:light-dark(#892f22,#ffcec5)!important}
+  & .eduarte-tools-grade-selected.lozange {outline:2px solid var(--et-action)!important;outline-offset:1px}
+}
+@media(max-width:680px){
+  html:root.et-studio body .content .result-overview--table tbody tr td {padding:8px 3px!important;font-size:12px!important}
+}
+@keyframes et-enter {from{opacity:.86;translate:0 3px}}
+@media(prefers-reduced-motion:no-preference){
+  html:root.et-studio.et-motion body {
+    & :is(.container-card,.et-card,#et-planner,.header-tabs) {animation:et-enter 160ms ease-out}
+    & :is(.navigation--student a,.header-tabs a,.lozange,.et-link,.et-card button) {transition:background-color 160ms,color 160ms,scale 160ms,border-radius 180ms!important}
+    & :is(.lozange,.et-link,.et-card button):active {scale:.96}
+    & .result-overview--grade a:hover {scale:1.05}
+  }
+}

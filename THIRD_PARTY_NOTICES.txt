@@ -23,3 +23,29 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Study Tools grade calculator overlay, 2026-12-14
+The new extension/study-calculator.js is a modified version of
+src/scripts/grades/calculator.js from Study-Tools-main (1).zip.
+Copyright Quinten Althues and Study Tools contributors.
+https://github.com/QkeleQ10/Study-Tools
+GNU Affero General Public License, version 3. See LICENSE-Study-Tools.txt.
+The source in this package includes the adapted pane, Eduarte data adapter,
+Dutch controls and prediction graph. No Magister API or login is required.
+
+--------------------------------------------------------------------------------
+
+Eduarte-to-iCal
+By Vexirale
+https://github.com/Vexirale/Eduarte-to-iCal
+
+The calendar sync in calendar-feed.js follows the approach of Eduarte-to-iCal:
+signing in the way the Eduarte Student app does (OAuth2 with PKCE at
+login.educus.nl, then a rotating refresh token), the REST endpoints
+/account/me, /afspraak and /afspraakwijzigingen with Range paging, marking
+cancelled lessons with "❌" and STATUS:CANCELLED and changed lessons with "⚠️",
+a stable UID per appointment, and never reading classmates' data that the API
+returns. No code was copied: Eduarte-to-iCal is written in Python, and this
+JavaScript version was written from scratch. Thanks to Vexirale for working
+this out.

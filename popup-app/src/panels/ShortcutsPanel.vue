@@ -1,20 +1,21 @@
 <script setup>
+import { language } from "../language.js";
 import SwitchInput from "../components/SwitchInput.vue";
 
 const props = defineProps(["state"]);
 const s = props.state;
 
 const DEFAULT_SHORTCUTS = {
-  "/agenda": { key: "a", ctrl: true, alt: false, shift: false },
-  "/resultaten": { key: "r", ctrl: true, alt: false, shift: false },
+  "/agenda": { key: "a", ctrl: false, alt: true, shift: true },
+  "/resultaten": { key: "r", ctrl: false, alt: true, shift: true },
 };
 
 const pages = [
-  { page: "/agenda", title: "Agenda", hint: "Standaard: Ctrl+A" },
-  { page: "/resultaten", title: "Resultaten", hint: "Standaard: Ctrl+R" },
+  { page: "/agenda", title: "Agenda", hint: "Standaard: Alt+Shift+A" },
+  { page: "/resultaten", title: "Resultaten", hint: "Standaard: Alt+Shift+R" },
   { page: "/berichten", title: "Berichten", hint: "Standaard: niet ingesteld" },
   { page: "/studiewijzers", title: "Studiewijzers", hint: "Standaard: niet ingesteld" },
-  { page: "/", title: "Start / Dashboard", hint: "Standaard: niet ingesteld" },
+  { page: "/", title: "Startpagina", hint: "Standaard: niet ingesteld" },
 ];
 
 function formatShortcutLabel(combo) {
@@ -33,7 +34,7 @@ function labelFor(page) {
 
 function onFocus(e) {
   e.target.classList.add("recording");
-  e.target.value = "Druk een toets...";
+  e.target.value = language.value==="en"?"Press a key…":"Druk een toets...";
 }
 
 function onBlur(e, page) {
@@ -44,7 +45,7 @@ function onBlur(e, page) {
 function onKeydown(e, page) {
   e.preventDefault();
   if (e.key === "Escape") {
-    delete s.eduarteShortcuts[page];
+    // Escape annuleert: de oude sneltoets blijft staan.
     e.target.blur();
     return;
   }
@@ -55,20 +56,30 @@ function onKeydown(e, page) {
   e.target.blur();
 }
 
+function clearShortcut(page) {
+  delete s.eduarteShortcuts[page];
+}
+
 function resetShortcuts() {
   s.eduarteShortcuts = { ...DEFAULT_SHORTCUTS };
 }
 </script>
 
 <template>
-  <p class="note">Stel je eigen sneltoetsen in om snel naar een Eduarte-pagina te springen. Klik op een veld en druk de gewenste toetscombinatie in (bijv. Ctrl+Agenda). Werkt overal binnen Eduarte/Educus.</p>
-  <SwitchInput v-model="s.eduarteShortcutKeysEnabled" title="Sneltoetsen inschakelen" subtitle="Zet alle onderstaande sneltoetsen aan of uit." />
+  <p class="note">{{ $t("Spring met een toetscombinatie naar een Eduarte-pagina. Klik op een veld en druk de toetsen in, bijvoorbeeld Alt+Shift+A. Escape annuleert.") }}</p>
+  <SwitchInput v-model="s.eduarteShortcutKeysEnabled" :title="$t('Sneltoetsen')" :subtitle="$t('Zet alle sneltoetsen hieronder aan of uit.')" />
 
   <div v-for="p in pages" :key="p.page" class="setting">
-    <h3 class="setting-title">{{ p.title }}</h3>
-    <span class="setting-subtitle">{{ p.hint }}</span>
-    <input class="shortcut-input" type="text" readonly :value="labelFor(p.page)" placeholder="Klik en druk een toets..."
+    <h3 class="setting-title">{{ $t(p.title) }}</h3>
+    <span class="setting-subtitle">{{ $t(p.hint) }}</span>
+    <input class="shortcut-input" type="text" readonly :value="labelFor(p.page)" :placeholder="$t('Klik en druk een toets...')"
       @focus="onFocus" @blur="onBlur($event, p.page)" @keydown="onKeydown($event, p.page)">
+    <button v-if="labelFor(p.page)" class="shortcut-clear" type="button" :aria-label="language==='en'?'Clear shortcut for '+$t(p.title):`Sneltoets voor ${p.title} wissen`" @click="clearShortcut(p.page)">{{ $t("Wissen") }}</button>
   </div>
-  <div class="setting"><md-filled-tonal-button @click="resetShortcuts">Standaardwaarden herstellen</md-filled-tonal-button></div>
+  <div class="setting"><md-filled-tonal-button @click="resetShortcuts">{{ $t("Standaard herstellen") }}</md-filled-tonal-button></div>
 </template>
+
+<style scoped>
+.shortcut-clear { margin-top: 8px; padding: 4px 0; border: 0; background: none; color: var(--color-primary); font: var(--typescale-label-large); cursor: pointer; }
+.shortcut-clear:hover { text-decoration: underline; }
+</style>
