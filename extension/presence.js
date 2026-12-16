@@ -60,6 +60,21 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--et-action);ou
 .metric.s0:hover{background:color-mix(in srgb,var(--forest) 92%,var(--leaf))}
 .metric[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--et-action);border-radius:24px}
 .s0[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--leaf)}
+.goal{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 22px;padding:18px 4px;margin:-20px 0 30px;border-bottom:1px solid var(--line)}
+.summary[hidden]+.goal{margin-top:8px}
+.goal-output{flex:1 1 330px;min-width:0}
+.goal strong{font:650 18px/1.35 var(--display);letter-spacing:-.02em}
+.goal-fields,.goal-fields span{display:flex;align-items:center;gap:12px}
+.goal-fields{flex-wrap:wrap}
+.goal label{font-size:13px;font-weight:580}
+.goal-fields span{gap:4px;padding:0 12px 0 0;margin-top:5px;border-radius:12px;color:var(--faded);background:var(--et-paper)}
+.goal input{border:0;background:none;color:var(--et-ink);padding:10px 0 10px 12px;font:620 16px/1.25 var(--ui);width:74px;border-radius:12px;accent-color:var(--et-action)}
+.goal-fields span:focus-within{outline:2px solid var(--et-action);outline-offset:2px}
+.goal input:focus{outline:0}
+.goal small:empty{display:none}
+.goal-save{color:var(--et-action)}
+.goal-fields span{min-width:110px}
+@container attendance (max-width:710px){.goal{margin-top:-10px;padding:6px 0 16px;gap:12px}}
 .schedule header{margin-bottom:16px}
 article{display:grid;grid-template-columns:clamp(114px,15%,180px) minmax(0,1fr);margin:10px 0 18px;gap:14px}
 .rows{display:grid;gap:3px}
@@ -98,7 +113,19 @@ small{display:block;margin-top:3px}
   :host-context(.et-motion) :is(.chart,.rows,.more){animation:et-in .19s ease-out}
   @keyframes et-in{from{opacity:0;translate:0 5px}}
 }
-</style><main><header><h2></h2><div class="segments"><button type="button" aria-pressed="true">Per les</button><button type="button" aria-pressed="false">Per lesuur</button></div></header><div class="summary"></div><section class="schedule"><header><h3></h3><button type="button" id="reset">Alles tonen</button></header><div class="days"></div></section></main>`;
+</style><main><header><h2></h2><div class="segments"><button type="button" aria-pressed="true">Per les</button><button type="button" aria-pressed="false">Per lesuur</button></div></header><div class="summary"></div>
+<section class="goal" aria-label="Aanwezigheidsdoel">
+  <div class="goal-output" role="status">
+    <strong></strong><small class="goal-basis"></small><small class="goal-note"></small>
+    <small class="goal-save"></small>
+  </div>
+  <div class="goal-fields">
+    <label>Aanwezigheidsdoel<span><input type="number" id="goal-percent" value="90" min="1" max="100" step="1" required inputmode="numeric">%</span></label>
+    <label>Lesduur<span><input type="number" id="goal-length" value="1" min="1" max="24" step="1" required inputmode="numeric">lesuren</span></label>
+  </div>
+</section>
+<section class="schedule"><header><h3></h3><button type="button" id="reset">Alles tonen</button></header><div class="days"></div></section></main>`;
+  globalThis.EduarteLocale?.bind(shadow,"h2,h3,button,.name,.unit,.duration,.state,.empty,.goal strong,.goal small,.goal label,.goal-fields span,.chart,h4");
   const q=selector=>shadow.querySelector(selector);
   const [lessonsButton,hoursButton]=shadow.querySelectorAll('.segments button');
   let byHour=false, filter=-1, signature='', days=[], totals=[], scheduled=false;
@@ -203,7 +230,8 @@ small{display:block;margin-top:3px}
   function renderSummary(){
     const group=q('.summary');
     group.replaceChildren();
-    const total=totals.reduce((sum,t)=>sum+t.count,0);
+    // The dial and the goal use the same denominator, excluding unregistered periods.
+    const total=totals.slice(0,3).reduce((sum,t)=>sum+t.count,0);
     totals.forEach(({count,duration},i)=>{
       const b=el('button','metric s'+i);b.type='button';
       const glyph=el('span','glyph',['✓','–','!','…'][i]);
@@ -217,20 +245,82 @@ small{display:block;margin-top:3px}
         const chart=el('span','chart');
         chart.setAttribute('aria-hidden','true');
         chart.style.setProperty('--fraction',String(count/total));
-        // A dial divided into one segment per scheduled period, with no percentage claim.
+        // One tick per registered period, capped for longer date ranges.
         const n=Math.min(60,Math.ceil(total));
         for(let k=0;k<n;k++){
           const tick=el('i',k<n*count/total?'on':'');
           tick.style.setProperty('--turn',k/n+'turn');
           chart.append(tick);
         }
-        chart.append(el('span','',count+' / '+total));
+        chart.append(el('span','',count.toLocaleString('nl-NL')+' / '+total.toLocaleString('nl-NL')));
+        chart.title='Aanwezig van alle geregistreerde lesuren';
         b.append(chart);
       }
       b.onclick=()=>{filter=filter===i?-1:i;renderList()};
       group.append(b);
     });
   }
+  const goal = q('#goal-percent'), length = q('#goal-length');
+  const goalKey = 'eduarteAttendanceGoal';
+  let reliable = false, edited = false, savedTimer;
+  function showGoal(){
+    const result = q('.goal strong'), basis = q('.goal-basis'), note = q('.goal-note');
+    basis.textContent = note.textContent = '';
+    q('.goal-fields label:last-child span').lastChild.textContent = length.valueAsNumber===1?'lesuur':'lesuren';
+    if (!goal.validity.valid || !length.validity.valid) {
+      result.textContent = !goal.validity.valid ? 'Kies een heel percentage van 1 tot 100.' : 'Kies een lesduur van 1 tot 24 hele lesuren.';
+      return;
+    }
+    if (!reliable) {
+      result.textContent = 'Onvoldoende gegevens voor je doel';
+      note.textContent = 'Niet alle registraties in deze periode zijn herkenbaar.';
+      return;
+    }
+    // Count registered periods only. Use fixed-point units so exact thresholds stay exact.
+    const [present, excused, absent, pending] = totals.map(t=>Math.round(t.count*1000));
+    const total = present + excused + absent;
+    if (!total) {
+      result.textContent = 'Nog geen geregistreerde lesuren';
+      note.textContent = 'Je ziet je voortgang zodra er lesuren zijn geregistreerd.';
+      return;
+    }
+    const target = goal.valueAsNumber, size = length.valueAsNumber;
+    const margin = 100 * present - target * total;
+    const pct = (100 * present / total).toLocaleString('nl-NL',{maximumFractionDigits:2});
+    const hours = n => n.toLocaleString('nl-NL') + (n===1?' lesuur':' lesuren');
+    basis.textContent = pct + '% aanwezig in deze periode · ' + (present/1000).toLocaleString('nl-NL') + ' van ' + hours(total/1000);
+    note.textContent = 'Geoorloofde afwezigheid telt mee.' + (pending?' Niet-geregistreerde lesuren tellen niet mee.':'');
+    if (margin < 0) {
+      result.textContent = target===100 ? '100% is deze periode niet meer haalbaar' :
+        'Nog ' + hours(Math.ceil(-margin/((100-target)*1000))) + ' aanwezig voor ' + target + '%';
+      return;
+    }
+    const room = Math.floor(margin/(target*1000));
+    const count = Math.floor(room/size);
+    if (!room) result.textContent = 'Je haalt je doel zolang je geen lesuur mist';
+    else if (size===1) result.textContent = 'Je kunt nog ' + hours(room) + ' missen';
+    else if (!count) result.textContent = 'Ruimte voor ' + hours(room) + ', minder dan één les';
+    else result.textContent = 'Je kunt nog ' + count + (count===1?' les':' lessen') + ' van ' + hours(size) + ' missen';
+  }
+  for(const field of [goal,length]){
+    field.oninput = () => { edited=true; q('.goal-save').textContent=''; showGoal(); };
+    field.onchange = async () => {
+      if(!goal.validity.valid || !length.validity.valid)return;
+      try{
+        await chrome.storage.local.set({[goalKey]:{percent:goal.valueAsNumber, hours:length.valueAsNumber}});
+        q('.goal-save').textContent='Doel opgeslagen';
+        clearTimeout(savedTimer);
+        savedTimer=setTimeout(()=>{q('.goal-save').textContent=''},2000);
+      }catch{q('.goal-save').textContent='Opslaan mislukt. Je instellingen gelden alleen op deze pagina.'}
+    };
+  }
+  globalThis.chrome?.storage?.local?.get(goalKey, data=>{
+    const saved=data?.[goalKey];
+    if(!saved || edited)return;
+    if(Number.isInteger(saved.percent)&&saved.percent>=1&&saved.percent<=100)goal.value=saved.percent;
+    if(Number.isInteger(saved.hours)&&saved.hours>=1&&saved.hours<=24)length.value=saved.hours;
+    showGoal();
+  });
   function release(){
     for(const n of hidden)n.removeAttribute('data-et-original');
     hidden.clear();
@@ -244,7 +334,9 @@ small{display:block;margin-top:3px}
     const stats=getStats(scope);
     const data=readDays(scope);
     // Keep the portal as-is if the format cannot be decoded reliably.
-    if(!data.length||data.some(d=>d.blocks.some(b=>!b.status)))return;
+    if(!data.length||data.some(d=>d.blocks.some(b=>!b.status))){
+      release();host.remove();root.classList.remove('et-per-block');signature='';return;
+    }
     const label=text(period);
     const next=JSON.stringify([label,data,[...stats].map(([i,s])=>[i,s.count,s.duration])]);
     if(next===signature&&host.isConnected&&[...hidden].every(n=>n.isConnected)&&[...scope.querySelectorAll('.student-absence--day')].every(n=>hidden.has(n)))return;
@@ -275,11 +367,13 @@ small{display:block;margin-top:3px}
     }
     if(host.nextElementSibling!==anchor)anchor.before(host);
     const dates=label.match(/\d{1,2}-\d{1,2}-\d{4}/g);
-    const fmt=(str,year)=>{const [d,m,y]=str.split('-');return new Date(+y,+m-1,+d).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:year?'numeric':undefined})};
+    const fmt=(str,year)=>{const [d,m,y]=str.split('-');return new Date(+y,+m-1,+d).toLocaleDateString(globalThis.EduarteLocale?.locale||'nl-NL',{day:'numeric',month:'long',year:year?'numeric':undefined})};
     q('h2').textContent=dates?.length===2?fmt(dates[0],dates[0].slice(-4)!==dates[1].slice(-4))+' – '+fmt(dates[1],true):label||'Mijn lessen';
     filter=-1;
+    reliable=stats.size===4 || (!stats.size && !unknown && !matchesSummary(scope));
+    showGoal();
     renderSummary();
-    if(stats.size!==4&&unknown)q('.chart')?.remove();
+    if(!reliable)q('.chart')?.remove();
     renderList();
     changeView(byHour);
   }

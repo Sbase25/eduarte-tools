@@ -27,6 +27,35 @@
     return svg;
   }
   const compact = str => str.replace(/\s+/g,' ').trim();
+  // Collapsed rail: icons only. Stored per portal so the page never flashes wide first.
+  const collapseKey='et-nav-collapsed';
+  const english=()=>!!globalThis.EduarteLocale?.english;
+  function setCollapsed(on){
+    root.classList.toggle('et-nav-collapsed',on);
+    try{on?localStorage.setItem(collapseKey,'1'):localStorage.removeItem(collapseKey)}catch{}
+    const toggle=document.querySelector('.et-nav-toggle');
+    if(toggle){
+      const label=on?(english()?'Expand menu':'Menu uitklappen'):(english()?'Collapse menu':'Menu inklappen');
+      toggle.setAttribute('aria-expanded',String(!on));
+      toggle.setAttribute('aria-label',label);
+      toggle.title=label;
+    }
+    for(const a of document.querySelectorAll('nav.navigation--student :is(.navigation-items--main,.navigation-footer ul)>li>a')){
+      if(on)a.title=compact(a.textContent);else a.removeAttribute('title');
+    }
+  }
+  try{root.classList.toggle('et-nav-collapsed',localStorage.getItem(collapseKey)==='1')}catch{}
+  function collapseToggle(nav){
+    const header=nav.querySelector('.navigation-header');
+    if(!header||header.querySelector('.et-nav-toggle'))return;
+    const toggle=document.createElement('button');
+    toggle.type='button';
+    toggle.className='et-nav-toggle';
+    toggle.append(icon('M4 5h16v14H4ZM9 5v14M15 10l-2 2 2 2'));
+    toggle.addEventListener('click',()=>setCollapsed(!root.classList.contains('et-nav-collapsed')));
+    header.append(toggle);
+    setCollapsed(root.classList.contains('et-nav-collapsed'));
+  }
   function navigation(){
     const nav=document.querySelector('nav.navigation--student');
     if(!nav)return;
@@ -37,13 +66,18 @@
       word.append(icon('M3 5q6-1 9 3 3-4 9-3v13q-6-1-9 3-3-4-9-3ZM12 8v13M6 9l3 1m6 0 3-1'), 'Eduarte');
       logo.prepend(word);
     }
+    collapseToggle(nav);
     const current=['alleresultaten','studievoortgang'].includes(route)?'resultaten':
       ['personalia','school','algemeneinformatie'].includes(route)?'account':route;
     const links=[...nav.querySelectorAll('.navigation-items--main>li>a,.navigation-footer ul>li>a')];
     let match;
     for(const a of links){
       const text=compact(a.textContent).toLowerCase();
-      const page=/uitloggen|afmelden/.test(text)?'logout':/profiel/.test(text)?'account':(a.pathname?.split('/')[1]||'home');
+      const page=/uitloggen|afmelden|sign out/.test(text)?'logout':/profiel|profile/.test(text)?'account':(a.pathname?.split('/')[1]||'home');
+      if(globalThis.EduarteLocale?.english){
+        globalThis.EduarteLocale.localize(a);
+        for(const span of a.querySelectorAll('span'))globalThis.EduarteLocale.localize(span);
+      }
       if(!a.querySelector('.et-symbol')&&glyphs[page]){
         a.prepend(icon(glyphs[page]));
         a.classList.add('et-has-symbol');
@@ -56,7 +90,10 @@
   function page(){
     const header=document.querySelector('header.header');
     const heading=header?.querySelector('.header-toolbar h1');
-    const pageTitle={'/presentie/presentie.overzicht':'Aanwezigheid','/presentie/absentie':'Aanwezigheid','/presentie/presentie':'Aanwezigheid','/presentie/verlof':'Aanwezigheid'}[location.pathname];
+    const pageTitle=globalThis.EduarteLocale?.english&&route==='presentie'?'Attendance':{'/presentie/presentie.overzicht':'Aanwezigheid','/presentie/absentie':'Aanwezigheid','/presentie/presentie':'Aanwezigheid','/presentie/verlof':'Aanwezigheid'}[location.pathname];
+    if(globalThis.EduarteLocale?.english){
+      for(const ctrl of document.querySelectorAll("header.header .header-tabs a,.agenda-filter .popover-tabs a,header.header .header-toolbar h1"))globalThis.EduarteLocale.localize(ctrl);
+    }
     const crumb=heading?.querySelector('a');
     const activeTab=header?.querySelector('.header-tabs li.is-selected>a');
     if(activeTab&&!activeTab.hasAttribute('aria-current')){

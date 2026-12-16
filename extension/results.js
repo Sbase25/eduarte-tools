@@ -4,6 +4,7 @@
   const host=document.createElement('div');
   host.id='et-forest';
   const shadow=host.attachShadow({mode:'open'});
+  globalThis.EduarteLocale?.bind(shadow,"h1,#native,#loading,.switch,.switch button,#calculator,.label span,aside h2,footer small,#st-count,#st-hint,#st-note,.metrics div,.st-fields label,.add-line label,.ends span,.st-advice,#st-grade-calculator-pane button");
   shadow.innerHTML=`<style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -250,7 +251,8 @@ main[aria-busy=true] .frame,main[aria-busy=true] footer{display:none}
     q('#group').setAttribute('aria-pressed',grouped);
     const dated=marks.some(m=>m.date);
     q('#recent').textContent=dated?'Laatste':'Alle';
-    q('.label h2').textContent=filter||(grouped?'Per vak':dated?'Laatste resultaten':'Alle resultaten');
+    const listTitle=grouped?'Per vak':dated?'Laatste resultaten':'Alle resultaten';
+    q('.label h2').textContent=filter||(globalThis.EduarteLocale?.translate(listTitle)??listTitle);
     const subjects=[...new Set(marks.map(m=>m.subject))].sort((a,b)=>a.localeCompare(b,'nl'));
     for(const subject of subjects){
       const group=marks.filter(m=>m.subject===subject);

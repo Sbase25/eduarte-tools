@@ -1,4 +1,5 @@
 <script setup>
+import { language } from "../language.js";
 import SwitchInput from "../components/SwitchInput.vue";
 
 const props = defineProps(["state"]);
@@ -33,7 +34,7 @@ function labelFor(page) {
 
 function onFocus(e) {
   e.target.classList.add("recording");
-  e.target.value = "Druk een toets...";
+  e.target.value = language.value==="en"?"Press a key…":"Druk een toets...";
 }
 
 function onBlur(e, page) {
@@ -65,17 +66,17 @@ function resetShortcuts() {
 </script>
 
 <template>
-  <p class="note">Spring met een toetscombinatie naar een Eduarte-pagina. Klik op een veld en druk de toetsen in, bijvoorbeeld Alt+Shift+A. Escape annuleert.</p>
-  <SwitchInput v-model="s.eduarteShortcutKeysEnabled" title="Sneltoetsen" subtitle="Zet alle sneltoetsen hieronder aan of uit." />
+  <p class="note">{{ $t("Spring met een toetscombinatie naar een Eduarte-pagina. Klik op een veld en druk de toetsen in, bijvoorbeeld Alt+Shift+A. Escape annuleert.") }}</p>
+  <SwitchInput v-model="s.eduarteShortcutKeysEnabled" :title="$t('Sneltoetsen')" :subtitle="$t('Zet alle sneltoetsen hieronder aan of uit.')" />
 
   <div v-for="p in pages" :key="p.page" class="setting">
-    <h3 class="setting-title">{{ p.title }}</h3>
-    <span class="setting-subtitle">{{ p.hint }}</span>
-    <input class="shortcut-input" type="text" readonly :value="labelFor(p.page)" placeholder="Klik en druk een toets..."
+    <h3 class="setting-title">{{ $t(p.title) }}</h3>
+    <span class="setting-subtitle">{{ $t(p.hint) }}</span>
+    <input class="shortcut-input" type="text" readonly :value="labelFor(p.page)" :placeholder="$t('Klik en druk een toets...')"
       @focus="onFocus" @blur="onBlur($event, p.page)" @keydown="onKeydown($event, p.page)">
-    <button v-if="labelFor(p.page)" class="shortcut-clear" type="button" :aria-label="`Sneltoets voor ${p.title} wissen`" @click="clearShortcut(p.page)">Wissen</button>
+    <button v-if="labelFor(p.page)" class="shortcut-clear" type="button" :aria-label="language==='en'?'Clear shortcut for '+$t(p.title):`Sneltoets voor ${p.title} wissen`" @click="clearShortcut(p.page)">{{ $t("Wissen") }}</button>
   </div>
-  <div class="setting"><md-filled-tonal-button @click="resetShortcuts">Standaard herstellen</md-filled-tonal-button></div>
+  <div class="setting"><md-filled-tonal-button @click="resetShortcuts">{{ $t("Standaard herstellen") }}</md-filled-tonal-button></div>
 </template>
 
 <style scoped>

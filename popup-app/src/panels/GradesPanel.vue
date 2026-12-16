@@ -26,20 +26,20 @@ function fmt(n) {
 </script>
 
 <template>
-  <SwitchInput v-model="s.eduarteGradesEnabled" title="Cijfercalculator op Resultaten" subtitle="Op je cijferpagina zie je je gemiddelde en wat je nog moet halen." />
+  <SwitchInput v-model="s.eduarteGradesEnabled" :title="$t('Cijfercalculator op Resultaten')" :subtitle="$t('Op je cijferpagina zie je je gemiddelde en wat je nog moet halen.')" />
   <div class="setting">
-    <h3 class="setting-title">Ondergrens cijfers</h3>
-    <MaterialSlider v-model="s.eduarteGradeMinimum" min="0" max="10" step=".1" label="Ondergrens cijfers" />
+    <h3 class="setting-title">{{ $t("Ondergrens cijfers") }}</h3>
+    <MaterialSlider v-model="s.eduarteGradeMinimum" min="0" max="10" step=".1" :label="$t('Ondergrens cijfers')" />
     <div class="range-value">{{ fmt(s.eduarteGradeMinimum) }}</div>
   </div>
   <div class="setting">
-    <h3 class="setting-title">Bovengrens cijfers</h3>
-    <MaterialSlider v-model="s.eduarteGradeMaximum" min="1" max="10" step=".1" label="Bovengrens cijfers" />
+    <h3 class="setting-title">{{ $t("Bovengrens cijfers") }}</h3>
+    <MaterialSlider v-model="s.eduarteGradeMaximum" min="1" max="10" step=".1" :label="$t('Bovengrens cijfers')" />
     <div class="range-value">{{ fmt(s.eduarteGradeMaximum) }}</div>
   </div>
   <div class="setting">
-    <h3 class="setting-title">Voldoendegrens</h3>
-    <MaterialSlider v-model="s.eduartePassThreshold" min="1" max="10" step=".1" label="Voldoendegrens" />
+    <h3 class="setting-title">{{ $t("Voldoendegrens") }}</h3>
+    <MaterialSlider v-model="s.eduartePassThreshold" min="1" max="10" step=".1" :label="$t('Voldoendegrens')" />
     <div class="range-value">{{ fmt(s.eduartePassThreshold) }}</div>
   </div>
 </template>
