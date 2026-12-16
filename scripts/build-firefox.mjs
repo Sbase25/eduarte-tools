@@ -22,7 +22,7 @@ for (const [from, to] of [["LICENSE", "LICENSE"], ["THIRD_PARTY_NOTICES.txt", "T
 // terug op navigator.geolocation in de achtergrondpagina).
 const firefox = { ...manifest };
 firefox.permissions = manifest.permissions.filter((permission) => permission !== "offscreen");
-firefox.background = { scripts: ["calendar-feed.js", "teams-link.js", "background.js"] };
+firefox.background = { scripts: ["calendar-feed.js", "teams-link.js", "wrapped-core.js", "background.js"] };
 firefox.browser_specific_settings = {
   gecko: {
     id: "eduarte-tools@sbase25.github.io",
