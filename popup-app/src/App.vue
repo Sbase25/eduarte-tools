@@ -10,6 +10,7 @@ import StartPanel from "./panels/StartPanel.vue";
 import GradesPanel from "./panels/GradesPanel.vue";
 import ShortcutsPanel from "./panels/ShortcutsPanel.vue";
 import AboutPanel from "./panels/AboutPanel.vue";
+import WrappedCard from "./components/WrappedCard.vue";
 
 const { state, load } = createStore();
 const tab = ref("theme");
@@ -27,6 +28,7 @@ onMounted(load);
     <NavigationRail v-model="tab" />
     <main id="content">
       <TopAppBar title="Eduarte Tools" />
+      <WrappedCard />
       <transition name="panel" mode="out-in">
         <section class="panel" :key="tab">
           <component :is="panels[tab]" :state="state" />

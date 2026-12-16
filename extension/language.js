@@ -217,11 +217,18 @@
     "Kies bij": "Choose",
     "wat je hier wilt zien.": "to show items here."
   };
-  let english = /^en\b/i.test(globalThis.chrome?.i18n?.getUILanguage?.() || navigator.language);
+  // chrome.storage is async, so keep a synchronous copy of the choice: scripts that read
+  // `english` before it loads would otherwise follow the browser language instead.
+  const cacheKey="et-language";
+  let cached=null;
+  try{cached=localStorage.getItem(cacheKey)}catch{}
+  let english = ["en","nl"].includes(cached) ? cached==="en"
+    : /^en\b/i.test(globalThis.chrome?.i18n?.getUILanguage?.() || navigator.language);
   const ready = new Promise(resolve=>{
     if (!globalThis.chrome?.storage?.local) return resolve();
     chrome.storage.local.get("eduarteLanguage", data=>{
       if (["en","nl"].includes(data?.eduarteLanguage)) english=data.eduarteLanguage==="en";
+      try{localStorage.setItem(cacheKey,english?"en":"nl")}catch{}
       resolve();
     });
   });
@@ -288,5 +295,5 @@
       }).observe(root,{childList:true,subtree:true,characterData:true});
     });
   }
-  globalThis.EduarteLocale={bind,translate,localize,get english(){return english},get locale(){return english?"en-GB":"nl-NL"}};
+  globalThis.EduarteLocale={bind,translate,localize,ready,get english(){return english},get locale(){return english?"en-GB":"nl-NL"}};
 })();
