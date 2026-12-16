@@ -12,6 +12,33 @@ Magister](https://github.com/QkeleQ10/Study-Tools).
 **[Installeer Eduarte Tools in de Chrome Web Store](https://chromewebstore.google.com/detail/mmjkngjpdflanccahmndkofkpgnkbcnm)**
 (werkt ook in Edge) · **[Firefox Add-ons](https://addons.mozilla.org/nl/firefox/addon/eduarte-tools/)** · [Website](https://sbase25.github.io/eduarte-tools/) · Volg [@eduartetools](https://www.instagram.com/eduartetools/) op Instagram
 
+## Nieuwe functies in de testversie
+
+- **Nederlands en Engels** kies je boven in de pop-up. Vernieuw daarna Eduarte.
+  Schoolinhoud en delen van de oorspronkelijke site blijven in hun eigen taal.
+- **Presentie → Overzicht** toont hoeveel extra lesuren je aaneengesloten kunt
+  missen bij een persoonlijk doel. Deel de marge door de ingestelde lesduur voor
+  hele lessen. Geoorloofde en ongeoorloofde afwezigheid tellen als gemist,
+  ongeregistreerde uren tellen niet mee. De school kan andere regels hanteren.
+- **NS-reis instellen** staat bij het rooster. Kies beide stations en de minuten
+  vóór en na de trein. Open **Plan bij NS**, kies een trein en vul de vertrektijd
+  in voor de berekening vanaf huis. Hiervoor heb je geen API-sleutel nodig.
+  Automatisch reisadvies is optioneel. Alleen een beheerder configureert dit
+  met een abonnement op de Reisinformatie API via https://apiportal.ns.nl/,
+  een Worker-secret `NS_API_KEY` en de twee limieten in `calendar-server/wrangler.toml`.
+  Controleer voor publicatie de limieten en test de koppeling met een echte sleutel.
+- **Teams-huiswerk** kun je handmatig opslaan via **Deadlines → + Nieuw**
+  of via de rechtermuisknop op een directe Teams-link in de webversie.
+  Kies **Bewaar als huiswerk in Eduarte** en vul opdracht en datum in.
+  Afvinken verwijdert de lokale deadline. Het levert niets in bij Teams.
+- **Teams-opdrachten automatisch** zet je aan via **Deadlines → Teams → Inschakelen**.
+  Open daarna **Opdrachten** in Teams op het web (`teams.cloud.microsoft`).
+  De extensie leest de zichtbare opdrachten met hun inleverdatum, toont in Teams
+  een bevestiging hoeveel er zijn opgeslagen en zet ze bij je deadlines in
+  Eduarte. Alles blijft in je browser; er wordt niets opgehaald op de achtergrond.
+- **Menu inklappen** met de knop naast het Eduarte-logo. Het zijmenu wordt een
+  smalle balk met iconen en blijft zo na herladen.
+
 ## Functies
 
 - **Automatisch inloggen** op Eduarte/ADFS- en Microsoft-inlogpagina's van
