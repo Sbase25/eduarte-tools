@@ -79,6 +79,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .facts li { padding: 18px 20px; border-radius: 22px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
 .facts b { display: block; font: 700 clamp(24px, 3vw, 34px)/1.1 var(--display); letter-spacing: -.04em; overflow-wrap: anywhere; }
 .facts span { font-size: 15px; color: var(--soft); }
+.callout { display: grid; gap: 8px; justify-items: start; max-width: 620px; margin-top: 30px; padding: 20px 22px; border-radius: 24px; background: var(--peach); color: #3a1b10; }
+.callout b { font: 700 19px/1.3 var(--display); letter-spacing: -.02em; }
+.callout span { font-size: 15px; color: #5c3a2c; }
+.callout .primary { --accent: #3a1b10; --bg: var(--peach); margin-top: 6px; }
 .quip { margin: 14px 0 0; max-width: 30em; font: 700 clamp(20px, 2.4vw, 28px)/1.25 var(--display); letter-spacing: -.025em; color: var(--fg); text-wrap: balance; }
 .quip:empty { display: none; }
 .quiz { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }

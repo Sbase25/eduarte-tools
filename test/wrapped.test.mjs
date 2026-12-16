@@ -201,8 +201,19 @@ describe("persona and story", () => {
     expect(stats.deadlines.lastMinute).toBeGreaterThan(0);
     expect(W.compute(W.sampleData(now), now)).toEqual(stats);
   });
-  it("skips the quiz with only a few lessons", () => {
-    const stats = W.compute({ lessons: [{ date: "2026-12-14", start: 9, end: 10, title: "A" }] }, now);
+  it("marks a timetable from only a few opened weeks as partial", () => {
+    // Alleen deze week geopend: 8 lessen, geen heel schooljaar.
+    const week = ["2026-12-14", "2026-12-15", "2026-12-16"].flatMap((date) => [
+      { date, start: 9, end: 10, title: "A" }, { date, start: 10, end: 11, title: "B" }, { date, start: 11, end: 12, title: "C" },
+    ]).slice(0, 8);
+    const stats = W.compute({ lessons: week }, now);
+    expect(stats.lessons).toMatchObject({ count: 8, weeks: 1, partial: true, complete: false, elapsedWeeks: 15 });
+    expect(W.story(stats)).toEqual(["intro", "lessons", "rhythm", "persona", "summary"]);
+    expect(stats.persona.id).toBe("allrounder");
+  });
+  it("trusts a fetched school year even with few weeks", () => {
+    const stats = W.compute({ lessons: [{ date: "2026-12-14", start: 9, end: 10, title: "A" }], lessonsComplete: "2026-08-01" }, now);
+    expect(stats.lessons).toMatchObject({ partial: false, complete: true });
     expect(W.story(stats)).toEqual(["intro", "lessons", "rhythm", "extremes", "persona", "summary"]);
   });
   it("offers three different quiz answers including the real one", () => {

@@ -44,6 +44,7 @@
     return {
       data: {
         lessons: s[K.lessons]?.items || [],
+        lessonsComplete: s[K.lessons]?.complete,
         grades: Array.isArray(grades) ? grades : [],
         attendance: s[K.attendance] || null,
         manual: Array.isArray(s.eduarteStudyDeadlines) ? s.eduarteStudyDeadlines : [],
@@ -56,6 +57,15 @@
   }
 
   const loaded = await loadReal().catch(() => null);
+  // Heel schooljaar ophalen kan alleen met de lokale Eduarte-koppeling.
+  const canFetchYear = hasChrome && !!loaded?.meta.account && !loaded.meta.account.server;
+  async function fetchYear(button, status) {
+    button.disabled = true;
+    status.textContent = t("Rooster ophalen bij Eduarte… dit kan een halve minuut duren.", "Fetching timetable from Eduarte… this can take half a minute.");
+    const result = await chrome.runtime.sendMessage({ type: "WRAPPED_FETCH_SCHOOL_YEAR" }).catch((error) => ({ error: error.message }));
+    if (result?.success) location.reload();
+    else { status.textContent = result?.error || t("Ophalen mislukt.", "Could not fetch."); button.disabled = false; }
+  }
   let stats = loaded ? W.compute(loaded.data) : null;
   const sample = !stats || !W.hasData(stats);
   if (sample) stats = W.compute(W.sampleData());
@@ -121,15 +131,39 @@
       info.onclick = openSources;
       row.append(go, info);
       el.append(row);
+      // Rooster onvolledig: zeg het meteen, met de snelste manier om het aan te vullen.
+      if (!sample && (!s.lessons || s.lessons.partial)) {
+        const box = h("div", "callout");
+        const weeks = s.lessons?.weeks || 0;
+        box.append(h("b", "", weeks
+          ? t(`Wrapped kent nu pas ${weeks} ${weeks === 1 ? "week" : "weken"} van je rooster.`, `Wrapped only knows ${weeks} ${weeks === 1 ? "week" : "weeks"} of your timetable so far.`)
+          : t("Wrapped kent je rooster nog niet.", "Wrapped doesn't know your timetable yet.")));
+        const status = h("span", "", canFetchYear
+          ? t("Haal je hele schooljaar in één keer op bij Eduarte. Dat gaat rechtstreeks naar Eduarte, niet naar een andere server.", "Fetch your whole school year from Eduarte in one go. It goes straight to Eduarte, not to any other server.")
+          : t("Blader in Eduarte → Agenda terug door de weken: elke week die je opent telt mee. Of koppel je account lokaal (Eduarte Tools → Start → Rooster in je agenda), dan kan Wrapped alles in één keer ophalen.", "Page back through the weeks in Eduarte → Agenda: every week you open counts. Or connect your account locally (Eduarte Tools → Home → Timetable in your calendar) so Wrapped can fetch everything at once."));
+        status.setAttribute("role", "status");
+        box.append(status);
+        if (canFetchYear) {
+          const b = h("button", "primary", t("Haal heel schooljaar op", "Fetch whole school year"));
+          b.type = "button";
+          b.onclick = () => fetchYear(b, status);
+          box.append(b);
+        }
+        el.append(box);
+      }
       return el;
     },
     lessons(s) {
       const L = s.lessons, el = section("lessons", "leaf");
-      el.append(h("p", "kicker", t("Dit schooljaar zat je in", "This school year you sat through")));
+      el.append(h("p", "kicker", L.partial
+        ? t(`In de ${L.weeks} ${L.weeks === 1 ? "week" : "weken"} rooster die Wrapped kent zat je in`, `In the ${L.weeks} ${L.weeks === 1 ? "week" : "weeks"} of timetable Wrapped knows, you sat through`)
+        : t("Dit schooljaar zat je in", "This school year you sat through")));
       const big = h("span", "big"); big.append(count(L.count)); el.append(big);
       el.append(h("span", "unit", t("lessen", "lessons")));
       const nonstop = Math.floor(L.minutes / 1440), films = Math.floor(L.minutes / 120);
-      el.append(quip(nonstop >= 1
+      el.append(quip(L.partial
+        ? t("Dit is nog maar de trailer. De echte film komt als je hele jaar binnen is. 🎬", "This is just the trailer. The full movie drops once your whole year is in. 🎬")
+        : nonstop >= 1
         ? t(`Dat is ${nonstop} ${nonstop === 1 ? "volle dag" : "volle dagen"} non-stop in de les. Zonder slapen. 😭`, `That's ${nonstop} full ${nonstop === 1 ? "day" : "days"} of class non-stop. No sleep. 😭`)
         : t("Rustig opgebouwd. Slay. ✨", "Building it up slowly. Slay. ✨")));
       const facts = h("ul", "facts");
@@ -137,8 +171,8 @@
       fact(facts, num(L.days), t("schooldagen", "school days"));
       fact(facts, L.topSubject.title, t(`meeste uren: ${num(hours(L.topSubject.minutes))} uur · jullie zijn basically getrouwd`, `most hours: ${num(hours(L.topSubject.minutes))} · basically married`));
       el.append(facts);
-      const complete = loaded?.meta.lessons?.complete === s.year.from;
-      if (!sample && !complete) el.append(h("p", "note", t(`Geteld uit ${L.weeks} ${L.weeks === 1 ? "week" : "weken"} rooster die je in Eduarte hebt geopend. Uitgevallen lessen tellen niet mee.`, `Counted from ${L.weeks} ${L.weeks === 1 ? "week" : "weeks"} of timetable you opened in Eduarte. Cancelled lessons don't count.`)));
+      if (!sample && L.partial) el.append(h("p", "note", t(`Nog niet je hele jaar: dat zijn er ${L.elapsedWeeks} weken. Haal je schooljaar op via het startscherm, of blader in Eduarte → Agenda terug.`, `Not your whole year yet: that's ${L.elapsedWeeks} weeks. Fetch your school year from the start screen, or page back in Eduarte → Agenda.`)));
+      else if (!sample && !L.complete) el.append(h("p", "note", t(`Geteld uit ${L.weeks} ${L.weeks === 1 ? "week" : "weken"} rooster die je in Eduarte hebt geopend. Uitgevallen lessen tellen niet mee.`, `Counted from ${L.weeks} ${L.weeks === 1 ? "week" : "weeks"} of timetable you opened in Eduarte. Cancelled lessons don't count.`)));
       return el;
     },
     rhythm(s) {
@@ -337,7 +371,7 @@
   function cardOptions(s) {
     const o = [];
     if (s.lessons) {
-      o.push({ id: "lessons", on: true, name: t("Lessen", "Lessons"), value: t(`${num(s.lessons.count)} lessen · ${num(hours(s.lessons.minutes))} uur`, `${num(s.lessons.count)} lessons · ${num(hours(s.lessons.minutes))} hours`) });
+      o.push({ id: "lessons", on: !s.lessons.partial, name: t("Lessen", "Lessons"), value: t(`${num(s.lessons.count)} lessen · ${num(hours(s.lessons.minutes))} uur`, `${num(s.lessons.count)} lessons · ${num(hours(s.lessons.minutes))} hours`) });
       o.push({ id: "day", on: true, name: t("Drukste dag", "Busiest day"), value: cap(dayName(s.lessons.busiestDay.weekday)) });
       o.push({ id: "early", on: false, name: t("Vroegste les", "Earliest lesson"), value: clock(s.lessons.earliest.startMinutes) });
     }
@@ -562,18 +596,11 @@
     }));
     actions.replaceChildren();
     status.textContent = "";
-    const account = loaded?.meta.account;
-    if (hasChrome && account && !account.server) {
-      const fetchYear = h("button", "primary", t("Heel schooljaar ophalen bij Eduarte", "Fetch the whole school year from Eduarte"));
-      fetchYear.type = "button";
-      fetchYear.onclick = async () => {
-        fetchYear.disabled = true;
-        status.textContent = t("Rooster ophalen bij Eduarte…", "Fetching timetable from Eduarte…");
-        const result = await chrome.runtime.sendMessage({ type: "WRAPPED_FETCH_SCHOOL_YEAR" }).catch((error) => ({ error: error.message }));
-        if (result?.success) location.reload();
-        else { status.textContent = result?.error || t("Ophalen mislukt.", "Could not fetch."); fetchYear.disabled = false; }
-      };
-      actions.append(fetchYear);
+    if (canFetchYear) {
+      const button = h("button", "primary", t("Heel schooljaar ophalen bij Eduarte", "Fetch the whole school year from Eduarte"));
+      button.type = "button";
+      button.onclick = () => fetchYear(button, status);
+      actions.append(button);
     }
     if (hasChrome && !sample) {
       const clear = h("button", "secondary danger", t("Wis Wrapped-gegevens", "Clear Wrapped data"));
