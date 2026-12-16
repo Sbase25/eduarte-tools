@@ -95,9 +95,9 @@
   --md-sys-shape-corner-extra-large: 32px;
   --md-sys-shape-corner-full: 999px;
 
-  --md-filled-button-container-shape: 18px 18px 18px 6px;
-  --md-filled-tonal-button-container-shape: 18px 18px 6px 18px;
-  --md-outlined-button-container-shape: 18px 18px 6px 18px;
+  --md-filled-button-container-shape: 18px;
+  --md-filled-tonal-button-container-shape: 18px;
+  --md-outlined-button-container-shape: 18px;
   --md-outlined-text-field-container-shape: 16px 16px 6px 16px;
   --md-menu-container-shape: 24px;
   --md-menu-item-container-shape: 18px;

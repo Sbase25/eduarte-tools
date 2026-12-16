@@ -1,0 +1,255 @@
+/* One navigation geometry across overview, matrix and planner. */
+html:root.et-studio {
+  --ui:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif;
+  --et-high:color-mix(in srgb,var(--et-ink) 6%,var(--et-paper));
+  --et-tonal:color-mix(in srgb,var(--et-action) 14%,var(--et-paper));
+  --et-spring:cubic-bezier(.2,.8,.2,1.15);
+  --nav-size:196px;
+  --rail:var(--nav-size);
+  & body .et-symbol, & body nav.navigation.navigation--student .et-symbol {
+    width:20px!important;height:20px!important;display:block!important;flex:0 0 20px!important;
+    color:inherit!important;stroke:currentColor!important;fill:none!important;stroke-width:1.85!important;
+    stroke-linejoin:round!important;stroke-linecap:round!important;pointer-events:none!important;
+    & path{stroke:currentColor!important;fill:none!important}
+  }
+  & body nav.navigation.navigation--student a.et-has-symbol > :is(svg,i,.icon):not(.et-symbol),
+  & .et-wordmark {display:none!important}
+  & body nav.navigation.navigation--student :is(.navigation-items--main,.navigation-footer ul)>li>a {
+    --et-nav-spring:var(--et-spring);
+    position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    gap:11px!important;padding:0 13px!important;height:44px!important;min-height:44px!important;
+    font:560 14px/20px var(--ui)!important;letter-spacing:-.012em!important;
+    border-radius:12px!important;background:transparent!important;color:var(--et-nav-on-variant)!important;
+    box-sizing:border-box!important;white-space:nowrap!important;width:100%!important;
+    &::before{display:none!important}
+    &:hover {background:color-mix(in srgb,var(--et-nav-on) 9%,transparent)!important;color:var(--et-nav-on)!important;border-radius:22px!important}
+    &.et-current {border-radius:24px!important;font-weight:720!important;background:var(--et-nav-active)!important;color:var(--et-nav-active-icon)!important}
+    &.et-current .et-symbol{stroke-width:2.2!important}
+    &:active {border-radius:10px!important;scale:.98}
+    &:focus-visible {outline:2px solid var(--et-nav-on)!important;outline-offset:1px!important}
+  }
+  & body nav.navigation.navigation--student .navigation-items--main>li.has-notice>a {padding-right:26px!important}
+}
+@media(min-width:960px){
+  html:root.et-studio,html:root.et-studio body,html:root.et-studio body .l-container {--navigation-width:var(--nav-size)!important}
+  html:root.et-studio body nav.navigation.navigation--student {
+    --et-nav-on:#f8fffb!important;--et-nav-on-variant:#d7e8e3!important;
+    --et-nav-active:var(--leaf)!important;--et-nav-active-icon:var(--forest)!important;
+    width:var(--nav-size)!important;min-width:var(--nav-size)!important;flex:0 0 var(--nav-size)!important;
+    display:flex!important;flex-direction:column!important;background:var(--forest)!important;box-shadow:none!important;
+    border:0!important;border-radius:0 28px 28px 0!important;height:100dvh!important;margin:0!important;
+    & .navigation-header {padding:24px 18px 22px!important;flex:none!important;height:auto!important}
+    & .navigation-header--logo {min-width:0!important}
+    & .navigation-header--logo :is(img,svg):not(.et-symbol), & .navigation-header--title {display:none!important}
+    & .et-wordmark {display:flex!important;align-items:center;gap:10px;color:#fcfffe!important;font:740 21px/1.2 var(--display)!important;letter-spacing:-.045em!important}
+    & .navigation-header--logo .et-wordmark svg.et-symbol {
+      background:var(--leaf)!important;color:var(--forest)!important;box-sizing:border-box!important;
+      width:34px!important;height:34px!important;flex-basis:34px!important;border-radius:12px 12px 6px 12px!important;padding:6px!important;
+    }
+    & .navigation-items{min-height:0!important;overflow-y:auto!important;scrollbar-width:thin!important;flex:1 1 auto!important}
+    & :is(.navigation-items--main,.navigation-footer ul) {padding:0 12px 10px!important;gap:3px!important;margin:0!important}
+    & :is(.navigation-items--main,.navigation-footer ul)::before {padding:8px 13px!important;color:#b1c9c4!important;font:600 12px/16px var(--ui)!important}
+    & .navigation-footer {border:none!important;flex:none!important;margin:0 0 6px!important}
+    & .navigation-footer ul::before {border-top:1px solid #ffffff25!important;padding-top:14px!important}
+  }
+}
+/* Collapse toggle; the narrow rail keeps icons, tooltips and the active pill. */
+html:root.et-studio .et-nav-toggle {display:none}
+@media(min-width:960px){
+  html:root.et-studio body nav.navigation.navigation--student {
+    --et-nav-ease:cubic-bezier(.16,1,.3,1);
+    transition:width .24s var(--et-nav-ease),min-width .24s var(--et-nav-ease),flex-basis .24s var(--et-nav-ease);
+    & .navigation-header {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+    & .et-nav-toggle {
+      display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:12px;cursor:pointer;
+      background:transparent;color:var(--et-nav-on-variant);
+      &:hover{background:color-mix(in srgb,var(--et-nav-on) 9%,transparent);color:var(--et-nav-on)}
+      &:focus-visible{outline:2px solid var(--et-nav-on);outline-offset:1px}
+    }
+  }
+  html:root.et-studio.et-nav-collapsed {
+    --nav-size:76px;
+    & body nav.navigation.navigation--student {
+      & .navigation-header {flex-direction:column!important;padding:20px 0 16px!important}
+      & .et-wordmark {font-size:0!important;gap:0!important}
+      & .et-nav-toggle .et-symbol {transform:scaleX(-1)}
+      & :is(.navigation-items--main,.navigation-footer ul) {padding:0 10px 10px!important}
+      & :is(.navigation-items--main,.navigation-footer ul)::before {font-size:0!important;padding:4px 0!important}
+      & :is(.navigation-items--main,.navigation-footer ul)>li>a {font-size:0!important;gap:0!important;justify-content:center!important;padding:0!important}
+      /* Labels and badges stay in the accessible name but leave the icon centred. */
+      & :is(.navigation-items--main,.navigation-footer ul)>li>a>:not(.et-symbol) {
+        position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;
+      }
+      & .navigation-items--main>li.has-notice>a {padding-right:0!important}
+      & .navigation-items--main>li.has-notice>a::after {
+        content:"";position:absolute;top:9px;left:calc(50% + 5px);width:8px;height:8px;border-radius:50%;
+        background:var(--leaf);box-shadow:0 0 0 2px var(--forest);
+      }
+      & .navigation-items--main>li.has-notice>a.et-current::after {background:var(--forest);box-shadow:0 0 0 2px var(--leaf)}
+    }
+  }
+}
+@media(min-width:960px) and (prefers-reduced-motion:reduce){
+  html:root.et-studio body nav.navigation.navigation--student {transition:none}
+}
+@media(min-width:960px) and (max-height:680px){
+  html:root.et-studio body nav.navigation.navigation--student {
+    & .navigation-header{padding-block:12px!important}
+    & :is(.navigation-items--main,.navigation-footer ul)::before {display:none!important}
+    & :is(.navigation-items--main,.navigation-footer ul)>li>a{height:38px!important;min-height:38px!important}
+  }
+}
+/* Header, tabs and page actions share the same type scale. */
+html:root.et-studio:not([data-et-route=agenda]):not([data-et-route=home]) body {
+  & header.header, & header.header .header-toolbar {
+    border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;background:var(--et-page)!important;
+  }
+  & header.header .header-toolbar>h1 {color:var(--et-ink)!important;font:680 clamp(23px,2.25vw,32px)/1.14 var(--display)!important;letter-spacing:-.042em!important}
+  & header.header .header-tabs>ul {gap:4px!important;display:flex!important;align-items:center!important;overflow-x:auto!important;scrollbar-width:thin!important}
+  & header.header .header-tabs>ul>li {background:none!important;border:none!important;flex-shrink:0!important}
+  & header.header .header-tabs>ul>li>a,.et-work-filter button {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;
+    font:560 13px/1.25 var(--ui)!important;padding:0 15px!important;color:var(--faded)!important;background:transparent!important;
+    border:0!important;height:36px!important;min-height:36px!important;box-shadow:none!important;cursor:pointer!important;
+    border-radius:18px!important;
+  }
+  & header.header .header-tabs>ul>li>a:hover,.et-work-filter button:hover {background:var(--et-tonal)!important}
+  & header.header .header-tabs>ul>li.is-selected>a,.et-work-filter button[aria-pressed=true] {
+    background:var(--et-action)!important;color:var(--et-action-ink)!important;border-radius:20px!important;font-weight:640!important
+  }
+  & header.header .header-toolbar .et-primary-action {padding:0 18px!important;min-height:42px!important;display:inline-flex!important;align-items:center!important;gap:7px!important;font:650 14px/1.2 var(--ui)!important;background:var(--et-action)!important;color:var(--et-action-ink)!important;border-radius:22px!important}
+  & .s5-filterbar-toggle a,& .s5-filterbar-toggle button {border-radius:16px 0 0 16px!important;background:var(--et-tonal)!important;color:var(--et-action)!important;border:none!important;box-shadow:none!important}
+  & .s5-filterbar-toggle a svg,& .et-primary-action svg {fill:currentColor!important;color:inherit!important}
+  & .et-no-items {display:grid;justify-items:center;gap:12px;text-align:center;padding:clamp(50px,14vh,165px) 20px;color:var(--faded);font:15px/1.5 var(--ui)}
+  & .et-no-items h2{color:var(--et-ink)!important;font:680 23px/1.25 var(--display)!important;letter-spacing:-.035em;margin:4px 0 0}
+  & .et-no-items .et-symbol{color:var(--et-action)!important;width:68px!important;height:68px!important;padding:17px;box-sizing:border-box;background:var(--et-tonal);border-radius:26px 26px 12px 26px}
+}
+html:root.et-studio:not([data-et-route=home],[data-et-route=agenda],[data-et-route=resultaten],[data-et-route=alleresultaten],[data-et-route=studievoortgang]) body {
+  & .content-wrapper .content {max-width:1260px!important;width:100%!important;margin-inline:auto!important;box-sizing:border-box!important}
+  & .content :is(.card,.container-card) {background:var(--et-paper)!important;border-radius:22px!important;border:0!important;box-shadow:none!important}
+  & .content :is(.card-header,.container-card-header) {background:transparent!important;padding:20px 22px 10px!important;border:0!important;font:680 19px/1.3 var(--display)!important}
+  & .content table {background:transparent!important;border:0!important;border-radius:0!important;border-collapse:separate!important;border-spacing:0!important}
+  & .content table thead tr th {background:none!important;color:var(--faded)!important;border:none!important;font:600 12.5px/1.4 var(--ui)!important;padding:12px 14px!important}
+  & .content table tbody tr>td {background:var(--et-paper)!important;border:none!important;border-top:1px solid var(--line)!important;font:440 14px/1.45 var(--ui)!important;padding:13px 14px!important;font-variant-numeric:tabular-nums}
+  & .content table tbody tr:hover>td {background:var(--et-high)!important}
+  & .content table tbody tr>td:first-child {font-weight:600!important;border-radius:0!important}
+  & .content table tbody tr>td:last-child {border-radius:0!important}
+  & .et-work-filter {display:flex;flex-wrap:wrap;gap:3px;margin:2px 0 12px}
+  & .et-work-filter button:not([aria-pressed=true]):hover {color:var(--et-ink)!important}
+  & .content table tbody tr > td:only-child {font-weight:450!important}
+  & .content table tbody tr > td:not(:first-child) > a:not(.btn,.lozange) {font-weight:480!important}
+  & .content table td[data-et-status] {white-space:nowrap}
+  & [data-et-filtered]{display:none!important}
+  & .content td[data-et-status] :is(span,.lozange):not(:empty), & .content .lozange {display:inline-flex!important;align-items:center!important;border-radius:20px!important;background:var(--et-tonal)!important;color:var(--et-action)!important;font:600 12px/1.3 var(--ui)!important;padding:5px 10px!important;text-transform:none!important}
+  & .content td[data-et-status=open] :is(span,.lozange):not(:empty) {background:var(--et-high)!important;color:var(--et-ink)!important}
+}
+html:root.et-studio body #eduarte-tools-widgets-container {
+  & .et-hello.et-card {background:none!important;border:0!important;padding:0 0 12px!important}
+  & .et-hello.et-card h2 {font:720 clamp(30px,3vw,46px)/1.12 var(--display)!important;letter-spacing:-.048em!important;margin:6px 0!important}
+  & .et-links .et-link {border:0!important}
+  & :is(.et-calc,.et-timer) {border:none!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:root.et-studio.et-motion body :is(.et-work-filter button,.header-tabs>ul>li>a,nav.navigation.navigation--student :is(.navigation-items--main,.navigation-footer ul)>li>a) {
+    transition:background .16s,color .16s,border-radius .19s var(--et-spring),scale .16s!important
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html:root.et-studio body :is(.et-work-filter button,.header-tabs a,nav.navigation a,nav.navigation a svg){transition:none!important;animation:none!important;scale:1!important;transform:none!important}
+}
+/* Native controls and the original per-hour option remain available. */
+html:root.et-studio.et-per-block body [data-et-original]{display:none!important}
+html:root.et-studio:is([data-et-route=presentie],[data-et-route=absentie]) body {
+  & #et-presence{display:block!important;grid-column:1/-1!important;width:100%!important;max-width:1180px!important;margin-inline:auto!important;flex:0 0 100%!important;min-width:0!important}
+  & .student-absence--day {background:transparent!important;border:none!important;margin:0 0 16px!important}
+  & .student-absence--hour {border:none!important;background:var(--et-paper)!important;box-shadow:none!important;border-radius:8px!important;margin-bottom:4px!important}
+  & .student-absence--day-title {background:var(--et-tonal)!important;color:var(--et-action)!important;border-radius:18px!important;text-transform:capitalize!important}
+  & .student-absence--course {padding:15px 20px!important;color:var(--et-ink)!important;background:var(--et-paper)!important;border:0!important;border-radius:16px!important}
+  & .student-absence--course strong {font:640 15px/1.35 var(--ui)!important}
+  & .student-absence--course small {color:var(--faded)!important;font:500 14px/1.5 var(--ui)!important}
+  & .week-header {font:660 19px/1.4 var(--display)!important;letter-spacing:-.02em!important;color:var(--et-ink)!important}
+}
+
+html:root.et-studio.et-legend-view body [data-et-chart]{display:none!important}
+html:root.et-studio body #et-attendance-stats {display:block!important;grid-column:1/-1;width:100%!important;max-width:1180px!important;margin-inline:auto!important;flex:0 0 100%!important;min-width:0!important}
+html:root.et-studio[data-et-route=presentie] body header.header {
+  & .header-toolbar h1.et-clean-title {font-size:0!important;letter-spacing:0!important}
+  & .header-toolbar h1.et-clean-title>* {display:none!important}
+  & .header-toolbar h1.et-clean-title::before {content:attr(data-title)!important;font:680 clamp(23px,2.25vw,32px)/1.14 var(--display)!important;letter-spacing:-.042em!important;color:var(--et-ink)!important}
+  & .header-toolbar .et-primary-action, & .header-toolbar .et-primary-action * {color:var(--et-action-ink)!important;-webkit-text-fill-color:var(--et-action-ink)!important}
+  & .header-toolbar .et-primary-action svg, & .header-toolbar .et-primary-action svg * {fill:var(--et-action-ink)!important}
+}
+html:root.et-studio:not([data-et-route=agenda]) body .s5-filterbar-toggle,
+html:root.et-studio:not([data-et-route=agenda]) body .s5-filterbar-toggle li {
+  background:transparent!important;box-shadow:none!important;border:none!important
+}
+html:root.et-studio:not([data-et-route=agenda]) body .s5-filterbar-toggle a {background:var(--et-tonal)!important;box-shadow:none!important;border:0!important}
+@media(min-width:960px){
+  html:root.et-studio:not([data-et-route=home],[data-et-route=agenda]) body header.header {
+    & .header-toolbar, & .header-tabs {
+      box-sizing:border-box!important;width:100%!important;max-width:1260px!important;align-self:center!important;
+      margin-inline:auto!important;padding-inline:24px!important;
+    }
+    & .header-tabs>ul {padding-inline:0!important;flex-wrap:nowrap!important;justify-content:flex-start!important}
+  }
+}
+@media(max-width:540px){
+  html:root.et-studio[data-et-route=presentie] body header.header .header-toolbar h1.et-clean-title::before {font-size:18px!important}
+  html:root.et-studio[data-et-route=presentie] body header.header .header-toolbar .et-primary-action {padding:0 10px!important;font-size:12px!important}
+  html:root.et-studio[data-et-route=presentie] body header.header .header-tabs>ul {padding-inline:0!important;flex-wrap:nowrap!important}
+  html:root.et-studio[data-et-route=presentie] body header.header .header-tabs>ul>li>a {font-size:12px!important;padding-inline:10px!important}
+}
+html:root.et-studio[data-et-route=presentie] body header.header .header-toolbar h1.et-has-crumb a{display:inline!important;color:inherit!important;font:inherit!important;letter-spacing:inherit!important}
+
+/* Consistent portal controls. Keep the existing links, forms and action colours. */
+html:root.et-studio body {
+  & :is(.content-wrapper,.s5-filterbar,.s5-filterbar-content,.modal-content,.ui-dialog) {
+    & :is(input:not([type]),input[type=text],input[type=date],input[type=number],input[type=search],input[type=email],select,textarea):not(#eduarte-tools-widgets-container *, .agenda-filter *, .datepicker *) {
+      box-sizing:border-box!important;max-width:100%;min-height:38px;
+      background-color:var(--et-high)!important;color:var(--et-ink)!important;
+      font:460 14px/1.4 var(--ui)!important;border-radius:11px!important;
+      border:1px solid var(--line)!important;padding-inline:12px;box-shadow:none!important
+    }
+    & select {padding-inline-end:32px!important}
+    & textarea {padding-block:10px;resize:vertical}
+    & :is(input,textarea):not([type=checkbox],[type=radio])::placeholder {color:var(--faded);opacity:.88}
+    & :is(input[type=checkbox],input[type=radio]) {accent-color:var(--et-action)}
+    & :is(input,textarea,select):is([aria-invalid=true],.is-invalid) {border-color:var(--warn)!important}
+    & :is(.btn,button[type=submit],input[type=submit]):not(.agenda-filter *,#eduarte-tools-widgets-container *,.et-work-filter *) {
+      border-radius:18px!important;font:600 13.5px/1.35 var(--ui)!important;box-shadow:none!important
+    }
+    & :is(.btn-primary,.btn.is-primary,.btn--primary):not(.agenda-filter *) {
+      padding:10px 18px!important;background:var(--et-action)!important;color:var(--et-action-ink)!important;border:0!important
+    }
+    & :is(button,input,select):disabled {cursor:not-allowed}
+  }
+  & :is(.s5-filterbar,.s5-filterbar-content,.s5-filterbar-panel,.modal-content,.ui-dialog) {
+    color:var(--et-ink)!important;background:var(--et-paper)!important;
+    border-color:var(--et-rule)!important;font-family:var(--ui)!important;
+    & :is(h1,h2,h3,h4,label) {color:var(--et-ink)!important;letter-spacing:-.015em}
+    & :is(h3,h4,label) {font:600 14px/1.4 var(--ui)!important}
+    & .popover-tabs li {background:transparent!important;border:0!important}
+    & .popover-tabs li a {background:var(--et-high)!important;color:var(--et-ink)!important;border-radius:18px!important}
+    & .popover-tabs .is-selected a {background:var(--et-action)!important;color:var(--et-action-ink)!important}
+  }
+  & :is(.modal-content,.ui-dialog) {border-radius:20px!important;box-shadow:0 12px 32px rgb(0 0 0 / .15)!important}
+  & .header-toolbar h1:has(>a) > a:not(:only-child) {color:var(--faded)!important;font-weight:510!important}
+  & .header-toolbar h1 > a:first-child:not(:last-child) {margin-inline-end:4px}
+  & .header-toolbar h1 > a:hover {color:var(--et-action)!important}
+  & .content :is(.card,.container-card) :is(.card,.container-card) {box-shadow:none!important}
+  & .content table thead th :is(a,span:not(.lozange)) {color:inherit!important;font-weight:inherit!important}
+  & .content :is(.card-body,.container-card-body) > p {line-height:1.55}
+}
+@media(max-width:980px){
+  html:root.et-studio:not([data-et-route=agenda]):not([data-et-route=home]) body {
+    & header.header .header-tabs>ul {gap:3px!important;padding-block:4px!important;flex-wrap:nowrap!important;justify-content:flex-start!important}
+    & header.header .header-tabs>ul>li>a {font-size:13px!important;padding-inline:12px!important}
+    & .content table :is(tbody tr>td,thead tr>th){padding:11px 10px!important;font-size:13px!important}
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  html:root.et-studio.et-motion body :is(.content table tbody td,.content .btn,.s5-filterbar-toggle a,.s5-filterbar .popover-tabs a){
+    transition:background-color .16s ease,color .16s ease,border-radius .18s var(--et-spring)!important
+  }
+}

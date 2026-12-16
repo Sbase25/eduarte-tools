@@ -54,17 +54,24 @@
     return m ? Number(m[1]) : null;
   }
 
+  function cancelled(el) {
+    return el.matches(".is-cancelled,.is-canceled,.is-uitgevallen,[data-cancelled=true]") ||
+      !!el.querySelector(".is-cancelled,.is-canceled,.is-uitgevallen") ||
+      /\b(uitgevallen|vervallen|geannuleerd|cancelled)\b/i.test(el.textContent+" "+el.title);
+  }
+
   function lessonFromElement(li, startHour, styleText) {
     const text = (sel) => li.querySelector(sel)?.textContent.trim() || "";
     // Na het inkorten staat de volledige lesnaam in het title-attribuut
     const subject = li.querySelector(".is-subject")?.title || text(".is-subject");
     const location = text(".is-location");
     const participants = text(".is-participant");
-    const top = Number(li.dataset.etTop) || readPx(styleText, li.id, "top");
+    const top = li.dataset.etTop != null ? Number(li.dataset.etTop) : readPx(styleText, li.id, "top");
     const height = Number(li.dataset.etHeight) || readPx(styleText, li.id, "height");
     const start = top == null ? null : startHour + top / SOURCE_HOUR_PX;
     const end = start == null || height == null ? null : start + height / SOURCE_HOUR_PX;
     return {
+      ...(cancelled(li) ? {cancelled:true} : {}),
       subject,
       title: shortenSubject(subject, location, participants),
       location,
@@ -77,7 +84,12 @@
   // Lessen van vandaag uit een (opgehaalde) agendapagina
   function getTodayLessons(doc) {
     const day = doc.querySelector(".agenda--day.is-today");
-    if (!day) return [];
+    if (!day) {
+      if (doc.querySelector(".agenda--day")) return [];
+      const now = new Date();
+      const today = [now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join("-");
+      return readAgendaList(doc,now).lessons.filter(l => l.date === today).sort((a,b) => a.start-b.start);
+    }
     const startHour = parseHour(doc.querySelector(".agenda--time li")?.textContent);
     const styleText = Array.from(doc.querySelectorAll("style")).map((s) => s.textContent).join("\n");
     return Array.from(day.querySelectorAll("li.agenda--course, li.agenda--appointment, li.agenda--bpv"))
@@ -87,7 +99,7 @@
   }
 
   function fetchAgendaDocument() {
-    return fetch("/agenda", { credentials: "same-origin" })
+    return fetch("/agenda", { credentials: "same-origin", cache: "no-store" })
       .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((html) => new DOMParser().parseFromString(html, "text/html"));
   }
@@ -115,8 +127,89 @@
     return `${year}-${pad(month + 1)}-${pad(day)}`;
   }
 
+  // In Lijst staan de tijden als tekst in de lesregel, zonder rastercoördinaten.
+  // Laat knoppen, links en Wicket-handlers op hun oorspronkelijke elementen staan.
+  function readAgendaList(doc, today = new Date(), decorate = false) {
+    const filter = doc.querySelector(".agenda-filter");
+    const scope = filter?.closest(".content, .content-wrapper") ||
+      doc.querySelector(".agenda-list, .agenda--list, .content") || (filter && doc.body);
+    const days = [], lessons = [];
+    if (!scope) return {from:null, to:null, lessons};
+    const heading = /^(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|do|vr|za|zo)\.?\s+\d{1,2}\s+[a-z]{3,}\.?(?:\s+(\d{4}))?$/i;
+    const clock = /\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g;
+    const walker = doc.createTreeWalker(scope, 4);
+    const parts = [];
+    for (let text; (text = walker.nextNode());) {
+      const el = text.parentElement;
+      const value = text.data.trim().replace(/\s+/g," ");
+      if (!value || el.closest("script,style,template,nav,.agenda-filter,header.header,[hidden],#et-planner,.jcarousel-clone")) continue;
+      parts.push({el,value});
+    }
+    let date = null;
+    const seen = new Set();
+    for (const {el,value} of parts) {
+      const match = heading.exec(value);
+      if (match) {
+        date = parseDayLabel(value,today);
+        if (!date) continue;
+        if (match[1]) date = match[1]+date.slice(4);
+        days.push(date);
+        if (decorate) el.dataset.etListDay = date;
+        continue;
+      }
+      if (!date || !value.match(clock)) continue;
+      let row = el;
+      for (; row && row !== scope; row = row.parentElement) {
+        if (row.children.length > 32) break;
+        const fields = parts.filter(field => row.contains(field.el));
+        if (fields.length > 32 || fields.some(f => heading.test(f.value))) break;
+        const times = fields.flatMap(f => f.value.match(clock) || []);
+        if (times.length > 2) break;
+        if (times.length !== 2 || seen.has(row)) {
+          if (seen.has(row)) break;
+          continue;
+        }
+        const text = fields.filter(f => /\p{L}/u.test(f.value) && !f.value.match(clock));
+        if (!text.length) continue;
+        const subjectField = text.find(f => f.el.closest(".is-subject,[class*='subject']")) ||
+          text.find(f => f.value.split("-").length >= 3) || text[0];
+        const subject = subjectField.el.dataset.etShortTitle === subjectField.value
+          ? subjectField.el.dataset.etFullSubject : subjectField.value;
+        const chunks = subject.split("-");
+        const coded = chunks.length >= 4 && chunks.some(c => c.split(",").every(t => CLASS_CODE.test(t.trim())));
+        const location = row.querySelector(".is-location")?.textContent.trim() || (coded ? chunks[0] : "");
+        const participants = row.querySelector(".is-participant")?.textContent.trim() || (coded ? chunks.at(-1) : "");
+        const title = coded ? shortenSubject(subject,location,participants) : subject;
+        const start = parseHour(times[0]), end = parseHour(times[1]);
+        if (end <= start) break;
+        seen.add(row);
+        lessons.push({date,start,end,title,subject,location,participants,...(cancelled(row)?{cancelled:true}:{})});
+        if (decorate) {
+          row.dataset.etListLesson = "";
+          row.style.setProperty("--et-course",courseColor(title));
+          const label = subjectField.el;
+          label.dataset.etListTitle = "";
+          if (coded && label.childElementCount === 0 && label.textContent.trim() === subject && title !== subject) {
+            label.dataset.etFullSubject = subject;
+            label.dataset.etShortTitle = title;
+            if (!label.title) label.title = subject;
+            label.textContent = title;
+          }
+          for (const field of fields) {
+            if (field.value.match(clock)) field.el.dataset.etListTime = "";
+            else if (/^\d{1,2}(?:\s*[-–]\s*\d{1,2})?$/.test(field.value)) field.el.dataset.etListPeriod = "";
+          }
+        }
+        break;
+      }
+    }
+    days.sort();
+    return {from:days[0] || null,to:days.at(-1) || null,lessons};
+  }
+
   // Alle lessen van de week die in de agenda staat, met datum
   function getWeekLessons(doc, today = new Date()) {
+    if (!doc.querySelector(".agenda--day")) return readAgendaList(doc,today);
     const startHour = parseHour(doc.querySelector(".agenda--time li")?.textContent);
     const styleText = Array.from(doc.querySelectorAll("style")).map((s) => s.textContent).join("\n");
     const days = [];
@@ -140,154 +233,12 @@
     return new Date(y, m - 1, d, Math.floor(minutes / 60), minutes % 60);
   }
 
-  function lessonKey(lesson) {
-    return `${lesson.date}|${formatTime(lesson.start)}|${formatTime(lesson.end)}|${lesson.subject}`;
-  }
-
-  function icsDate(date) {
-    return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  }
-
-  function icsText(value) {
-    return String(value || "").replace(/\\/g, "\\\\").replace(/[;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
-  }
-
-  // iCalendar-bestand dat Outlook, Google Agenda en Apple Agenda kunnen importeren
-  function toIcs(lessons, now = new Date()) {
-    const lines = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Eduarte Tools//Rooster//NL",
-      "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH",
-      "X-WR-CALNAME:Eduarte rooster",
-    ];
-    lessons.forEach((lesson) => {
-      const hash = Array.from(lessonKey(lesson)).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:${lesson.date}-${hash.toString(36)}@eduarte-tools`,
-        `DTSTAMP:${icsDate(now)}`,
-        `DTSTART:${icsDate(lessonDate(lesson.date, lesson.start))}`,
-        `DTEND:${icsDate(lessonDate(lesson.date, lesson.end))}`,
-        `SUMMARY:${icsText(lesson.title)}`,
-        `LOCATION:${icsText(lesson.location)}`,
-        `DESCRIPTION:${icsText([lesson.subject, lesson.participants && `Docent: ${lesson.participants}`].filter(Boolean).join("\n"))}`,
-        "CATEGORIES:Eduarte rooster",
-        "END:VEVENT",
-      );
-    });
-    lines.push("END:VCALENDAR");
-    return lines.join("\r\n") + "\r\n";
-  }
-
-  function downloadIcs(doc, week) {
-    const blob = new Blob([toIcs(week.lessons)], { type: "text/calendar;charset=utf-8" });
-    const link = doc.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `rooster-${week.from || "week"}.ics`;
-    doc.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  }
-
-  // Stuurt een week naar de achtergrond, die hem in je persoonlijke agenda-link zet
-  function sendWeekToCalendar(week) {
-    if (!week.from || typeof chrome === "undefined" || !chrome.runtime?.sendMessage) return Promise.resolve(null);
-    const payload = {
-      from: lessonDate(week.from, 0).toISOString(),
-      to: lessonDate(week.to, 24).toISOString(),
-      lessons: week.lessons.map((l) => ({
-        title: l.title,
-        subject: l.subject,
-        location: l.location,
-        participants: l.participants,
-        start: lessonDate(l.date, l.start).toISOString(),
-        end: lessonDate(l.date, l.end).toISOString(),
-      })),
-    };
-    return new Promise((resolve) => {
-      chrome.runtime.sendMessage({ type: "CALENDAR_SYNC_WEEK", week: payload }, (res) => {
-        if (chrome.runtime.lastError) resolve({ success: false, error: chrome.runtime.lastError.message });
-        else resolve(res);
-      });
-    });
-  }
-
-  // Knoppen "Download .ics" en "Sync agenda" in de filterbalk van de agenda
-  function addCalendarButtons(doc) {
-    const bar = doc.querySelector(".agenda-filter .filter--inner");
-    if (!bar || bar.querySelector(".et-cal-actions")) return;
-    const wrap = doc.createElement("div");
-    wrap.className = "et-cal-actions";
-    wrap.innerHTML = `
-      <style>
-        .et-cal-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-        .et-cal-actions button {
-          display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
-          border: 1px solid color-mix(in srgb, var(--color-text-primary, #fff) 12%, transparent); border-radius: 10px;
-          background: var(--color-bg-surface, #14171f); color: var(--color-text-primary, #fff);
-          font: 600 13px/1 inherit; white-space: nowrap; cursor: pointer;
-        }
-        .et-cal-actions button:hover { border-color: var(--color-bg-fill-action, #ff7a59); }
-        .et-cal-actions button.is-primary { border-color: transparent; background: var(--color-bg-fill-action, #ff7a59); color: #fff; }
-        .et-cal-actions svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .et-cal-status { color: color-mix(in srgb, var(--color-text-primary, #fff) 60%, transparent); font-size: 12px; white-space: nowrap; }
-      </style>
-      <span class="et-cal-status" role="status"></span>
-      <button type="button" class="et-cal-ics" title="Download deze week als .ics voor Outlook, Google of Apple Agenda">
-        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>.ics
-      </button>
-      <button type="button" class="et-cal-sync is-primary" title="Zet deze week in je agenda-link (Outlook, Google, Apple)">
-        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Sync agenda
-      </button>`;
-    bar.appendChild(wrap);
-    const status = wrap.querySelector(".et-cal-status");
-    wrap.querySelector(".et-cal-ics").addEventListener("click", () => downloadIcs(doc, getWeekLessons(doc)));
-    wrap.querySelector(".et-cal-sync").addEventListener("click", async () => {
-      status.textContent = "Synchroniseren…";
-      const res = await sendWeekToCalendar(getWeekLessons(doc));
-      status.textContent = res?.success
-        ? `${res.lessons} lessen in je agenda gezet`
-        : (res?.error || "Sync mislukt");
-    });
-  }
-
-  // Automatisch bijwerken: elke keer dat je Eduarte opent (hooguit eens per uur) en bij elke week die je in de agenda bekijkt
-  function autoSync(doc) {
-    chrome.storage.local.get(["eduarteCalendarFeed", "eduarteCalendarLastSync"], (s) => {
-      if (!s.eduarteCalendarFeed) return;
-      if (/^\/agenda/i.test(location.pathname)) {
-        let lastSignature = "";
-        const syncVisibleWeek = () => {
-          const week = getWeekLessons(doc);
-          const signature = JSON.stringify(week);
-          if (!week.from || signature === lastSignature) return;
-          lastSignature = signature;
-          sendWeekToCalendar(week);
-        };
-        syncVisibleWeek();
-        new doc.defaultView.MutationObserver(() => setTimeout(syncVisibleWeek, 500))
-          .observe(doc.querySelector(".agenda") || doc.body, { childList: true, subtree: true });
-      } else if (Date.now() - (s.eduarteCalendarLastSync || 0) > 60 * 60 * 1000) {
-        fetchAgendaDocument().then((agendaDoc) => sendWeekToCalendar(getWeekLessons(agendaDoc))).catch(() => {});
-      }
-    });
-  }
-
-  // Net een agenda-link gemaakt terwijl Eduarte al open stond: meteen de week versturen
-  function syncWhenLinkCreated(doc) {
-    chrome.storage.onChanged.addListener((changes, area) => {
-      const change = changes.eduarteCalendarFeed;
-      if (area !== "local" || !change?.newValue || change.oldValue?.id === change.newValue.id) return;
-      const week = /^\/agenda/i.test(location.pathname) ? Promise.resolve(getWeekLessons(doc)) : fetchAgendaDocument().then(getWeekLessons);
-      week.then(sendWeekToCalendar).catch(() => {});
-    });
-  }
-
   // Maakt het weekrooster compacter (64px per uur) en zet korte lesnamen + tijden in de blokken
   function enhanceAgenda(doc) {
+    if (!doc.querySelector(".agenda--day")) {
+      if (doc.querySelector(".agenda-filter")) readAgendaList(doc,new Date(),true);
+      return;
+    }
     const agenda = doc.querySelector(".agenda");
     if (!agenda) return;
     const view = doc.defaultView;
@@ -439,11 +390,7 @@
         document.documentElement.classList.add("et-compact-agenda");
         watchAgenda(document);
       }
-      addCalendarButtons(document);
-      new MutationObserver(() => addCalendarButtons(document)).observe(document.body, { childList: true, subtree: true });
     });
-    autoSync(document);
-    syncWhenLinkCreated(document);
   }
 
   return {
@@ -459,8 +406,6 @@
     fetchAgendaDocument,
     fetchTodayLessons,
     lessonDate,
-    lessonKey,
-    toIcs,
     enhanceAgenda,
   };
 });

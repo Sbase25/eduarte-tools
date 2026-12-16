@@ -1,4 +1,5 @@
 <script setup>
+import { language } from "../language.js";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 
 const hasChrome = typeof chrome !== "undefined" && chrome.runtime?.sendMessage;
@@ -6,19 +7,22 @@ const hasChrome = typeof chrome !== "undefined" && chrome.runtime?.sendMessage;
 const SERVER = "https://eduarte-agenda.sbaselmans1.workers.dev";
 
 const feed = ref(null);
+const account = ref(null);
 const lastSync = ref(0);
 const lastError = ref("");
 const busy = ref(false);
 const message = ref("");
 const copied = ref(false);
 const app = ref("outlook");
+const confirmingDelete = ref(false);
 
 const link = () => (feed.value ? `${SERVER}/cal/${feed.value.id}.ics` : "");
 
 function readStatus() {
   if (!hasChrome) return;
-  chrome.storage.local.get(["eduarteCalendarFeed", "eduarteCalendarLastSync", "eduarteCalendarLastError"], (data) => {
+  chrome.storage.local.get(["eduarteCalendarFeed", "eduarteAppAccount", "eduarteCalendarLastSync", "eduarteCalendarLastError"], (data) => {
     feed.value = data.eduarteCalendarFeed || null;
+    account.value = data.eduarteAppAccount || null;
     lastSync.value = data.eduarteCalendarLastSync || 0;
     lastError.value = data.eduarteCalendarLastError || "";
   });
@@ -42,9 +46,49 @@ async function createLink() {
   readStatus();
 }
 
+async function connect() {
+  if (!hasChrome || busy.value) return;
+  busy.value = true;
+  message.value = "";
+  const res = await send("CALENDAR_LOGIN");
+  busy.value = false;
+  message.value = res?.success
+    ? "Log in het nieuwe tabblad in met je schoolaccount. Daarna sluit het tabblad vanzelf."
+    : res?.error || "Koppelen mislukt.";
+}
+
+async function enableServer() {
+  if (busy.value) return;
+  busy.value = true;
+  const res = await send("CALENDAR_SERVER");
+  busy.value = false;
+  message.value = res?.success ? "Gekoppeld. De server haalt je rooster zo op." : res?.error || "Koppelen mislukt.";
+  readStatus();
+}
+
+async function disconnect() {
+  if (!hasChrome) return;
+  const result = await send("CALENDAR_LOGOUT");
+  if (!result?.success) { message.value = result?.error || "Ontkoppelen mislukt."; return; }
+  message.value = "Eduarte-account ontkoppeld. Je agenda-link wordt niet meer bijgewerkt.";
+  readStatus();
+}
+
+async function syncNow() {
+  if (!hasChrome || busy.value) return;
+  busy.value = true;
+  message.value = "";
+  const res = await send("CALENDAR_SYNC");
+  busy.value = false;
+  message.value = res?.success ? `${res.lessons} lessen bijgewerkt.` : res?.error || "Bijwerken mislukt.";
+  readStatus();
+}
+
 async function removeLink() {
   if (!hasChrome) return;
-  await send("CALENDAR_DELETE");
+  confirmingDelete.value = false;
+  const result = await send("CALENDAR_DELETE");
+  if (!result?.success) { message.value = result?.error || "Verwijderen mislukt."; return; }
   message.value = "Agenda-link verwijderd. Haal het abonnement ook weg in je agenda-app.";
   readStatus();
 }
@@ -60,12 +104,15 @@ async function copyLink() {
 }
 
 function onChanged(changes, area) {
-  if (area === "local" && Object.keys(changes).some((k) => k.startsWith("eduarteCalendar"))) readStatus();
+  if (area === "local" && Object.keys(changes).some((k) => k.startsWith("eduarteCalendar") || k === "eduarteAppAccount")) readStatus();
 }
 
 onMounted(() => {
   readStatus();
-  if (hasChrome) chrome.storage.onChanged.addListener(onChanged);
+  if (hasChrome) {
+    chrome.storage.onChanged.addListener(onChanged);
+    send("CALENDAR_STATUS").then(res => { if (res?.error) message.value = res.error; readStatus(); });
+  }
 });
 
 onBeforeUnmount(() => {
@@ -73,31 +120,53 @@ onBeforeUnmount(() => {
 });
 
 function formatTime(ms) {
-  return ms ? new Date(ms).toLocaleString("nl-NL", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "nog niet";
+  return ms ? new Date(ms).toLocaleString(language.value==="en"?"en-GB":"nl-NL", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "nog niet";
 }
 </script>
 
 <template>
   <div class="setting calendar">
-    <h3 class="setting-title">Rooster in je agenda</h3>
+    <h3 class="setting-title">{{ $t("Rooster in je agenda") }}</h3>
     <span class="setting-subtitle">
-      Krijg je lessen in Outlook, Google Agenda of de agenda van je telefoon. Je agenda-app haalt de wijzigingen
-      zelf op; Eduarte Tools werkt de link bij elke keer dat je Eduarte opent.
+      {{ $t("Krijg je lessen in Outlook, Google Agenda of de agenda van je telefoon, met uitval (❌) en wijzigingen (⚠️).") }}
+      {{ $t(account?.server ? "De server werkt je rooster elke twee uur bij, ook als je browser gesloten is." : "De lokale koppeling werkt je rooster elke twee uur bij zolang je browser draait.") }}
+    </span>
+
+    <div v-if="!account" class="actions">
+      <md-filled-tonal-button type="button" :disabled="busy" @click="connect">
+        {{ $t(busy ? "Bezig…" : "Koppel je Eduarte-account") }}
+      </md-filled-tonal-button>
+    </div>
+    <span v-else class="status">
+      {{ $t("Gekoppeld met") }} {{ account.apiHost }}
+      <md-text-button type="button" @click="disconnect">{{ $t("Ontkoppelen") }}</md-text-button>
     </span>
 
     <template v-if="!feed">
       <div class="actions">
         <md-filled-tonal-button type="button" :disabled="busy" @click="createLink">
-          {{ busy ? "Bezig…" : "Maak mijn agenda-link" }}
+          {{ $t(busy ? "Bezig…" : "Maak mijn agenda-link") }}
         </md-filled-tonal-button>
       </div>
     </template>
 
     <template v-else>
-      <code class="link" title="Je persoonlijke agenda-link">{{ link() }}</code>
+      <details v-if="!account?.server">
+        <summary style="cursor:pointer">{{ $t("Ook bijwerken als mijn browser dicht is") }}</summary>
+        <p>{{ $t("Geef de agendaservice van Eduarte Tools apart toegang tot je schoolaccount. De server bewaart je vernieuwingssleutel versleuteld en haalt elke twee uur je rooster op. Dit vervangt de lokale koppeling. Met Ontkoppelen verwijder je de sleutel.") }}</p>
+        <md-filled-tonal-button type="button" :disabled="busy" @click="enableServer">
+          {{ $t("Toestemming geven via Eduarte") }}
+        </md-filled-tonal-button>
+      </details>
+      <code class="link" :title="$t('Je persoonlijke agenda-link')">{{ link() }}</code>
       <div class="actions">
-        <md-filled-tonal-button type="button" @click="copyLink">{{ copied ? "Gekopieerd!" : "Kopieer link" }}</md-filled-tonal-button>
-        <md-text-button type="button" @click="removeLink">Verwijderen</md-text-button>
+        <md-filled-tonal-button type="button" @click="copyLink">{{ $t(copied ? "Gekopieerd!" : "Kopieer link") }}</md-filled-tonal-button>
+        <md-text-button v-if="account" type="button" :disabled="busy" @click="syncNow">{{ $t("Nu bijwerken") }}</md-text-button>
+        <md-text-button v-if="!confirmingDelete" type="button" @click="confirmingDelete = true">{{ $t("Verwijderen") }}</md-text-button>
+        <template v-else>
+          <md-text-button type="button" @click="removeLink">{{ $t("Ja, verwijderen") }}</md-text-button>
+          <md-text-button type="button" @click="confirmingDelete = false">{{ $t("Annuleren") }}</md-text-button>
+        </template>
       </div>
 
       <div class="apps" role="tablist">
@@ -106,27 +175,32 @@ function formatTime(ms) {
         <button type="button" :class="{ on: app === 'phone' }" @click="app = 'phone'">iPhone</button>
       </div>
       <ol v-if="app === 'outlook'" class="steps">
-        <li>Open <a href="https://outlook.office.com/calendar/addcalendar" target="_blank" rel="noreferrer">Outlook-agenda → Agenda toevoegen</a>.</li>
-        <li>Kies <b>Abonneren via internet</b> en plak de link.</li>
-        <li>Naam: <i>Eduarte rooster</i> → <b>Importeren</b>.</li>
+        <li>Open <a href="https://outlook.office.com/calendar/addcalendar" target="_blank" rel="noreferrer">{{ $t("Outlook-agenda → Agenda toevoegen") }}</a>.</li>
+        <li>{{ $t("Kies") }} <b>{{ $t("Abonneren via internet") }}</b> {{ $t("en plak de link.") }}</li>
+        <li>{{ $t("Naam:") }} <i>{{ $t("Eduarte rooster") }}</i> → <b>{{ $t("Importeren") }}</b>.</li>
       </ol>
       <ol v-else-if="app === 'google'" class="steps">
-        <li>Open <a href="https://calendar.google.com/calendar/r/settings/addbyurl" target="_blank" rel="noreferrer">Google Agenda → Via URL toevoegen</a>.</li>
-        <li>Plak de link en klik <b>Agenda toevoegen</b>.</li>
+        <li>Open <a href="https://calendar.google.com/calendar/r/settings/addbyurl" target="_blank" rel="noreferrer">{{ $t("Google Agenda → Via URL toevoegen") }}</a>.</li>
+        <li>{{ $t("Plak de link en klik") }} <b>{{ $t("Agenda toevoegen") }}</b>.</li>
       </ol>
       <ol v-else class="steps">
-        <li>Instellingen → <b>Agenda</b> → <b>Accounts</b> → <b>Voeg account toe</b> → <b>Anders</b>.</li>
-        <li>Kies <b>Voeg agenda-abonnement toe</b> en plak de link.</li>
+        <li>{{ $t("Instellingen →") }} <b>{{ $t("Agenda") }}</b> → <b>Accounts</b> → <b>{{ $t("Voeg account toe") }}</b> → <b>{{ $t("Anders") }}</b>.</li>
+        <li>{{ $t("Kies") }} <b>{{ $t("Voeg agenda-abonnement toe") }}</b> {{ $t("en plak de link.") }}</li>
       </ol>
 
       <span class="status">
-        Laatst bijgewerkt: {{ formatTime(lastSync) }}
-        <span v-if="lastError" class="error">· {{ lastError }}</span>
+        {{ $t("Laatst bijgewerkt:") }} {{ $t(formatTime(lastSync)) }}
+        <span v-if="lastError" class="error">· {{ $t(lastError) }}</span>
       </span>
-      <span class="hint">Deel deze link niet: iedereen met de link kan je rooster zien.</span>
+      <span class="hint">{{ $t("Deel deze link niet: iedereen met de link kan je rooster zien.") }}</span>
     </template>
 
-    <span v-if="message" class="status" role="status">{{ message }}</span>
+    <span v-if="message" class="status" role="status">{{ $t(message) }}</span>
+    <span class="hint">
+      {{ $t("Werkwijze overgenomen van") }}
+      <a href="https://github.com/Vexirale/Eduarte-to-iCal" target="_blank" rel="noreferrer">Eduarte-to-iCal</a>
+      {{ $t("door Vexirale.") }}
+    </span>
   </div>
 </template>
 

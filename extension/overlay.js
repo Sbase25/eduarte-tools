@@ -59,35 +59,35 @@
   }
 
   const WEATHER_CODES = {
-    0: { text: "Zonnig / Helder", icon: "☀️", iconNight: "🌙" },
-    1: { text: "Overwegend zonnig", icon: "🌤️", iconNight: "🌙" },
-    2: { text: "Half bewolkt", icon: "⛅", iconNight: "☁️" },
-    3: { text: "Geheel bewolkt", icon: "☁️", iconNight: "☁️" },
-    45: { text: "Mist", icon: "🌫️", iconNight: "🌫️" },
-    48: { text: "Rijpmist", icon: "🌫️", iconNight: "🌫️" },
-    51: { text: "Lichte motregen", icon: "🌦️", iconNight: "🌧️" },
-    53: { text: "Matige motregen", icon: "🌦️", iconNight: "🌧️" },
-    55: { text: "Dichte motregen", icon: "🌧️", iconNight: "🌧️" },
-    61: { text: "Lichte regen", icon: "🌧️", iconNight: "🌧️" },
-    63: { text: "Regen", icon: "🌧️", iconNight: "🌧️" },
-    65: { text: "Zware regen", icon: "🌧️", iconNight: "🌧️" },
-    71: { text: "Lichte sneeuwval", icon: "🌨️", iconNight: "🌨️" },
-    73: { text: "Sneeuw", icon: "🌨️", iconNight: "🌨️" },
-    75: { text: "Zware sneeuw", icon: "❄️", iconNight: "❄️" },
-    80: { text: "Lichte bui", icon: "🌦️", iconNight: "🌧️" },
-    81: { text: "Regenbui", icon: "🌧️", iconNight: "🌧️" },
-    82: { text: "Zware regenbui", icon: "⛈️", iconNight: "⛈️" },
-    95: { text: "Onweersbui", icon: "⛈️", iconNight: "⛈️" },
-    96: { text: "Onweer met lichte hagel", icon: "⛈️", iconNight: "⛈️" },
-    99: { text: "Zwaar onweer met hagel", icon: "⛈️", iconNight: "⛈️" },
+    0: { text: "Zonnig / Helder" },
+    1: { text: "Overwegend zonnig" },
+    2: { text: "Half bewolkt" },
+    3: { text: "Geheel bewolkt" },
+    45: { text: "Mist" },
+    48: { text: "Rijpmist" },
+    51: { text: "Lichte motregen" },
+    53: { text: "Matige motregen" },
+    55: { text: "Dichte motregen" },
+    61: { text: "Lichte regen" },
+    63: { text: "Regen" },
+    65: { text: "Zware regen" },
+    71: { text: "Lichte sneeuwval" },
+    73: { text: "Sneeuw" },
+    75: { text: "Zware sneeuw" },
+    80: { text: "Lichte bui" },
+    81: { text: "Regenbui" },
+    82: { text: "Zware regenbui" },
+    95: { text: "Onweersbui" },
+    96: { text: "Onweer met lichte hagel" },
+    99: { text: "Zwaar onweer met hagel" },
   };
 
   function getGreeting() {
     const hour = new Date().getHours();
-    if (hour >= 6 && hour < 12) return { text: "Goedemorgen", icon: "☀️" };
-    if (hour >= 12 && hour < 18) return { text: "Goedemiddag", icon: "🌤️" };
-    if (hour >= 18 && hour < 23) return { text: "Goedenavond", icon: "🌙" };
-    return { text: "Goedenacht", icon: "✨" };
+    if (hour >= 6 && hour < 12) return { text: "Goedemorgen" };
+    if (hour >= 12 && hour < 18) return { text: "Goedemiddag" };
+    if (hour >= 18 && hour < 23) return { text: "Goedenavond" };
+    return { text: "Goedenacht" };
   }
 
   // Lijn-iconen (Lucide-stijl) voor de startpagina
@@ -177,7 +177,7 @@
   }
 
   function getFormattedDate() {
-    return new Intl.DateTimeFormat("nl-NL", {
+    return new Intl.DateTimeFormat(globalThis.EduarteLocale?.locale||"nl-NL", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -198,7 +198,6 @@
   function initPortalToolbar() {
     const TOOLBAR_ID = "eduarte-tools-portal-actions";
     const STYLE_ID = "eduarte-tools-portal-actions-style";
-    let updateFrame = 0;
 
     function findProfileLink() {
       return [...document.querySelectorAll("nav a[href], header a[href]")].find((link) =>
@@ -209,24 +208,6 @@
           link.getAttribute("href"),
         ].filter(Boolean).join(" "))
       );
-    }
-
-    function findMessagesLink() {
-      return [...document.querySelectorAll("nav a[href], header a[href]")].find((link) =>
-        /\b(berichten|messages|meldingen|notifications)\b/i.test([
-          link.textContent,
-          link.getAttribute("aria-label"),
-          link.getAttribute("title"),
-          link.getAttribute("href"),
-        ].filter(Boolean).join(" "))
-      );
-    }
-
-    function getUnreadCount(actions) {
-      if (typeof BADGE_SCAN_SELECTOR === "undefined" || typeof sumBadgeCounts !== "function") return 0;
-      const badges = [...document.querySelectorAll(BADGE_SCAN_SELECTOR)]
-        .filter((badge) => !actions.contains(badge));
-      return sumBadgeCounts(badges);
     }
 
     function addStyles() {
@@ -280,36 +261,6 @@
           outline-offset: 3px;
         }
         #${TOOLBAR_ID} .et-portal-action svg { width: 20px; height: 20px; fill: currentColor; }
-        #${TOOLBAR_ID} .et-portal-bell.has-unread::after {
-          position: absolute;
-          top: 8px;
-          right: 9px;
-          width: 8px;
-          height: 8px;
-          border: 0;
-          border-radius: 50%;
-          background: var(--et-tb-accent);
-          content: "";
-        }
-        #${TOOLBAR_ID} .et-portal-count {
-          position: absolute;
-          top: -4px;
-          right: -4px;
-          display: none;
-          box-sizing: border-box;
-          min-width: 20px;
-          height: 20px;
-          align-items: center;
-          justify-content: center;
-          padding: 0 4px;
-          border: 2px solid var(--color-bg, #0c0e13);
-          border-radius: 99px;
-          background: #fb4b72;
-          color: white;
-          font-size: 10px;
-          font-weight: 800;
-          line-height: 1;
-        }
         /* Profiel in dezelfde geschulpte vorm als het logo in het menu. De vorm zit op ::before
            en de foto, niet op de link zelf, zodat de focusrand zichtbaar blijft. */
         #${TOOLBAR_ID} .et-portal-avatar,
@@ -372,67 +323,6 @@
         }
         #${TOOLBAR_ID} .et-avatar-menu button:hover { background: color-mix(in srgb, var(--et-tb-text, #fff) 10%, transparent); }
         #${TOOLBAR_ID} .et-avatar-error { margin: 2px 0 0; padding: 6px 14px; color: #f87171; font-size: 12.5px; line-height: 1.35; }
-        #${TOOLBAR_ID} .et-portal-popover {
-          position: absolute;
-          z-index: 2147483645;
-          top: calc(100% + 10px);
-          right: 8px;
-          display: none;
-          width: min(320px, calc(100vw - 32px));
-          padding: 18px 20px;
-          border: 1px solid color-mix(in srgb, var(--et-tb-text) 8%, transparent);
-          border-radius: 24px;
-          background: color-mix(in srgb, var(--et-tb-surface) 94%, var(--et-tb-text));
-          color: var(--et-tb-text);
-          box-shadow: 0 18px 48px rgba(0,0,0,.45);
-        }
-        #${TOOLBAR_ID} .et-portal-popover.open { display: block; animation: et-portal-pop-in 150ms ease both; }
-        #${TOOLBAR_ID} .et-portal-popover h2 {
-          margin: 0 0 6px;
-          color: inherit;
-          font: 700 15px/1.3 system-ui, sans-serif;
-        }
-        #${TOOLBAR_ID} .et-portal-popover p {
-          margin: 0;
-          color: color-mix(in srgb, var(--et-tb-text) 68%, transparent);
-          font: 400 12px/1.5 system-ui, sans-serif;
-        }
-        #${TOOLBAR_ID} .et-portal-popover { width: min(360px, calc(100vw - 24px)); padding: 16px 14px 14px; }
-        #${TOOLBAR_ID} .et-notif-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 6px 8px; }
-        #${TOOLBAR_ID} .et-notif-head h2 { margin: 0; }
-        #${TOOLBAR_ID} .et-notif-read {
-          padding: 6px 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--et-tb-text) 10%, transparent);
-          color: var(--et-tb-text); font: 600 12px/1 system-ui, sans-serif; cursor: pointer;
-        }
-        #${TOOLBAR_ID} .et-notif-read[hidden] { display: none; }
-        #${TOOLBAR_ID} .et-notif-list { display: grid; gap: 2px; max-height: min(60vh, 420px); margin: 0; padding: 0; overflow: auto; list-style: none; }
-        #${TOOLBAR_ID} .et-notif-list:empty { display: none; }
-        #${TOOLBAR_ID} .et-notif-list a {
-          display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 10px; align-items: start;
-          padding: 10px; border-radius: 16px; color: inherit; text-decoration: none;
-        }
-        #${TOOLBAR_ID} .et-notif-list a:hover { background: color-mix(in srgb, var(--et-tb-text) 8%, transparent); }
-        #${TOOLBAR_ID} .et-notif-list i { width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--et-tb-accent); }
-        #${TOOLBAR_ID} .et-notif-list li.is-ok i { background: #34d399; }
-        #${TOOLBAR_ID} .et-notif-list li.is-warn i { background: #f87171; }
-        #${TOOLBAR_ID} .et-notif-list li.is-read i { background: color-mix(in srgb, var(--et-tb-text) 22%, transparent); }
-        #${TOOLBAR_ID} .et-notif-list strong { display: block; color: var(--et-tb-text); font: 650 13.5px/1.35 system-ui, sans-serif; overflow-wrap: anywhere; }
-        #${TOOLBAR_ID} .et-notif-list li.is-read strong { font-weight: 500; color: color-mix(in srgb, var(--et-tb-text) 78%, transparent); }
-        #${TOOLBAR_ID} .et-notif-list span { display: block; margin-top: 1px; color: color-mix(in srgb, var(--et-tb-text) 62%, transparent); font: 400 12px/1.4 system-ui, sans-serif; overflow-wrap: anywhere; }
-        #${TOOLBAR_ID} .et-notif-list small { display: block; margin-top: 2px; color: color-mix(in srgb, var(--et-tb-text) 42%, transparent); font: 400 11px/1.3 system-ui, sans-serif; }
-        #${TOOLBAR_ID} .et-portal-notification-copy, #${TOOLBAR_ID} .et-notif-foot { margin: 6px !important; }
-        #${TOOLBAR_ID} .et-notif-foot { font-size: 11px !important; opacity: .8; }
-        /* Korte melding in beeld als er iets nieuws is gevonden */
-        #${TOOLBAR_ID} .et-notif-toast {
-          position: absolute; z-index: 2147483644; top: calc(100% + 10px); right: 8px;
-          display: grid; gap: 2px; width: min(320px, calc(100vw - 24px)); padding: 12px 16px;
-          border: 1px solid color-mix(in srgb, var(--et-tb-text) 10%, transparent); border-radius: 20px;
-          background: color-mix(in srgb, var(--et-tb-surface) 94%, var(--et-tb-text)); color: var(--et-tb-text);
-          box-shadow: 0 14px 36px rgba(0,0,0,.4); cursor: pointer; text-align: left;
-          animation: et-portal-pop-in 200ms ease both;
-        }
-        #${TOOLBAR_ID} .et-notif-toast strong { font: 700 13.5px/1.35 system-ui, sans-serif; }
-        #${TOOLBAR_ID} .et-notif-toast span { color: color-mix(in srgb, var(--et-tb-text) 65%, transparent); font: 400 12px/1.4 system-ui, sans-serif; }
         /* Zoekvenster midden in beeld, boven alles (ook boven de filterbalk van de agenda) */
         #${TOOLBAR_ID} .et-portal-search {
           display: none;
@@ -478,25 +368,9 @@
         #${TOOLBAR_ID} .et-search-item span { min-width: 0; }
         #${TOOLBAR_ID} .et-search-hint { display: flex; justify-content: flex-end; gap: 12px; padding: 8px 6px 0; color: color-mix(in srgb, currentColor 45%, transparent); font-size: 11px; }
         #${TOOLBAR_ID} .et-search-hint kbd { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, currentColor 10%, transparent); font: inherit; }
-        #${TOOLBAR_ID} .et-portal-message-link {
-          display: inline-flex;
-          margin-top: 12px;
-          padding: 8px 12px;
-          border-radius: 999px;
-          background: var(--et-tb-accent);
-          color: #fff;
-          font: 650 12px system-ui, sans-serif;
-          text-decoration: none;
-        }
-        #${TOOLBAR_ID} .et-portal-message-link[hidden] { display: none; }
-        @keyframes et-portal-pop-in {
-          from { opacity: 0; transform: translateY(-4px) scale(.98); }
-          to { opacity: 1; transform: none; }
-        }
         @media (max-width: 520px) {
           #${TOOLBAR_ID} { gap: 5px; padding-inline: 5px; }
           #${TOOLBAR_ID} .et-portal-action { width: 36px; height: 36px; }
-          #${TOOLBAR_ID} .et-portal-bell::after { top: 7px; right: 8px; }
         }
         @media (prefers-reduced-motion: reduce) {
           #${TOOLBAR_ID} *, #${TOOLBAR_ID} *::before, #${TOOLBAR_ID} *::after {
@@ -519,10 +393,6 @@
         <button class="et-portal-action et-portal-search-button" type="button" aria-label="Zoeken" title="Zoeken" aria-expanded="false">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.65 13.39l4.23 4.23 1.41-1.41-4.23-4.23A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/></svg>
         </button>
-        <button class="et-portal-action et-portal-bell" type="button" aria-label="Meldingen" title="Meldingen" aria-expanded="false">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a2.25 2.25 0 0 0 2.2-1.75H9.8A2.25 2.25 0 0 0 12 22Zm7-5-1.6-2.1V10a5.4 5.4 0 0 0-4.4-5.3V4a1 1 0 0 0-2 0v.7A5.4 5.4 0 0 0 6.6 10v4.9L5 17v1h14v-1Z"/></svg>
-          <span class="et-portal-count" aria-hidden="true"></span>
-        </button>
         <span class="et-avatar-wrap">
           <a class="et-portal-action et-portal-avatar" aria-label="Profiel" title="Profiel"></a>
           <button class="et-avatar-edit" type="button" aria-label="Profielfoto wijzigen" title="Profielfoto wijzigen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
@@ -538,26 +408,13 @@
           <ul class="et-search-results" role="listbox"></ul>
           <div class="et-search-hint"><span><kbd>↑</kbd><kbd>↓</kbd> kiezen</span><span><kbd>Enter</kbd> openen</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd> zoeken</span></div>
         </form>
-        <section class="et-portal-popover" aria-label="Meldingen" aria-live="polite">
-          <div class="et-notif-head"><h2>Meldingen</h2><button class="et-notif-read" type="button" hidden>Alles gelezen</button></div>
-          <ul class="et-notif-list"></ul>
-          <p class="et-portal-notification-copy"></p>
-          <p class="et-notif-foot">Eduarte Tools meldt nieuwe presentie (aanwezig, afwezig, ziek) zodra je het portaal opent, en nieuwe cijfers als je Resultaten bekijkt.</p>
-          <a class="et-portal-message-link" hidden>Open berichten</a>
-        </section>
       `;
 
       const searchButton = actions.querySelector(".et-portal-search-button");
       const searchForm = actions.querySelector(".et-portal-search");
       const searchInput = searchForm.querySelector("input");
-      const notificationButton = actions.querySelector(".et-portal-bell");
-      const notificationPanel = actions.querySelector(".et-portal-popover");
-      const notificationCopy = actions.querySelector(".et-portal-notification-copy");
-      const count = actions.querySelector(".et-portal-count");
       const profile = actions.querySelector(".et-portal-avatar");
-      const messageLink = actions.querySelector(".et-portal-message-link");
       const profileLink = findProfileLink();
-      const existingMessageLink = findMessagesLink();
       const profileImage = profileLink?.querySelector("img");
       const profileName = profileImage?.alt
         || profileLink?.textContent?.trim()
@@ -647,151 +504,6 @@
         picture.onerror = () => { URL.revokeObjectURL(url); fail("Deze afbeelding kon niet worden geopend."); };
         picture.src = url;
       });
-      if (existingMessageLink?.href) {
-        messageLink.href = existingMessageLink.href;
-        messageLink.hidden = false;
-      }
-
-      // ---- Meldingen van Eduarte Tools zelf (presentie, afwezigheid, cijfers) ----
-      const Notify = globalThis.EduarteNotifications;
-      const notifList = actions.querySelector(".et-notif-list");
-      const notifReadButton = actions.querySelector(".et-notif-read");
-      const NOTIFY_LIST_KEY = "eduarteNotifications";
-      const NOTIFY_STATE_KEY = "eduarteNotifyState";
-      const NOTIFY_INTERVAL = 5 * 60 * 1000;
-      let notifications = [];
-
-      const updateUnreadCount = () => {
-        const own = Notify ? Notify.unreadCount(notifications) : 0;
-        const native = getUnreadCount(actions);
-        const unread = own + native;
-        count.textContent = unread > 99 ? "99+" : String(unread);
-        count.style.display = unread ? "flex" : "none";
-        notificationButton.classList.toggle("has-unread", unread > 0);
-        notificationButton.setAttribute("aria-label", unread ? `${unread} ongelezen meldingen` : "Meldingen");
-        notificationCopy.textContent = native
-          ? `Eduarte toont zelf ook ${native} ongelezen ${native === 1 ? "melding" : "meldingen"}.`
-          : (notifications.length ? "" : "Nog geen meldingen.");
-        notificationCopy.hidden = !notificationCopy.textContent;
-        notifReadButton.hidden = own === 0;
-      };
-
-      const renderNotifications = () => {
-        notifList.replaceChildren(...notifications.map((item) => {
-          const li = document.createElement("li");
-          li.className = [item.read ? "is-read" : "", item.tone ? `is-${item.tone}` : ""].filter(Boolean).join(" ");
-          const link = document.createElement("a");
-          link.href = typeof item.href === "string" && item.href.startsWith("/") ? item.href : "#";
-          const dot = document.createElement("i");
-          const body = document.createElement("div");
-          const title = document.createElement("strong");
-          title.textContent = item.title;
-          body.append(title);
-          if (item.text) {
-            const text = document.createElement("span");
-            text.textContent = item.text;
-            body.append(text);
-          }
-          const time = document.createElement("small");
-          time.textContent = Notify.timeAgo(item.at);
-          body.append(time);
-          link.append(dot, body);
-          li.append(link);
-          return li;
-        }));
-        updateUnreadCount();
-      };
-
-      const saveNotifications = (next) => {
-        notifications = next;
-        chrome.storage.local.set({ [NOTIFY_LIST_KEY]: notifications });
-        renderNotifications();
-      };
-
-      const showToast = (created) => {
-        actions.querySelector(".et-notif-toast")?.remove();
-        if (notificationPanel.classList.contains("open")) return;
-        const toast = document.createElement("button");
-        toast.type = "button";
-        toast.className = "et-notif-toast";
-        const title = document.createElement("strong");
-        title.textContent = created.length === 1 ? created[0].title : `${created.length} nieuwe meldingen`;
-        const text = document.createElement("span");
-        text.textContent = created.length === 1 ? (created[0].text || "Klik om te bekijken") : created.slice(0, 2).map((item) => item.title).join(" · ");
-        toast.append(title, text);
-        toast.addEventListener("click", () => { toast.remove(); notificationButton.click(); });
-        actions.appendChild(toast);
-        window.setTimeout(() => toast.remove(), 7000);
-      };
-
-      const fetchDocument = (path) => fetch(path, { credentials: "same-origin" })
-        .then((response) => (response.ok ? response.text() : Promise.reject(new Error(`HTTP ${response.status}`))))
-        .then((html) => new DOMParser().parseFromString(html, "text/html"));
-
-      // Haalt de presentie op (en leest cijfers als je op Resultaten bent) en vergelijkt met de vorige keer.
-      // Een bron die niet laadt of niets oplevert slaat gewoon over; de rest gaat door.
-      const checkNotifications = (state) => {
-        const path = window.location.pathname;
-        const here = (prefix) => (path.startsWith(prefix) ? Promise.resolve(document) : fetchDocument(prefix));
-        const sources = [
-          ["presence", () => here("/presentie").then((doc) => Notify.presenceFromPresencePage(doc))],
-          ["grade", () => Promise.resolve(globalThis.EduarteApi && path.startsWith("/resultaten") ? Notify.gradesFromDocument(document, globalThis.EduarteApi) : null)],
-        ];
-        return Promise.all(sources.map(([kind, load]) => load().then((items) => [kind, items]).catch(() => [kind, null]))).then((results) => {
-          let nextState = { ...state, checkedAt: Date.now() };
-          const created = [];
-          results.forEach(([kind, items]) => {
-            // Cijfers laadt Eduarte na: een lege lijst zegt dan niets en mag geen beginstand worden
-            if (kind === "grade" && !items?.length) return;
-            // Niets gevonden terwijl er eerder wel iets was: waarschijnlijk een andere week of een laadfout, dus niet als basis nemen
-            if (!Array.isArray(items) || (!items.length && !Array.isArray(nextState[kind]))) {
-              if (Array.isArray(items) && !items.length) nextState = { ...nextState, [kind]: [] };
-              return;
-            }
-            const result = Notify.diff(nextState, kind, items);
-            nextState = result.state;
-            created.push(...result.created.map((item) => Notify.toNotification(item)));
-          });
-          chrome.storage.local.set({ [NOTIFY_STATE_KEY]: nextState });
-          if (created.length) {
-            saveNotifications(Notify.addNotifications(notifications, created));
-            showToast(created);
-          }
-        });
-      };
-
-      if (Notify) {
-        chrome.storage.local.get([NOTIFY_LIST_KEY, NOTIFY_STATE_KEY, "eduarteNotificationsEnabled"], (data) => {
-          notifications = (Array.isArray(data?.[NOTIFY_LIST_KEY]) ? data[NOTIFY_LIST_KEY] : [])
-            .filter((item) => item && typeof item.id === "string" && typeof item.title === "string")
-            .slice(0, Notify.MAX_NOTIFICATIONS);
-          renderNotifications();
-          if (data?.eduarteNotificationsEnabled === false) return;
-          const state = data?.[NOTIFY_STATE_KEY] && typeof data[NOTIFY_STATE_KEY] === "object" ? data[NOTIFY_STATE_KEY] : {};
-          // Blijft de pagina open staan, dan elke vijf minuten opnieuw kijken
-          window.setInterval(() => {
-            if (document.hidden) return;
-            chrome.storage.local.get([NOTIFY_STATE_KEY], (fresh) => {
-              const current = fresh?.[NOTIFY_STATE_KEY] && typeof fresh[NOTIFY_STATE_KEY] === "object" ? fresh[NOTIFY_STATE_KEY] : {};
-              if (Date.now() - (Number(current.checkedAt) || 0) >= NOTIFY_INTERVAL) checkNotifications(current).catch(() => {});
-            });
-          }, 60 * 1000);
-          // Op Presentie en Resultaten altijd meteen kijken; elders hooguit eens per vijf minuten
-          const onSource = /^\/(presentie|resultaten)/.test(window.location.pathname);
-          if (!onSource && Date.now() - (Number(state.checkedAt) || 0) < NOTIFY_INTERVAL) return;
-          // Even wachten tot de pagina zelf klaar is met laden
-          window.setTimeout(() => checkNotifications(state).catch(() => {}), 1500);
-        });
-        chrome.storage.onChanged.addListener((changes, area) => {
-          if (area !== "local" || !changes[NOTIFY_LIST_KEY]) return;
-          const next = changes[NOTIFY_LIST_KEY].newValue;
-          if (JSON.stringify(next) === JSON.stringify(notifications)) return;
-          notifications = Array.isArray(next) ? next : [];
-          renderNotifications();
-        });
-        notifReadButton.addEventListener("click", () => saveNotifications(Notify.markAllRead(notifications)));
-      }
-
       // Zoeken: pagina's uit het menu, lessen van deze week en tekst op de huidige pagina
       const resultsEl = searchForm.querySelector(".et-search-results");
       let results = [];
@@ -807,7 +519,7 @@
         if (lessons || !Agenda) return;
         lessons = [];
         const fromDoc = (doc) => { lessons = Agenda.getWeekLessons(doc).lessons; renderResults(); };
-        if (document.querySelector(".agenda")) fromDoc(document);
+        if (document.querySelector(".agenda, .agenda-filter")) fromDoc(document);
         else Agenda.fetchAgendaDocument().then(fromDoc).catch(() => {});
       };
 
@@ -857,9 +569,7 @@
 
       const openSearch = () => {
         searchForm.classList.add("open");
-        notificationPanel.classList.remove("open");
         searchButton.setAttribute("aria-expanded", "true");
-        notificationButton.setAttribute("aria-expanded", "false");
         active = 0;
         renderResults();
         loadLessons();
@@ -905,42 +615,18 @@
           openSearch();
         }
       });
-      notificationButton.addEventListener("click", () => {
-        const open = notificationPanel.classList.toggle("open");
-        searchForm.classList.remove("open");
-        notificationButton.setAttribute("aria-expanded", String(open));
-        searchButton.setAttribute("aria-expanded", "false");
-        actions.querySelector(".et-notif-toast")?.remove();
-        if (open) renderNotifications();
-        updateUnreadCount();
-      });
       document.addEventListener("pointerdown", (event) => {
         if (actions.contains(event.target)) return;
         searchForm.classList.remove("open");
-        notificationPanel.classList.remove("open");
         searchButton.setAttribute("aria-expanded", "false");
-        notificationButton.setAttribute("aria-expanded", "false");
       }, true);
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
         searchForm.classList.remove("open");
-        notificationPanel.classList.remove("open");
         searchButton.setAttribute("aria-expanded", "false");
-        notificationButton.setAttribute("aria-expanded", "false");
       });
 
-      updateUnreadCount();
       headerToolbar.appendChild(actions);
-      const observer = new MutationObserver((records) => {
-        if (!records.some((record) => !actions.contains(record.target))) return;
-        if (updateFrame) return;
-        updateFrame = requestAnimationFrame(() => {
-          updateFrame = 0;
-          if (actions.isConnected) updateUnreadCount();
-        });
-      });
-      observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-      setTimeout(() => observer.disconnect(), 60000);
     }
 
     mount();
@@ -950,6 +636,119 @@
   }
 
   // --- STARTPAGINA DASHBOARD WIDGETS ---
+  // Houd de bestaande widgets gemonteerd. Zo blijven een lopende timer en concepten behouden.
+  function setupHomeWidgets(container, settings, enableAgenda, enableWeather) {
+    const owner = container.ownerDocument;
+    const panel = container.querySelector(".et-config");
+    const options = panel.querySelector(".et-options");
+    const status = panel.querySelector('[role="status"]');
+    const study = container.querySelector(".et-study");
+    const root = study.shadowRoot;
+    globalThis.EduarteLocale?.bind(container, ".et-greeting h2,.et-config summary,.et-config h3,.et-options label,.et-config-foot span,.et-config-foot button,.et-no-widgets,.et-weather,.et-weather span,.et-tag,.et-after,.et-when b,.et-lesson-count,.et-left,.et-label,.et-fields label,.et-need span,.et-need small,.et-todo-form input,.et-todo-form button,.et-todo-empty,.et-todo-clear,.et-pomo-mode,#et-pomo-toggle,.et-links a[href='/agenda'] em,.et-links a[href='/resultaten'] em");
+    globalThis.EduarteLocale?.bind(root, "h3,header a,.week>p,.week .detail p,.deadlines header button,.deadlines input,.deadlines form button,.deadlines p,.deadlines small[role=status],.item span,.item button");
+    const widgets = [
+      ["eduarteGreetingEnabled", "Begroeting en datum", ".et-greeting"],
+      ["eduarteWeatherEnabled", "Weer", ".et-weather"],
+      ["eduarteShortcutsEnabled", "Snelkoppelingen", ".et-links"],
+      ["eduarteTodayEnabled", "Huidige en volgende les", ".et-now"],
+      ["eduarteWeekEnabled", "Rooster", ".week"],
+      ["eduarteDeadlinesEnabled", "Deadlines", ".deadlines"],
+      ["eduarteTodoEnabled", "Taken", ".et-todo"],
+      ["eduartePomodoroEnabled", "Focus", ".et-timer"],
+      ["eduarteQuickCalcEnabled", "Cijfercalculator", ".et-calc"],
+    ];
+    // Eerder deelden de twee paren elk één instelling.
+    settings.eduarteWeekEnabled ??= settings.eduarteTodayEnabled !== false;
+    settings.eduarteDeadlinesEnabled ??= settings.eduarteTodoEnabled !== false;
+    const controls = new Map();
+    function refresh() {
+      const shown = key => settings[key] !== false;
+      for (const [key, , selector] of widgets) {
+        const widget = container.querySelector(selector) || root.querySelector(selector);
+        widget.hidden = !shown(key);
+        controls.get(key).checked = shown(key);
+      }
+      if (shown("eduarteWeekEnabled")) globalThis.EduarteTravel?.refresh();
+      const schedule = shown("eduarteTodayEnabled") || shown("eduarteWeekEnabled");
+      const tools = ["eduarteTodoEnabled", "eduarteDeadlinesEnabled", "eduartePomodoroEnabled", "eduarteQuickCalcEnabled"].some(shown);
+      root.querySelector(".schedule").hidden = !schedule;
+      root.querySelector(".utilities").hidden = !tools;
+      study.hidden = !schedule && !tools;
+      const first = shown("eduarteDeadlinesEnabled") ? null : study.querySelector("[slot]:not([slot=now]):not([hidden])");
+      for (const card of study.children) card.toggleAttribute("data-first-tool", card === first);
+      container.querySelector(".et-no-widgets").hidden = widgets.some(([key]) => shown(key));
+      if (schedule) enableAgenda();
+      if (shown("eduarteWeatherEnabled")) enableWeather();
+    }
+    for (const [key, name] of widgets) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.setAttribute("role", "switch");
+      input.dataset.setting = key;
+      label.append(name, input);
+      options.append(label);
+      controls.set(key, input);
+      input.addEventListener("change", async () => {
+        const previous = settings[key];
+        settings[key] = input.checked;
+        refresh();
+        status.textContent = "";
+        input.setAttribute("aria-busy","true");
+        try {
+          const patch = { [key]: input.checked };
+          if (key === "eduarteTodayEnabled") patch.eduarteWeekEnabled = settings.eduarteWeekEnabled;
+          if (key === "eduarteTodoEnabled") patch.eduarteDeadlinesEnabled = settings.eduarteDeadlinesEnabled;
+          await chrome.storage.local.set(patch);
+          status.textContent = "Opgeslagen";
+        } catch {
+          settings[key] = previous;
+          refresh();
+          status.textContent = "Opslaan mislukt";
+        } finally {
+          input.removeAttribute("aria-busy");
+        }
+      });
+    }
+    function close() {
+      panel.open = false;
+      panel.querySelector("summary").focus({preventScroll:true});
+    }
+    panel.querySelector("button").onclick = close;
+    panel.addEventListener("keydown", event => {
+      if (event.key === "Escape" && panel.open) { event.preventDefault(); close(); }
+    });
+    panel.addEventListener("focusout", event => {
+      if (event.relatedTarget && !panel.contains(event.relatedTarget)) panel.open = false;
+    });
+    const outside = event => {
+      if (!panel.contains(event.target)) panel.open = false;
+    };
+    panel.addEventListener("toggle", () => {
+      status.textContent = "";
+      if (panel.open && panel.isConnected) owner.addEventListener("pointerdown", outside);
+      else owner.removeEventListener("pointerdown", outside);
+    });
+    const onSettingsChange = (changes, area) => {
+      if (!container.isConnected) {
+        chrome.storage.onChanged.removeListener?.(onSettingsChange);
+        owner.removeEventListener("pointerdown", outside);
+        return;
+      }
+      if (area !== "local") return;
+      let dirty = false;
+      for (const [key] of widgets) {
+        if (changes[key] && settings[key] !== changes[key].newValue) {
+          settings[key] = changes[key].newValue;
+          dirty = true;
+        }
+      }
+      if (dirty) refresh();
+    };
+    chrome.storage.onChanged.addListener(onSettingsChange);
+    refresh();
+  }
+
   function initStartWidget() {
     const CONTAINER_ID = "eduarte-tools-widgets-container";
 
@@ -978,6 +777,8 @@
         "eduartePomodoroEnabled",
         "eduarteQuickCalcEnabled",
         "eduarteTodayEnabled",
+        "eduarteWeekEnabled",
+        "eduarteDeadlinesEnabled",
         "eduarteInstagramDismissed",
         "eduarteBookmarks",
         "eduarteHiddenShortcuts",
@@ -986,16 +787,6 @@
       ],
       (settings) => {
         if (settings.eduarteStartEnabled === false) return;
-
-        const showWeather = settings.eduarteWeatherEnabled !== false;
-        const showGreeting = settings.eduarteGreetingEnabled !== false;
-        const showShortcuts = settings.eduarteShortcutsEnabled !== false;
-        const showPomodoro = settings.eduartePomodoroEnabled !== false;
-        const showQuickCalc = settings.eduarteQuickCalcEnabled !== false;
-        const showToday = settings.eduarteTodayEnabled !== false;
-        const showTodo = settings.eduarteTodoEnabled !== false;
-
-        if (!showWeather && !showGreeting && !showShortcuts && !showPomodoro && !showQuickCalc && !showToday && !showTodo) return;
 
         function tryMount() {
           if (!isDashboardPage()) {
@@ -1017,7 +808,6 @@
           const C = `#${CONTAINER_ID}`;
           const native = readNativeNow(target);
           const name = native.greetingName;
-          const greetingText = name ? `${getGreeting().text}, ${escapeHtml(name)}` : getGreeting().text;
           const cityLabel = settings.eduarteWeatherUseLocation !== false && settings.eduarteWeatherCoordinates
             ? (settings.eduarteWeatherLocationLabel || "Huidige locatie")
             : (settings.eduarteWeatherCity || "Utrecht");
@@ -1032,7 +822,8 @@
                 --et-line: color-mix(in srgb, var(--et-text) 8%, transparent);
                 --et-surface-2: color-mix(in srgb, var(--et-surface) 92%, var(--et-text));
                 --et-accent: var(--color-bg-fill-action, #ff7a59);
-                --et-accent-2: color-mix(in oklch, var(--et-accent), #a855f7 55%);
+                --et-accent-2: var(--et-accent);
+                --et-accent-2: oklch(from var(--et-accent) calc(l - 0.06) c calc(h + 28));
                 --et-accent-soft: color-mix(in srgb, var(--et-accent) 14%, transparent);
                 --et-accent-tonal: color-mix(in srgb, var(--et-accent) 26%, var(--et-surface));
                 --et-ok: #34d399;
@@ -1092,15 +883,13 @@
                 display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
                 overflow: hidden;
                 padding: 24px 26px;
-                background:
-                  radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--et-accent) 28%, transparent), transparent 70%),
-                  radial-gradient(50% 80% at 75% 120%, color-mix(in srgb, var(--et-accent-2) 22%, transparent), transparent 70%),
-                  var(--et-surface);
+                background: var(--et-surface);
+                border-left: 4px solid var(--et-accent);
               }
               ${C} .et-hello small { color: var(--et-muted); font-size: 13px; font-weight: 500; }
               ${C} .et-hello small::first-letter { text-transform: uppercase; }
               ${C} .et-hello h2 { margin: 4px 0 0; color: var(--et-text); font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -.035em; }
-              ${C} .et-hello h2 span { background: linear-gradient(90deg, var(--et-accent), var(--et-accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+              ${C} .et-hello h2 span { color: var(--et-accent); }
               ${C} .et-chips { display: flex; flex-wrap: wrap; gap: 8px; }
               ${C} .et-chip {
                 display: inline-flex; align-items: center; gap: 7px;
@@ -1142,7 +931,7 @@
               ${C} .et-now.is-next .et-meta { margin-bottom: 18px; }
               ${C} .et-progress { margin-top: auto; padding-top: 18px; }
               ${C} .et-bar { position: relative; height: 8px; margin-bottom: 8px; border-radius: 99px; background: var(--et-surface-2); }
-              ${C} .et-bar > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--et-accent), var(--et-accent-2)); box-shadow: 0 0 16px color-mix(in srgb, var(--et-accent) 45%, transparent); transition: width .6s ease; }
+              ${C} .et-bar > div { height: 100%; border-radius: inherit; background: var(--et-accent); transition: width .6s ease; }
               ${C} .et-bar-row { display: flex; justify-content: space-between; align-items: baseline; color: var(--et-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
               ${C} .et-bar-row b { color: var(--et-text); font-size: 13px; }
 
@@ -1221,7 +1010,7 @@
               ${C} .et-tl li.is-past strong { font-weight: 500; }
               ${C} .et-tl time { color: var(--et-muted); font-size: 12px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
               ${C} .et-tl i { position: relative; z-index: 1; width: 12px; height: 12px; margin-left: 1px; border: 3px solid var(--et-surface); border-radius: 50%; box-shadow: 0 0 0 2px currentColor; background: currentColor; }
-              ${C} .et-tl li.is-current i { box-shadow: 0 0 0 2px currentColor, 0 0 12px currentColor; }
+              ${C} .et-tl li.is-current i { box-shadow: 0 0 0 2px currentColor, 0 0 0 5px color-mix(in srgb, currentColor 25%, transparent); }
               ${C} .et-tl strong { display: block; overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
               ${C} .et-tl small { display: block; overflow: hidden; color: var(--et-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
               ${C} .et-tl-foot { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0 4px; padding: 5px 11px; border-radius: 99px; background: color-mix(in srgb, var(--et-ok) 12%, transparent); color: var(--et-ok); font-size: 12px; font-weight: 600; }
@@ -1251,7 +1040,7 @@
               ${C} .et-row { display: flex; gap: 8px; width: 100%; }
               ${C} .et-primary {
                 flex: 1; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px;
-                background: linear-gradient(135deg, var(--et-accent), var(--et-accent-2)); color: #fff;
+                background: var(--et-accent); color: #fff;
                 font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
                 box-shadow: 0 8px 20px -8px var(--et-accent);
                 transition: border-radius 260ms var(--et-spring), transform 260ms var(--et-spring), filter .15s ease;
@@ -1281,7 +1070,7 @@
               }
               ${C} .et-need span { color: var(--et-text); font-weight: 600; }
               ${C} .et-need span small { display: block; margin-top: 1px; color: var(--et-muted); font-size: 12px; font-weight: 500; }
-              ${C} .et-need b { font-size: 32px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; background: linear-gradient(90deg, var(--et-accent), var(--et-accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+              ${C} .et-need b { font-size: 32px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--et-accent); }
               ${C} .et-need b { flex: none; white-space: nowrap; }
               ${C} .et-need span { min-width: 0; }
               ${C} .et-need b.is-bad { background: none; color: #f87171; }
@@ -1349,22 +1138,30 @@
               </div>
             `}
 
-            ${(showGreeting || showWeather) ? `
-              <section class="et-card et-hello">
-                <div>
-                  <small>${getFormattedDate()}</small>
-                  <h2>${showGreeting ? (name ? `${getGreeting().text}, <span>${escapeHtml(name)}</span>` : getGreeting().text) : "Vandaag"}</h2>
+            <section class="et-card et-hello">
+              <div class="et-greeting">
+                <small>${getFormattedDate()}</small>
+                <h2>${name ? `${getGreeting().text}, <span>${escapeHtml(name)}</span>` : getGreeting().text}</h2>
+              </div>
+              <button type="button" class="et-chip et-weather" title="Ververs weerbericht">${icon("cloud")} <span>Weer laden…</span></button>
+              <details class="et-config">
+                <summary aria-label="Widgets aanpassen">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+                  </svg>
+                  Widgets
+                </summary>
+                <div class="et-config-panel">
+                  <h3>Op je startpagina</h3>
+                  <div class="et-options"></div>
+                  <div class="et-config-foot"><span role="status"></span><button type="button">Klaar</button></div>
                 </div>
-                <div class="et-chips">
-                  ${showWeather ? `<button type="button" class="et-chip et-weather" title="Ververs weerbericht">${icon("cloud")} <span>Weer laden…</span></button>` : ""}
-                  ${showToday ? `<span class="et-chip et-lesson-count" hidden></span>` : ""}
-                  ${native.tomorrow && !showToday ? `<span class="et-chip">${icon("sunrise")} ${escapeHtml(native.tomorrow.replace(/\.$/, ""))}</span>` : ""}
-                </div>
-              </section>
-            ` : ""}
+              </details>
+            </section>
+            <p class="et-no-widgets" hidden>Kies bij <b>Widgets</b> wat je hier wilt zien.</p>
 
-            ${showToday ? `
               <section class="et-card et-now ${native.lesson ? "is-live" : "is-free"}">
+                <small class="et-lesson-count" hidden></small>
                 <span class="et-tag">${native.lesson ? "Nu bezig" : "Vrij"}</span>
                 <h4>${escapeHtml(native.lesson ? native.lesson.title : (native.free || native.tomorrow || "Geen les op dit moment"))}</h4>
                 <div class="et-meta">${escapeHtml(native.lesson ? native.lesson.meta : (native.free && native.tomorrow ? native.tomorrow : ""))}</div>
@@ -1375,9 +1172,7 @@
                 </div>
                 <div class="et-when" hidden></div>
               </section>
-            ` : ""}
 
-            ${showShortcuts ? `
               <nav class="et-card et-links" aria-label="Eduarte snelkoppelingen">
                 <a class="et-link" href="https://teams.microsoft.com" target="_blank" rel="noreferrer"><span style="--tile:#6264a7">${icon("users")}</span><em>Teams</em></a>
                 <a class="et-link" href="https://outlook.office.com/mail" target="_blank" rel="noreferrer"><span style="--tile:#0f6cbd">${icon("mail")}</span><em>Outlook</em></a>
@@ -1399,17 +1194,13 @@
                   <button class="et-bm-restore" type="button" hidden></button>
                 </div>
               </nav>
-            ` : ""}
 
-            ${showToday ? `
-              <section class="et-card et-today">
+              <section class="et-card et-today" hidden>
                 <h3 class="et-label">${icon("list")} <span class="et-today-title">Vandaag</span> <a href="/agenda">Hele week ${icon("arrow")}</a></h3>
                 <ul class="et-tl"><li class="et-empty" style="display:block">Lessen laden…</li></ul>
                 <div class="et-tl-foot" hidden></div>
               </section>
-            ` : ""}
 
-            ${showPomodoro ? `
               <section class="et-card et-timer">
                 <h3 class="et-label">${icon("timer")} Focus</h3>
                 <div class="et-seg" role="group" aria-label="Duur">
@@ -1433,11 +1224,9 @@
                   <button type="button" class="et-ghost" id="et-pomo-reset" title="Reset" aria-label="Reset">${icon("reset")}</button>
                 </div>
               </section>
-            ` : ""}
 
-            ${showQuickCalc ? `
-              <section class="et-card et-calc">
-                <h3 class="et-label">${icon("target")} Wat moet ik halen?</h3>
+              <details class="et-card et-calc">
+                <summary class="et-label">Wat moet ik halen?</summary>
                 <div class="et-fields">
                   <label>Huidig gemiddelde<input type="text" inputmode="decimal" autocomplete="off" id="et-calc-avg" value="6,5"></label>
                   <label title="Alle wegingen van je cijfers tot nu toe bij elkaar opgeteld">Totale weging tot nu<input type="text" inputmode="decimal" autocomplete="off" id="et-calc-weights" value="3"></label>
@@ -1445,24 +1234,22 @@
                   <label>Weging volgende toets<input type="text" inputmode="decimal" autocomplete="off" id="et-calc-future" value="1"></label>
                 </div>
                 <div class="et-need"><span>Je hebt nodig<small id="et-calc-hint"></small></span><b id="et-calc-needed" aria-live="polite">8,5</b></div>
-              </section>
-            ` : ""}
+              </details>
 
-            ${showTodo ? `
               <section class="et-card et-todo">
                 <h3 class="et-label">${icon("check")} Taken <small class="et-todo-count"></small></h3>
                 <form class="et-todo-form" novalidate>
-                  <input type="text" maxlength="140" placeholder="Nieuwe taak, bv. verslag PJ inleveren" aria-label="Nieuwe taak" autocomplete="off">
+                  <input type="text" maxlength="140" placeholder="Nieuwe taak" aria-label="Nieuwe taak" autocomplete="off">
                   <button type="submit" title="Taak toevoegen" aria-label="Taak toevoegen">+</button>
                 </form>
                 <ul class="et-todo-list"></ul>
-                <p class="et-todo-empty">Nog geen taken. Typ er hierboven een en druk op Enter.</p>
+                <p class="et-todo-empty">Geen openstaande taken.</p>
                 <button class="et-todo-clear" type="button" hidden>Afgevinkte taken wissen</button>
               </section>
-            ` : ""}
           `;
 
-          if (showToday) container.classList.add("et-replaces-native");
+          const updateStudyWeek = mountStudyTools(container);
+          container.classList.add("et-replaces-native", "et-home");
 
           if (target.firstChild) {
             target.insertBefore(container, target.firstChild);
@@ -1476,7 +1263,11 @@
           });
 
           // Lessen van vandaag (uit de agenda) voor de tijdlijn en de voortgang van de huidige les
-          if (showToday && globalThis.EduarteAgenda) {
+          let agendaStarted = false, weatherStarted = false;
+          function enableAgenda() {
+            if (agendaStarted) return;
+            if (!globalThis.EduarteAgenda) { updateStudyWeek(null); return; }
+            agendaStarted = true;
             const Agenda = globalThis.EduarteAgenda;
             const listEl = container.querySelector(".et-tl");
             const footEl = container.querySelector(".et-tl-foot");
@@ -1500,7 +1291,7 @@
             const row = (l, state) => `<li class="${state}"><time>${Agenda.formatTime(l.start)}</time><i style="color:${Agenda.courseColor(l.title)}"></i>`
               + `<div><strong title="${escapeHtml(l.subject)}">${escapeHtml(l.title)}</strong><small>${escapeHtml(metaOf(l))} · tot ${Agenda.formatTime(l.end)}</small></div></li>`;
 
-            // Kaart rechtsboven: de les van nu, of anders de eerstvolgende les met aftelling
+            // De les van nu, of anders de eerstvolgende les met aftelling
             const renderNow = (current, next, nextLabel, minutesUntil) => {
               if (!nowCard) return;
               const set = (state, tag, title, meta) => {
@@ -1585,11 +1376,14 @@
             Agenda.fetchAgendaDocument()
               .then((doc) => {
                 todayLessons = Agenda.getTodayLessons(doc);
-                weekLessons = Agenda.getWeekLessons(doc).lessons;
+                const week = Agenda.getWeekLessons(doc);
+                weekLessons = week.lessons;
+                updateStudyWeek?.(week);
+
                 loaded = true;
                 renderToday(todayLessons, weekLessons);
               })
-              .catch(() => { listEl.innerHTML = `<li class="et-empty" style="display:block">Kon de agenda niet laden.</li>`; });
+              .catch(() => { updateStudyWeek?.(null); listEl.innerHTML = `<li class="et-empty" style="display:block">Kon de agenda niet laden.</li>`; });
             const refresh = window.setInterval(() => {
               if (!container.isConnected) return window.clearInterval(refresh);
               if (loaded) renderToday(todayLessons, weekLessons);
@@ -1597,7 +1391,9 @@
           }
 
           // Weer data ophalen
-          if (showWeather) {
+          function enableWeather() {
+            if (weatherStarted) return;
+            weatherStarted = true;
             const useLocation = settings.eduarteWeatherUseLocation !== false;
             const city = settings.eduarteWeatherCity || "Utrecht";
             const coordinates = useLocation ? settings.eduarteWeatherCoordinates : null;
@@ -1605,7 +1401,7 @@
             const weatherEl = container.querySelector(".et-weather");
 
             function fetchWeatherData() {
-              if (!weatherEl) return;
+              if (!weatherEl || weatherEl.hidden || !container.isConnected) return;
               weatherEl.innerHTML = `${icon("cloud")} <span>Weer laden…</span>`;
 
               chrome.runtime.sendMessage({
@@ -1618,10 +1414,11 @@
                   weatherEl.innerHTML = `${icon("cloud")} <span>${escapeHtml(res?.error || "Weer niet beschikbaar")}</span>`;
                   return;
                 }
-                const info = WEATHER_CODES[res.weathercode] || { text: "Onbekend", icon: "⛅" };
+                const info = WEATHER_CODES[res.weathercode] || { text: "Onbekend" };
                 const weatherIcon = icon(weatherIconName(Number(res.weathercode), !!res.is_day));
-                const rain = res.precipitation > 0 ? ` · ${icon("drop")} ${res.precipitation}%` : "";
-                weatherEl.innerHTML = `${weatherIcon} <b>${Math.round(res.temp)}°</b> ${escapeHtml(info.text)} · ${escapeHtml(res.city || cityLabel)}${rain}`;
+                const cityName = res.city || cityLabel;
+                weatherEl.title = [info.text, cityName, res.precipitation != null && res.precipitation + "% kans op regen", "Klik om te verversen"].filter(Boolean).join(" · ");
+                weatherEl.innerHTML = `${weatherIcon} <b>${Math.round(res.temp)}°</b> ${escapeHtml(info.text)}`;
               });
             }
 
@@ -1636,7 +1433,7 @@
           }
 
           // Pomodoro Focus Timer logica
-          if (showPomodoro) {
+          {
             const displayEl = container.querySelector("#et-pomo-time");
             const modeEl = container.querySelector(".et-pomo-mode");
             const ringEl = container.querySelector(".et-ring");
@@ -1701,7 +1498,7 @@
           }
 
           // Takenlijst, bewaard in de extensie-opslag
-          if (showTodo) {
+          {
             const card = container.querySelector(".et-todo");
             const form = card.querySelector(".et-todo-form");
             const field = form.querySelector("input");
@@ -1769,7 +1566,7 @@
           }
 
           // Eigen snelkoppelingen (bladwijzers), bewaard in de extensie-opslag
-          if (showShortcuts) {
+          {
             const nav = container.querySelector(".et-links");
             const addButton = nav.querySelector(".is-add");
             const box = nav.querySelector(".et-bm");
@@ -2039,7 +1836,7 @@
           }
 
           // Snelle Cijfercalculator logica
-          if (showQuickCalc) {
+          {
             const avgInput = container.querySelector("#et-calc-avg");
             const weightsInput = container.querySelector("#et-calc-weights");
             const targetInput = container.querySelector("#et-calc-target");
@@ -2109,6 +1906,7 @@
             [avgInput, weightsInput, targetInput, futureInput].forEach((inp) => inp.addEventListener("input", calcNeeded));
             calcNeeded();
           }
+          setupHomeWidgets(container, settings, enableAgenda, enableWeather);
         }
 
         tryMount();
@@ -2291,12 +2089,25 @@
             .panel.mini .head { margin-bottom: 40px; }
           }
           @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+        :host{--grade-primary:var(--et-action);--grade-on-primary:var(--et-action-ink);--grade-surface:var(--et-paper);--grade-surface-high:color-mix(in srgb,var(--et-paper) 92%,var(--et-ink));--grade-on-surface:var(--et-ink);--grade-on-surface-variant:color-mix(in srgb,var(--et-ink) 76%,var(--et-paper));--grade-outline:var(--et-rule);--grade-primary-container:color-mix(in srgb,var(--et-action) 14%,var(--et-paper))}
+          .toggle{width:auto;display:flex;align-items:center;gap:8px;padding:0 18px;font:600 14px system-ui;height:44px;border-radius:22px;background:var(--grade-primary);color:var(--grade-on-primary)}
+          .toggle::after{content:"Berekenen"}
+          .panel{border-radius:22px;box-shadow:0 12px 38px #10103026}
+          .subject-controls{display:flex;align-items:center;gap:6px;margin:12px 0}
+          .subjects,.entry-line input{min-width:0;flex:1;background:var(--grade-surface-high);color:inherit;border:1px solid var(--grade-outline);border-radius:10px;padding:9px;font:inherit}
+          .subject-controls button:disabled{opacity:.55}
+          .entry-line{display:grid;grid-template-columns:1fr 66px;gap:6px;align-items:center}
+          .entry-line .entry{width:100%;margin:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+          .entry-line input{width:100%}
+          .weight-hint{font:12px/1.5 system-ui;color:var(--grade-on-surface-variant)}
+          @media(min-width:1000px){.panel{width:380px}}
+          @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
         </style>
         <button class="toggle" aria-label="Open cijfercalculator" title="Cijfercalculator" aria-expanded="false">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 2v4h10V4H7Zm0 6v2h2v-2H7Zm4 0v2h2v-2h-2Zm4 0v2h2v-2h-2ZM7 14v2h2v-2H7Zm4 0v2h2v-2h-2Zm4 0v6h2v-6h-2ZM7 18v2h2v-2H7Zm4 0v2h2v-2h-2Z"/></svg>
         </button>
         <aside class="panel" aria-hidden="true">
-          <div class="head"><div class="head-text"><p class="eyebrow">Eduarte Tools</p><h2>Cijferoverzicht</h2><p class="mini-summary"></p></div><button class="collapse" type="button" aria-label="Paneel inklappen" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="close" aria-label="Sluiten">×</button></div>
+          <div class="head"><div class="head-text"><p class="eyebrow">Eduarte Tools</p><h2>Cijfercalculator</h2><p class="mini-summary"></p></div><button class="collapse" type="button" aria-label="Paneel inklappen" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="close" aria-label="Sluiten">×</button></div>
           <p class="intro">Selecteer cijfers uit je cijferlijst of voeg ze hieronder toe. De berekening wordt meteen bijgewerkt.</p>
           <div class="tabs" role="tablist" aria-label="Cijfertools">
             <button class="tab" type="button" role="tab" data-tab="calculator" aria-selected="true">Rekenen</button>
@@ -2304,12 +2115,12 @@
             <button class="tab" type="button" role="tab" data-tab="list" aria-selected="false">Lijst</button>
             <button class="tab" type="button" role="tab" data-tab="backup" aria-selected="false">Back-up</button>
           </div>
-          <section class="view" data-view="calculator">
+          <section class="view" data-view="calculator"><div class="subject-controls"><select aria-label="Vak" class="subjects"></select><button class="action pick-course" disabled>Vak laden</button></div><p class="weight-hint">Vak laden vervangt je selectie. Onbekende wegingen starten op 1×. Pas ze rechts aan. Eindcijfers tellen niet mee.</p>
             <div class="cc-head">
               <h3 class="cc-title">Cijfercalculator</h3>
               <button class="cc-add" type="button" data-action="add" title="Cijfer handmatig toevoegen" aria-label="Cijfer handmatig toevoegen" aria-expanded="false">+</button>
             </div>
-            <p class="cc-empty">Bereken hier welk cijfer je moet halen of wat je gemiddelde zal zijn.<br><br>Klik op cijfers in je cijferlijst of voeg ze met + handmatig toe om te beginnen.</p>
+            <p class="cc-empty">Kies een vak of klik op losse cijfers.</p>
             <form class="cc-form" hidden novalidate>
               <p>Voer het cijfer en de weging in.</p>
               <div><input class="cc-grade" type="text" inputmode="decimal" autocomplete="off" placeholder="Cijfer" aria-label="Cijfer"><input class="cc-weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Weging" aria-label="Weging"><button class="action primary" type="submit">Toevoegen</button></div>
@@ -2404,7 +2215,21 @@
           rest.textContent = ` (${weight.toLocaleString("nl-NL", { maximumFractionDigits: 2 })}x) — ${manual ? "Handmatig toegevoegd" : title}`;
           entry.append(grade, rest);
           entry.addEventListener("click", () => row.querySelector(".icon").click());
-          return entry;
+          const line = document.createElement("div");
+          line.className="entry-line";
+          const editor=document.createElement("input");
+          editor.type="number";
+          editor.min="0.01";
+          editor.step="any";
+          editor.value=weight;
+          editor.setAttribute("aria-label","Weging "+title+" "+result);
+          editor.onchange=()=>{
+            if(!editor.validity.valid || !(Number(editor.value)>0)){editor.value=weight;return}
+            row.querySelector(".weight").value=editor.value;
+            calculate();
+          };
+          line.append(entry,editor);
+          return line;
         }));
       }
 
@@ -2713,9 +2538,33 @@
         maximum: gradeMaximum,
       });
 
-      function scan() {
+      const subjects = shadow.querySelector('.subjects');
+      const chooseSubject = shadow.querySelector('.pick-course');
+      function refreshSubjects(grades) {
+        const last=subjects.value;
+        subjects.replaceChildren(new Option("Kies een vak…",""));
+        for(const name of new Set(grades.map(g=>g.title))) subjects.add(new Option(name,name));
+        subjects.value=last;
+        if(subjects.selectedIndex<0)subjects.selectedIndex=0;
+        chooseSubject.disabled=!subjects.value;
+      }
+      subjects.onchange=()=>{chooseSubject.disabled=!subjects.value};
+      chooseSubject.onclick=()=>{
+        const chosen=readGradeCells().filter(g=>g.title===subjects.value);
+        if(!chosen.length)return;
+        for(const el of sourceElements.values())el.classList.remove("eduarte-tools-grade-selected");
+        rows.replaceChildren();
+        for(const g of chosen){
+          addRow(g.result,g.weight,String(g.id),g.title);
+          g.element.classList.add("eduarte-tools-grade-selected");
+        }
+        calculate();
+      };
+      document.addEventListener("et-matrix-change",()=>scan(false));
+      function scan(reset=true) {
         const grades = readGradeCells();
-        rows.innerHTML = "";
+        refreshSubjects(grades);
+        if(reset) rows.replaceChildren();
         sourceElements.forEach((element) => {
           element.classList.remove("eduarte-tools-grade-source", "eduarte-tools-grade-selected");
         });
@@ -2723,12 +2572,14 @@
         grades.forEach(({ element, result, weight, id, title }, index) => {
           const sourceKey = String(id);
           sourceElements.set(sourceKey, element);
+          if([...rows.children].some(r=>r.dataset.source===sourceKey))element.classList.add("eduarte-tools-grade-selected");
           element.classList.add("eduarte-tools-grade-source");
           if (element.dataset.eduarteToolsGradeListener !== "true") {
             element.dataset.eduarteToolsGradeListener = "true";
             element.addEventListener("click", (event) => {
+              if(!panel.classList.contains("open")) return;
               event.preventDefault();
-              event.stopPropagation();
+              event.stopImmediatePropagation();
               const key = element.dataset.eduarteToolsGradeKey;
               const existing = [...rows.querySelectorAll(".row")].find((row) => row.dataset.source === key);
               if (existing) {
@@ -2744,7 +2595,7 @@
                 );
               }
               calculate();
-            });
+            }, true);
           }
           element.dataset.eduarteToolsGradeKey = sourceKey;
           element.dataset.eduarteToolsGradeValue = String(result);
@@ -2778,6 +2629,8 @@
       };
       toggle.addEventListener("click", () => {
         panel.classList.add("open");
+        document.documentElement.classList.add("et-calculating");
+        scan(false);
         panel.setAttribute("aria-hidden", "false");
         toggle.setAttribute("aria-expanded", "true");
         // Op een telefoon begint het blad ingeklapt: eerst cijfers aantikken, dan openklappen
@@ -2786,6 +2639,7 @@
       shadow.querySelector(".close").addEventListener("click", (event) => {
         event.stopPropagation();
         panel.classList.remove("open", "mini");
+        document.documentElement.classList.remove("et-calculating");
         panel.setAttribute("aria-hidden", "true");
         toggle.setAttribute("aria-expanded", "false");
         updateSpacer();
@@ -2860,15 +2714,30 @@
     }
   }
 
+  // Oude standaardwaarden (Ctrl+A / Ctrl+R) botsten met "alles selecteren" en
+  // "herladen" van de browser. Wie die nog had, krijgt de nieuwe standaard.
+  function migrateLegacyShortcuts(shortcuts) {
+    if (!shortcuts) return shortcuts;
+    const legacy = { "/agenda": "a", "/resultaten": "r" };
+    const result = { ...shortcuts };
+    for (const [page, key] of Object.entries(legacy)) {
+      const combo = result[page];
+      if (combo && combo.key === key && combo.ctrl && !combo.alt && !combo.shift) {
+        result[page] = { key, ctrl: false, alt: true, shift: true };
+      }
+    }
+    return result;
+  }
+
   function initShortcuts() {
     const DEFAULT_SHORTCUTS = {
-      "/agenda": { key: "a", ctrl: true, alt: false, shift: false },
-      "/resultaten": { key: "r", ctrl: true, alt: false, shift: false },
+      "/agenda": { key: "a", ctrl: false, alt: true, shift: true },
+      "/resultaten": { key: "r", ctrl: false, alt: true, shift: true },
     };
 
     chrome.storage.local.get(["eduarteShortcutKeysEnabled", "eduarteShortcuts"], (data) => {
       if (data.eduarteShortcutKeysEnabled === false) return;
-      const shortcuts = data.eduarteShortcuts || DEFAULT_SHORTCUTS;
+      const shortcuts = migrateLegacyShortcuts(data.eduarteShortcuts) || DEFAULT_SHORTCUTS;
       const entries = Object.entries(shortcuts).filter(([, combo]) => combo && combo.key);
       if (!entries.length) return;
 
@@ -2900,3 +2769,318 @@
   initGradesOverlay();
   initShortcuts();
 })();
+
+// Home widgets use the existing agenda response and local extension storage.
+function mountStudyTools(container) {
+  const box = document.createElement('section');
+  box.className = 'et-study';
+  box.setAttribute('aria-label', 'Studieplanning');
+  const root = box.attachShadow({mode:'open'});
+  const el = (parent, tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    parent.append(node);
+    return node;
+  };
+  const button = (parent, text, callback) => {
+    const b = el(parent,'button',text);
+    b.type='button';
+    b.onclick=callback;
+    return b;
+  };
+  const fmt=(date,opts)=>date.toLocaleDateString(globalThis.EduarteLocale?.locale||'nl-NL',opts);
+  const local=(key)=>new Date(key+'T12:00:00');
+  const keyOf=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const hours=m=>[Math.floor(m/60)?Math.floor(m/60)+'u':'',m%60?m%60+' min':''].filter(Boolean).join(' ')||'0 min';
+  el(root,'style',`:host{display:block;min-width:0;container-type:inline-size;color:var(--et-ink,CanvasText);font:14px/1.45 var(--ui,system-ui);--rule:color-mix(in srgb,currentColor 13%,transparent);--sub:color-mix(in srgb,var(--et-ink) 70%,var(--et-page))}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(330px,1fr);gap:clamp(28px,5cqw,60px);align-items:start}
+.grid:has(> [hidden]){grid-template-columns:minmax(0,1fr)}
+.schedule,.utilities{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.utilities{gap:0;align-content:start;padding:0 22px;background:var(--et-paper);border-radius:20px}
+.utilities>section{padding:18px 0}
+header,.line,.item,.chart{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between}
+h3{margin:0;font:650 18px/1.35 var(--display,system-ui);letter-spacing:-.025em}
+p,small{display:block;margin:4px 0;color:var(--sub);font-size:13px}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;border:none;background:none;text-decoration:none;font-size:13px;font-weight:600;color:var(--et-action)}
+button{border-radius:18px;padding:7px 12px}
+a{padding:5px 0}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button:hover,.deadlines header button{background:var(--dash-tone)}
+:focus-visible{outline:2px solid var(--et-action);outline-offset:2px}
+.week{min-width:0}
+.week>.loading{min-height:210px}
+.week>p{margin-top:3px}
+.chart{margin:16px 0 8px;gap:4px}
+.chart button{display:grid;justify-items:center;gap:1px;flex:1;min-width:0;color:var(--sub);font:500 12px/1.4 var(--dash-type);text-transform:capitalize;background:var(--et-paper);border-radius:6px;padding:8px 0}
+.chart button:first-child{border-radius:20px 6px 6px 20px}
+.chart button:last-child{border-radius:6px 20px 20px 6px}
+.chart b{font-size:17px;font-weight:620;color:var(--et-ink)}
+.chart button:hover{background:var(--dash-tone);border-radius:16px}
+.chart button[aria-pressed=true]{color:var(--et-action-ink);background:var(--et-action);border-radius:24px}
+.chart button[aria-pressed=true] b{color:inherit}
+.detail{min-height:42px}
+.detail p{padding:14px 0}
+.lesson{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,36%);gap:12px;align-items:center;padding:15px 3px;border-bottom:1px solid var(--rule)}
+.lesson time,.lesson span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub)}
+.lesson b{font-weight:620;font-size:15px;overflow-wrap:anywhere}
+.lesson span{text-align:right;overflow-wrap:anywhere;text-wrap:pretty}
+.deadlines header{margin-bottom:8px;flex-wrap:wrap}
+.deadlines header .line{gap:4px}
+.deadlines header button:is(.linked,[aria-expanded=true]),.teams-settings button{background:var(--et-action);color:var(--et-action-ink)}
+.deadlines header button:hover,.teams-settings button:hover{filter:brightness(.93)}
+.teams-settings{padding:10px 0 14px;border-bottom:1px solid var(--rule);margin-bottom:10px}
+.teams-settings p{margin:0 0 10px}
+.teams-settings .line{gap:14px}
+.teams-status{margin:0 0 10px}
+.item .source{color:var(--et-action);font-weight:600;white-space:nowrap}
+.deadlines form{margin:12px 0;display:grid;gap:8px}
+.line{flex-wrap:wrap}
+.line input{flex:1;min-width:min(125px,100%)}
+input{display:block;width:100%;padding:10px 12px;background:var(--dash-fill);border:1px solid transparent;border-radius:10px}
+.line button[type=submit]{background:var(--et-action);color:var(--et-action-ink)}
+.item{padding:10px 0}
+.item+.item{border-top:1px solid var(--rule)}
+.item div{min-width:0;flex:1;overflow-wrap:anywhere}
+.item b{font-weight:580;overflow-wrap:anywhere}
+.teams-link{display:block;width:fit-content;padding:3px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.deadlines input[type=url]{min-width:0}
+.item small{margin:2px 0 0}
+.item span{font-size:12px;color:var(--sub)}
+.item .urgent{color:var(--warn)}
+.item button{background:var(--dash-tone);border-radius:50%;height:34px;width:34px;padding:0}
+@media(prefers-reduced-motion:no-preference){
+  :host-context(.et-motion) button{transition:background .16s,color .16s,border-radius .18s cubic-bezier(.2,.8,.2,1.15),transform .16s}
+  :host-context(.et-motion) button:active{transform:scale(.96)}
+}
+@container(max-width:740px){.grid{grid-template-columns:minmax(0,1fr);gap:18px}.utilities{padding:0 16px}.schedule{gap:16px}}
+@container(max-width:460px){.lesson{grid-template-columns:92px 1fr;gap:2px 8px;padding:11px 0}.lesson span{grid-column:2;text-align:left}.lesson time{font-size:12px}.chart{gap:3px}}`);
+  const grid=el(root,'div',null,'grid');
+  const schedule=el(grid,'div',null,'schedule');
+  const utilities=el(grid,'div',null,'utilities');
+  const slot = (parent, name) => {
+    const node=container.querySelector('.et-'+name);
+    node.slot=name;
+    box.append(node);
+    el(parent,'slot').name=name;
+  };
+  slot(schedule,'now');
+  const week=el(schedule,'section',null,'week');
+  el(week,'h3','Rooster');
+  el(week,'p','Rooster laden…','loading');
+  const renderWeek = data => {
+    week.replaceChildren();
+    const header=el(week,'header');
+    el(header,'h3','Rooster');
+    const link=el(header,'a','Hele week');
+    link.href='/agenda';
+    if(!data?.from){el(week,'p','Geen weekgegevens beschikbaar.');return;}
+    const entries=[];
+    for(let d=local(data.from);keyOf(d)<=data.to && entries.length<7;d.setDate(d.getDate()+1)){
+      const key=keyOf(d);
+      const lessons=data.lessons.filter(l=>l.date===key).sort((a,b)=>a.start-b.start);
+      const mins=lessons.reduce((t,l)=>t+Math.max(0,Math.round((l.end-l.start)*60)),0);
+      entries.push({key,lessons,mins,date:new Date(d)});
+    }
+    const total=entries.reduce((t,d)=>t+d.mins,0);
+    
+    el(week,'p',hours(total)+' ingepland · '+fmt(local(data.from),{day:'numeric',month:'short'})+' – '+fmt(local(data.to),{day:'numeric',month:'short'}));
+    const chart=el(week,'div',null,'chart');
+    const detail=el(week,'div',null,'detail');
+    detail.setAttribute('aria-live','polite');
+    function choose(entry){
+      [...chart.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(entries[i]===entry)));
+      const lessons=entry.lessons;
+      globalThis.EduarteTravel?.mount(week, [{date:entry.key, lessons}], detail);
+      const time=globalThis.EduarteAgenda.formatTime;
+      const label=fmt(entry.date,{weekday:'long'});
+      detail.replaceChildren();
+      if (document.documentElement.classList.contains("et-motion") && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        detail.animate?.([{opacity:.55,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],{duration:180,easing:"cubic-bezier(.2,0,0,1)"});
+      }
+      if(!lessons.length) el(detail,'p','Geen lessen op '+label+'.');
+      for(const lesson of lessons){
+        const row=el(detail,'div',null,'lesson');
+        el(row,'time',time(lesson.start)+' – '+time(lesson.end));
+        el(row,'b',lesson.title || lesson.subject || 'Les');
+        el(row,'span',lesson.location);
+      }
+    }
+    for(const entry of entries){
+      const b=button(chart,'',()=>choose(entry));
+      b.setAttribute('aria-label',fmt(entry.date,{weekday:'long',day:'numeric',month:'long'})+', '+hours(entry.mins));
+      el(b,'span',fmt(entry.date,{weekday:'short'}).slice(0,2));
+      el(b,'b',entry.date.getDate());
+    }
+    const today=keyOf(new Date());
+    const now=new Date().getHours()+new Date().getMinutes()/60;
+    if (!entries.length) return;
+    choose(entries.find(e=>e.key===today&&e.lessons.some(l=>l.end>now))||entries.find(e=>e.key>today&&e.mins)||entries.find(e=>e.key===today)||entries.find(e=>e.mins)||entries[0]);
+  };
+  {
+    const card=el(utilities,'section',null,'deadlines');
+    const head=el(card,'header');
+    el(head,'h3','Deadlines');
+    const tr=(nl,en)=>globalThis.EduarteLocale?.english?en:nl;
+    const actions=el(head,'div',null,'line');
+    const connect=button(actions,'Teams',()=>{
+      settings.hidden=!settings.hidden;
+      connect.setAttribute('aria-expanded',String(!settings.hidden));
+      if(!settings.hidden)form.hidden=true;
+    });
+    connect.setAttribute('aria-controls','teams-settings');
+    connect.setAttribute('aria-expanded','false');
+    const add=button(actions,'+ Nieuw',()=>{
+      settings.hidden=true;
+      connect.setAttribute('aria-expanded','false');
+      form.hidden=false;title.focus();
+    });
+    const settings=el(card,'div',null,'teams-settings');
+    settings.id='teams-settings';
+    settings.hidden=true;
+    el(settings,'p',tr(
+      'Open Opdrachten in Teams op het web. Titels, inleverdatums en links van zichtbare opdrachten blijven in deze browser.',
+      'Open Assignments in Teams on the web. Titles, due dates and links from visible assignments stay in this browser.'
+    ));
+    const options=el(settings,'div',null,'line');
+    const portal=location.hostname;
+    let enabled=false, snapshot;
+    const toggle=button(options,'',async()=>{
+      toggle.disabled=true;
+      try{
+        await chrome.storage.local.set({
+          eduarteTeamsImport:enabled?null:{portal},
+          eduarteTeamsSnapshot:null
+        });
+      }catch{status.textContent=tr('Opslaan mislukt. Probeer het opnieuw.','Save failed. Try again.')}
+      finally{toggle.disabled=false}
+    });
+    toggle.disabled=true;
+    const openTeams=el(options,'a','Open Teams');
+    openTeams.href='https://teams.microsoft.com/';
+    openTeams.target='_blank';openTeams.rel='noopener noreferrer';
+    const syncStatus=el(card,'small',null,'teams-status');
+    syncStatus.setAttribute('role','status');
+    syncStatus.hidden=true;
+    const form=el(card,'form');
+    form.hidden=true;
+    const title=el(form,'input');
+    title.placeholder='Bijv. Verslag Nederlands'; title.required=true;title.maxLength=80;
+    title.setAttribute('aria-label','Opdracht');
+    const teams=el(form,'input');
+    teams.type='url';teams.placeholder='Teams-link (optioneel)';
+    teams.setAttribute('aria-label',teams.placeholder);
+    teams.autocomplete='off';
+    teams.maxLength=4096;
+    const teamsLink=value=>globalThis.EduarteTeamsLink?.parse(value);
+    const line=el(form,'div',null,'line');
+    const date=el(line,'input');date.type='date';date.required=true;date.value=keyOf(new Date());date.setAttribute('aria-label','Inleverdatum');
+    el(line,'button','Bewaar').type='submit';
+    button(line,'Annuleer',()=>{form.hidden=true;add.focus()});
+    const list=el(card,'div',null,'list');
+    const status=el(card,'small');status.setAttribute('role','status');
+    let items=[],busy=false;
+    const render=()=>{
+      toggle.textContent=enabled?tr('Uitzetten en wissen','Turn off and clear'):tr('Inschakelen','Enable');
+      connect.classList.toggle('linked',enabled);
+      syncStatus.hidden=!enabled;
+      const current=enabled && snapshot?.portal===portal && Array.isArray(snapshot.items);
+      if(enabled){
+        const count=current?snapshot.items.length:0;
+        syncStatus.textContent=current
+          ? tr(count+(count===1?' opdracht':' opdrachten')+' uit Teams',count+(count===1?' assignment':' assignments')+' from Teams')
+            +' · '+tr('bijgewerkt ','updated ')+new Date(snapshot.updated).toLocaleString(globalThis.EduarteLocale?.locale||'nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+          : tr('Open Opdrachten in Teams op het web om te beginnen.','Open Assignments in Teams on the web to get started.');
+      }
+      const merged=items.slice();
+      if(current){
+        const manualLinks=new Set(items.map(item=>teamsLink(item.teamsUrl)).filter(Boolean));
+        for(const entry of snapshot.items){
+          if(!entry?.name || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date))continue;
+          if(manualLinks.has(teamsLink(entry.teamsUrl)))continue;
+          merged.push({...entry,imported:true});
+        }
+        merged.sort((a,b)=>a.date.localeCompare(b.date));
+      }
+      list.replaceChildren();
+      if(!merged.length){
+        el(list,'p','Geen deadlines gepland.');
+        return;
+      }
+      const today=Date.parse(keyOf(new Date()));
+      for(const item of merged){
+        const row=el(list,'div',null,'item');
+        const diff=Math.round((Date.parse(item.date)-today)/86400000);
+        const info=el(row,'div');
+        el(info,'b',item.name);
+        const link=teamsLink(item.teamsUrl);
+        if(link){
+          const open=el(info,'a','Open in Teams','teams-link');
+          open.href=link;open.target='_blank';open.rel='noopener noreferrer';
+        }
+        el(info,'small',fmt(local(item.date),{weekday:'short',day:'numeric',month:'short',year:'numeric'}));
+        el(row,'span',diff<0?'Verlopen':diff===0?'Vandaag':diff===1?'Morgen':diff+' dagen',diff<=1?'urgent':'');
+        if(item.imported){
+          el(row,'span','Teams','source');
+          continue;
+        }
+        const done=button(row,'✓',()=>save(items.filter(x=>x!==item),false));
+        done.title='Afronden';done.setAttribute('aria-label',item.name+' afronden');
+      }
+    };
+    async function save(next,adding){
+      if(busy)return;
+      busy=true;
+      try{
+        next.sort((a,b)=>a.date.localeCompare(b.date));
+        await chrome.storage.local.set({eduarteStudyDeadlines:next});
+        items=next;render();
+        if(adding){title.value='';teams.value='';form.hidden=true;add.focus()}
+        status.textContent=adding?'Bewaard in deze browser':'Afgerond';
+      }catch{status.textContent='Opslaan mislukt. Probeer het opnieuw.'}
+      finally{busy=false}
+    }
+    add.disabled=true;
+    const keys=['eduarteStudyDeadlines','eduarteTeamsImport','eduarteTeamsSnapshot'];
+    chrome.storage.local.get(keys,s=>{
+      if(chrome.runtime.lastError){status.textContent='Laden mislukt.';return}
+      items=Array.isArray(s.eduarteStudyDeadlines)?s.eduarteStudyDeadlines:[];
+      enabled=s.eduarteTeamsImport?.portal===portal;
+      snapshot=s.eduarteTeamsSnapshot;
+      render();add.disabled=false;toggle.disabled=false;
+    });
+    const deadlinesChanged=(changes,area)=>{
+      if(!container.isConnected){chrome.storage.onChanged.removeListener?.(deadlinesChanged);return}
+      if(area!=='local'||!keys.some(key=>changes[key]))return;
+      if(changes.eduarteStudyDeadlines)items=changes.eduarteStudyDeadlines.newValue||[];
+      if(changes.eduarteTeamsImport)enabled=changes.eduarteTeamsImport.newValue?.portal===portal;
+      if(changes.eduarteTeamsSnapshot){
+        snapshot=changes.eduarteTeamsSnapshot.newValue;
+        const before=new Set((changes.eduarteTeamsSnapshot.oldValue?.items||[]).map(item=>item.name+' '+item.date));
+        const added=(snapshot?.items||[]).filter(item=>!before.has(item.name+' '+item.date)).length;
+        if(enabled&&added)status.textContent=tr(added+(added===1?' nieuwe opdracht':' nieuwe opdrachten')+' uit Teams toegevoegd',added+(added===1?' new assignment':' new assignments')+' added from Teams');
+      }
+      render();
+    };
+    chrome.storage.onChanged.addListener(deadlinesChanged);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!title.value.trim()){title.focus();return}
+      const teamsUrl=teamsLink(teams.value.trim());
+      if(teams.value.trim()&&!teamsUrl){
+        status.textContent='Plak een directe HTTPS-link naar Microsoft Teams.';
+        teams.focus();
+        return;
+      }
+      save([...items,{name:title.value.trim(),date:date.value,...(teamsUrl?{teamsUrl}:{})}],true);
+    };
+    const refresh=setInterval(()=>{if(!container.isConnected)clearInterval(refresh);else render()},60000);
+  }
+  for (const key of ['todo','timer','calc']) slot(utilities,key);
+  container.append(box);
+  return renderWeek;
+}

@@ -1,0 +1,506 @@
+/* Keep the original agenda measurable for the portal's positioning code. */
+html.et-compact-agenda body:has(.agenda) #et-planner[data-day] + .agenda {
+  position: absolute !important;
+  inset-inline: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  border: none !important;
+}
+#et-planner { display:block; min-width:0; width:100%; flex:1 0 100%; }
+/* Dagplanner — portal surfaces */
+:root {
+  --et-pine: #103c38;
+  --et-mint: #c4f4ce;
+  --et-action: light-dark(#166451, #a5eac5);
+  --et-action-ink: light-dark(#f5fff9, #103c38);
+  --et-rule: color-mix(in srgb,var(--et-ink) 14%,var(--et-paper));
+}
+:root body:has(nav.navigation--student) header.header .header-toolbar > h1 {
+  font: 600 21px/1.25 Georgia,serif !important;
+  letter-spacing: -.025em !important;
+}
+:root body:has(nav.navigation--student) header.header .header-tabs > ul > li.is-selected > a {
+  box-shadow: inset 0 -3px var(--et-action) !important;
+}
+:root body:has(.agenda) .agenda-filter input[type=checkbox] { accent-color: var(--et-action) !important; }
+:root body:has(.agenda) :is(.agenda-filter .et-cal-actions button.is-primary, .s5-filterbar-toggle a, .agenda-filter .popover-tabs li.is-selected, .agenda-filter .popover-tabs li.is-selected a) {
+  background: var(--et-mint) !important;
+  color: var(--et-pine) !important;
+  box-shadow: none !important;
+}
+:root body:has(.agenda) .agenda-filter .et-cal-actions button.is-primary svg {fill:none !important;stroke:currentColor !important}
+:root body:has(.agenda) .agenda--day.is-today > .lead .et-dnum {
+  background:var(--et-mint) !important;color:var(--et-pine) !important;
+}
+:root body:has(.agenda) .agenda--day.is-today > .lead .et-dow {color:var(--et-action) !important}
+:root #eduarte-tools-context-menu {
+  --menu-primary:var(--et-action);
+  --menu-accent:var(--et-action);
+}
+:root #eduarte-tools-overlay {
+  --md-sys-color-primary:var(--et-action);
+  --md-sys-color-on-primary:var(--et-action-ink);
+  --md-sys-color-primary-container:color-mix(in srgb,var(--et-action) 16%,var(--et-paper));
+}
+:root body .result-overview--table > thead > tr > th {
+  background:color-mix(in srgb,var(--et-action) 9%,var(--et-paper)) !important;
+  font-weight:600 !important;
+  padding-block:14px !important;
+}
+:root body .result-overview--table > tbody > tr > td {
+  border-bottom:1px solid var(--et-rule) !important;
+  padding-block:15px !important;
+}
+:root body .result-overview--table > tbody > tr:is(:hover,:focus-within) > td {
+  background:color-mix(in srgb,var(--et-action) 8%,var(--et-paper)) !important;
+}
+:root body #eduarte-tools-widgets-container {
+  --et-accent:var(--et-action);
+  --et-accent-2:var(--et-action);
+  --et-accent-soft:color-mix(in srgb,var(--et-action) 12%,transparent);
+  --et-accent-tonal:color-mix(in srgb,var(--et-action) 16%,var(--et-paper));
+  --et-line:var(--et-rule);
+  gap:20px;
+}
+
+:root body #eduarte-tools-portal-actions .et-portal-avatar {
+  --et-tb-accent:var(--et-mint);
+  color:var(--et-pine) !important;
+}
+:root body #eduarte-tools-portal-actions .et-portal-avatar::before {
+  clip-path:none;
+  border-radius:50%;
+  transition:transform 170ms ease;
+}
+:root body #eduarte-tools-widgets-container :is(.et-fields,.et-todo-form) input:not(.is-invalid):not(:focus) {
+  background:var(--et-page);
+  border:1px solid var(--et-rule);
+}
+:root body #eduarte-tools-widgets-container :is(.et-fields,.et-todo-form) input::placeholder {
+  color:var(--et-muted);
+}
+:root body #eduarte-tools-widgets-container .et-chip:is([hidden],:empty) {display:none !important}
+:root body #eduarte-tools-widgets-container .et-now.is-free h4::first-letter {text-transform:uppercase}
+/* Home has no title or tabs. Keep the corner actions and mobile menu usable. */
+html:root body:has(#eduarte-tools-widgets-container) header.header:not(:has(.header-tabs)),
+html:root body:has(#eduarte-tools-widgets-container) header.header:not(:has(.header-tabs)) > .header-toolbar {
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  pointer-events:none !important;
+}
+html:root body:has(#eduarte-tools-widgets-container) header.header :is(button,a,input,#eduarte-tools-portal-actions,.navigation-toggle) {pointer-events:auto !important}
+html:root body #eduarte-tools-widgets-container > .et-study {grid-column:1 / -1;order:0;min-width:0}
+@media(min-width:960px){
+  html:root body:has(#eduarte-tools-widgets-container) header.header:not(:has(.header-tabs)) {
+    width:max-content !important;
+    left:auto !important;
+    right:18px !important;
+    top:8px !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+}
+
+@media(min-width:960px){
+  html:root body .now--wrapper:has(#eduarte-tools-widgets-container .et-hello) {
+    margin-top:-52px !important;
+  }
+  html:root body #eduarte-tools-widgets-container .et-hello {
+    padding-right:0;
+  }
+}
+@media(max-width:959px){
+  html:root body .now--wrapper:has(#eduarte-tools-widgets-container .et-hello) {margin-top:-22px !important}
+}
+html:root body #eduarte-tools-portal-actions > :is(.et-portal-search-button,.et-avatar-wrap) {display:none !important}
+html:root body #eduarte-tools-portal-actions:not(:has(.et-portal-search.open)) {display:none !important}
+/* Home. Keep navigation, timetable and tools on the same baseline. */
+html:root body #eduarte-tools-widgets-container.et-home.et-replaces-native {
+  --dash-type:var(--ui,"Segoe UI",system-ui,sans-serif);
+  --dash-line:color-mix(in srgb,var(--et-ink) 13%,transparent);
+  --dash-tone:color-mix(in srgb,var(--et-action) 12%,var(--et-paper));
+  --dash-fill:color-mix(in srgb,var(--et-ink) 6%,var(--et-paper));
+  --et-text:var(--et-ink);
+  --et-muted:color-mix(in srgb,var(--et-ink) 72%,var(--et-page));
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  max-width:1100px;
+  margin-inline:auto;
+  padding:18px clamp(4px,2vw,24px) 32px;
+  box-sizing:border-box;
+  font:14px/1.45 var(--dash-type);
+  color:var(--et-ink);
+  & [hidden], & .et-card[hidden], & .et-study [slot][hidden] {display:none!important}
+  & .et-card {border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;border-radius:0!important}
+  & > * {animation:none!important;min-width:0}
+  & :focus-visible {outline:2px solid var(--et-action)!important;outline-offset:3px}
+  & .et-hello.et-card {display:flex;flex-flow:row wrap;align-items:center;gap:12px;padding:0!important;overflow:visible;z-index:10}
+  & .et-greeting {margin-right:auto;min-width:0}
+  & .et-hello small {display:block;color:var(--et-muted);font:500 13px/1.5 var(--dash-type)}
+  & .et-hello.et-card h2 {margin:3px 0 0!important;font:680 clamp(26px,3vw,34px)/1.16 var(--dash-type)!important;letter-spacing:-.04em!important;overflow-wrap:anywhere}
+  & .et-hello h2 span {font:inherit!important;color:var(--et-action)!important}
+  & .et-weather {background:none;border:0;color:var(--et-muted);padding:6px;min-width:0;font:450 13px var(--dash-type);white-space:normal}
+  & .et-weather b {font-weight:600;color:var(--et-ink)}
+  & .et-no-widgets {color:var(--et-muted);margin:0;padding:24px 0;border-top:1px solid var(--dash-line)}
+  & .et-config {position:relative;margin-left:auto;flex:none}
+  & .et-greeting:not([hidden]) ~ .et-config {margin-left:0}
+  & summary {list-style:none;cursor:pointer;user-select:none}
+  & summary::-webkit-details-marker {display:none}
+  & .et-config summary, & .et-config button {
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--et-paper);color:var(--et-ink);padding:0 16px;
+    height:38px;border:1px solid var(--dash-line);border-radius:24px;
+    font:600 13px/1 var(--dash-type);cursor:pointer
+  }
+  & .et-config summary:hover, & .et-config[open] summary {background:var(--dash-tone);color:var(--et-action);border-color:transparent}
+  & .et-config-panel {
+    position:absolute;right:0;top:calc(100% + 10px);box-sizing:border-box;
+    background:var(--et-paper);color:var(--et-ink);
+    box-shadow:0 6px 26px rgb(0 0 0 / .13);border:1px solid var(--dash-line);border-radius:20px;
+    padding:18px 18px 14px;width:min(298px,calc(100vw - 56px));max-height:min(65dvh,520px);
+    overflow:auto;overscroll-behavior:contain;transform-origin:top right
+  }
+  & .et-config:not([open]) .et-config-panel {display:none}
+  & .et-config-panel h3 {margin:0 0 10px;font:650 17px/1.4 var(--dash-type);color:var(--et-ink);letter-spacing:-.02em}
+  & .et-options label {
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin:0;padding:0;min-height:39px;width:auto;cursor:pointer;
+    color:var(--et-ink);font:500 14px/1.3 var(--dash-type)
+  }
+  & .et-options input[type=checkbox] {
+    appearance:none;display:block;position:static;opacity:1;cursor:pointer;flex:none;
+    box-sizing:border-box;width:36px;height:22px;border-radius:22px;border:0;
+    padding:3px;margin:0;background:color-mix(in srgb,var(--et-ink) 25%,var(--et-paper));box-shadow:none
+  }
+  & .et-options input::before {
+    content:"";display:block;width:16px;height:16px;background:var(--et-paper);
+    border-radius:50%;transform:scale(.8)
+  }
+  & .et-options input[type=checkbox]:checked {background:var(--et-action)}
+  & .et-options input:checked::before {transform:translateX(14px);background:var(--et-action-ink)}
+  & .et-options label:hover {color:var(--et-action)}
+  & .et-config-foot {display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:12px;margin-top:8px;border-top:1px solid var(--dash-line);color:var(--et-muted);font-size:13px}
+  & .et-config button {background:var(--et-action);color:var(--et-action-ink);height:34px;border:0}
+  & .et-links {
+    display:flex;align-items:center;flex-flow:row wrap;gap:3px 6px;order:1;
+    padding:0 0 13px!important;border-bottom:1px solid var(--dash-line)!important
+  }
+  & .et-bm {flex-basis:100%}
+  & .et-custom {max-width:180px}
+  & .et-links .et-link {
+    display:flex;align-items:center;flex:0 0 auto;flex-direction:row;width:auto;
+    padding:7px 10px!important;gap:7px!important;min-height:34px;
+    color:var(--et-text);background:transparent;border-radius:18px
+  }
+  & .et-link span {
+    width:17px!important;height:17px!important;border:none!important;box-shadow:none!important;
+    color:var(--et-action)!important;background:none!important;transform:none!important;clip-path:none!important
+  }
+  & .et-link em {font:500 13px var(--dash-type)!important}
+  & .et-links .et-link.is-add {justify-content:center;background:var(--dash-fill);width:34px;padding:0!important}
+  & .et-link.is-add span {font:400 18px/1 var(--dash-type)}
+  & .et-link.is-add em {position:absolute;clip-path:inset(50%);width:1px;height:1px}
+  & .et-link:not(.is-add):has(+ .et-more) {padding-right:28px!important}
+  & .et-more {top:3px;right:0}
+  & .et-links .et-link:hover, & .et-links .et-link:focus-visible {background:var(--dash-tone)}
+  & > .et-study {order:2;width:100%;margin:0}
+  /* Slots participate directly in the two grids, not the old twelve-column layout. */
+  & .et-study > [slot] {grid-area:auto!important;order:0!important;min-width:0}
+  & .et-now.is-next .et-meta {margin-bottom:0}
+  & .et-now .et-tag::before {animation:none}
+  & .et-ig {order:5}
+  & .et-now {
+    --et-surface-2:color-mix(in srgb,var(--et-action) 16%,transparent);
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;
+    align-items:center;gap:3px 12px;min-height:148px;padding:18px 22px!important;
+    background:var(--dash-tone)!important;color:var(--et-text);border-radius:20px!important;
+    overflow-wrap:anywhere
+  }
+  & .et-lesson-count {grid-column:2;grid-row:1;justify-self:end;color:var(--et-muted);font:450 12px/1.3 var(--dash-type)}
+  & .et-now .et-tag {grid-column:1;grid-row:1;color:var(--et-action);font:600 13px/1.4 var(--dash-type);background:none;padding:0}
+  & .et-now h4 {grid-column:1/-1;margin:0;font:660 23px/1.25 var(--dash-type)!important;letter-spacing:-.025em;color:var(--et-ink)!important}
+  & .et-now.is-live h4 {grid-column:1}
+  & .et-meta {grid-column:1/-1;line-height:1.35;font-size:13px}
+  & .et-now.is-live .et-meta {grid-column:1}
+  & .et-after {grid-column:2;grid-row:2/4;margin:0;flex-wrap:wrap}
+  & .et-progress, & .et-when {grid-column:1/-1;margin:0;padding-top:10px}
+  & .et-when {border:0}
+  & .et-bar {height:5px;margin-bottom:6px}
+  & .et-bar > div {background:var(--et-action)}
+  & .et-label {color:var(--et-ink);font:650 18px/1.35 var(--dash-type);letter-spacing:-.025em;margin:0}
+  & .et-label > svg {display:none}
+  & .et-study :is(.et-todo,.et-calc,.et-timer) {padding:18px 0!important;margin:0;border-top:1px solid var(--dash-line)!important}
+  & .et-study [data-first-tool] {border-top:none!important}
+  & .et-todo-form {margin:12px 0 0}
+  & .et-todo-list:not(:empty) {margin-top:10px}
+  & .et-todo-empty {display:none}
+  & .et-todo-form input, & .et-fields input {background:var(--dash-fill)!important;border:0!important;border-radius:12px!important;height:38px;box-shadow:none}
+  & .et-todo-form button[type=submit] {width:38px;height:38px;background:var(--et-action);color:var(--et-action-ink);border-radius:14px}
+  & .et-timer {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+  & .et-timer .et-seg {display:flex;gap:3px;justify-self:end;width:auto;margin:0;max-width:100%}
+  & .et-timer .et-seg button {font:550 12px var(--dash-type);min-width:0;padding:0 10px;height:31px;border-radius:5px;background:var(--dash-fill)}
+  & .et-seg button:first-child {border-radius:16px 5px 5px 16px}
+  & .et-seg button:last-child {border-radius:5px 16px 16px 5px}
+  & .et-timer .et-seg button.is-on {background:var(--dash-tone);color:var(--et-action);border-radius:18px}
+  & .et-timer .et-ring {display:flex;align-items:center;gap:8px;width:auto;height:40px;margin:0}
+  & .et-ring svg {position:static;width:32px;height:32px}
+  & .et-ring .et-ring-fg {stroke:var(--et-action)}
+  & .et-ring-text {position:static}
+  & .et-ring-text b {font:620 24px/1 var(--dash-type);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+  & .et-ring-text small {display:none}
+  & .et-timer .et-row {margin:0;align-items:center;max-width:160px;justify-self:end;gap:6px}
+  & .et-timer .et-primary {border-radius:22px;background:var(--et-action);color:var(--et-action-ink);height:36px;min-height:36px;box-shadow:none;padding:0 10px}
+  & .et-timer .et-ghost {background:var(--dash-fill);border-radius:50%;width:36px;height:36px}
+  & .et-calc {display:block}
+  & .et-calc summary {display:flex;justify-content:space-between;align-items:center}
+  & .et-calc summary::after {content:"";width:8px;height:8px;border:solid var(--et-muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 10px 4px}
+  & .et-calc[open] summary::after {transform:rotate(225deg);margin:4px 10px 0}
+  & .et-calc[open] summary {margin-bottom:14px}
+  & .et-calc:not([open]) > :not(summary) {display:none}
+  & .et-need {padding:12px 14px;background:var(--dash-tone);border:0;border-radius:14px}
+  & .et-need :is(span,small) {color:var(--et-text)}
+  & .et-need b {font:630 26px var(--dash-type);color:var(--et-action)}
+  & .et-need b.is-bad {color:var(--warn)}
+  @media(max-width:1110px){
+    & .et-links {column-gap:2px}
+    & .et-links .et-link {padding-inline:6px!important}
+  }
+  @media(max-width:760px){
+    & .et-hello.et-card {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+    & .et-config {grid-column:2;grid-row:1;justify-self:end}
+    & .et-weather {grid-column:1/-1;grid-row:2;justify-self:start;padding:0}
+    & .et-greeting[hidden] + .et-weather {grid-column:1;grid-row:1}
+    & .et-links {gap:3px 0}
+    & .et-links .et-link:not(.is-add):has(+ .et-more) {padding-right:28px!important}
+    & .et-links .et-link {padding:7px!important}
+    & .et-after {grid-column:1/-1;grid-row:auto}
+    & .et-now.is-live :is(h4,.et-meta) {grid-column:1/-1}
+  }
+  @container(max-width:370px){
+    & .et-timer .et-seg button {padding-inline:6px}
+    & .et-ring svg {display:none}
+    & .et-timer {gap:8px}
+    & .et-now {padding:16px!important}
+  }
+}
+@keyframes et-widgets-open {from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media(prefers-reduced-motion:no-preference){
+  html.et-motion #eduarte-tools-widgets-container.et-home {
+    & .et-config[open] .et-config-panel {animation:et-widgets-open .17s var(--et-spring,ease-out)}
+    & .et-options input, & .et-options input::before, & .et-config summary, & .et-link, & .et-calc summary::after {
+      transition:background .16s,transform .18s var(--et-spring,ease-out)
+    }
+  }
+}
+
+
+/* Agenda: retain the native menu toggle and date controls in one toolbar. */
+@media(min-width:701px) {
+  html:root body:has(.agenda-filter) header.header:not(:has(> .header-tabs)) {
+    position:fixed!important; inset:0 auto auto 0!important; width:52px!important;
+    margin:0!important; height:64px!important; padding:0!important;
+    border:0!important; border-radius:0!important; background:none!important;
+    box-shadow:none!important; backdrop-filter:none!important;
+  }
+  html:root body:has(.agenda-filter) header.header:not(:has(> .header-tabs))::before { display:none!important }
+  html:root body:has(.agenda-filter) header.header:not(:has(> .header-tabs)) > .header-toolbar {
+    height:64px!important; min-height:0!important;
+    padding:0!important;justify-content:center!important; background:none!important;
+  }
+  html:root body:has(.agenda-filter) header.header:not(:has(> .header-tabs)) .header-toolbar > h1 {
+    position:absolute!important;clip-path:inset(50%);width:1px!important;height:1px!important;overflow:hidden!important;
+  }
+  html:root body:has(.agenda-filter) .agenda-filter {
+    top:0!important; height:64px!important;min-height:64px!important;
+    padding:12px 64px 12px 20px!important;
+    border-bottom:1px solid var(--et-rule)!important;
+    background:var(--et-page,var(--color-bg))!important;
+  }
+  html:root body:has(.agenda-filter) .agenda-filter .filter--inner {height:40px!important;gap:8px!important;padding-block:0!important;margin-block:0!important;align-self:center!important}
+  html:root body:has(.agenda-filter) .content:has(> .agenda-filter){padding-top:10px!important}
+  html:root body:has(.agenda-filter) .agenda-filter :is(.btn,div.datepicker,.popover-tabs ul,.filter-checkbox,.et-cal-actions button) {
+    height:38px!important;min-height:38px!important;
+    border:0!important;box-shadow:none!important;
+    background:transparent!important;
+    border-radius:10px!important;
+  }
+  html:root body:has(.agenda-filter) .agenda-filter .btn {width:34px!important;flex-basis:34px!important}
+  html:root body:has(.agenda-filter) .agenda-filter .btn:has(+ .btn) {margin-right:-5px!important}
+  html:root body:has(.agenda-filter) .agenda-filter .btn:hover,html:root body:has(.agenda-filter) .agenda-filter .et-cal-actions button:hover {background:var(--et-paper)!important}
+  html:root body:has(.agenda-filter) .agenda-filter div.datepicker {width:142px!important;min-width:142px!important;flex-basis:142px!important;padding:0!important}
+  html:root body:has(.agenda-filter) .agenda-filter div.datepicker input {min-height:38px!important;height:38px!important;font:600 14px system-ui!important}
+  html:root body:has(.agenda-filter) .agenda-filter .popover-tabs ul {padding:0!important;gap:3px!important;margin:0!important}
+  html:root body:has(.agenda-filter) .agenda-filter .popover-tabs ul li {
+    border:0!important;box-shadow:none!important;border-radius:5px!important;
+    background:color-mix(in srgb,var(--et-ink) 7%,var(--et-page))!important;
+  }
+  html:root body:has(.agenda-filter) .agenda-filter .popover-tabs ul li:first-child {border-radius:20px 5px 5px 20px!important}
+  html:root body:has(.agenda-filter) .agenda-filter .popover-tabs ul li:last-child {border-radius:5px 20px 20px 5px!important}
+  html:root body:has(.agenda-filter) .agenda-filter .popover-tabs ul li a {
+    min-height:38px!important;height:38px!important;
+    padding:0 15px!important;background:transparent!important;box-shadow:none!important;
+    font:550 13px system-ui!important;
+  }
+  html:root body:has(.agenda-filter) .agenda-filter .popover-tabs ul li.is-selected {background:var(--et-mint)!important;border-radius:20px!important}
+  html:root body:has(.agenda-filter) .agenda-filter .popover-tabs ul li.is-selected a {color:var(--et-pine)!important}
+  html:root body:has(.agenda-filter) .agenda-filter .filter-checkbox {padding:0 8px!important;font-weight:450!important}
+  html:root body:has(.agenda-filter) .agenda-filter .et-cal-actions {padding:0!important;gap:6px!important}
+  html:root body:has(.agenda-filter) .agenda-filter .et-cal-actions button.is-primary {
+    color:var(--et-action)!important;
+    background:color-mix(in srgb,var(--et-action) 12%,var(--et-page))!important;
+    border-radius:20px!important;
+  }
+  html:root body:has(.agenda-filter) .s5-filterbar-toggle {top:13px!important;left:-51px!important;margin-top:0!important;background:none!important;box-shadow:none!important}
+  html:root body:has(.agenda-filter) .s5-filterbar-toggle a {width:38px!important;height:38px!important;border-radius:12px!important;background:var(--et-paper)!important;color:var(--et-ink)!important}
+}
+@media(min-width:960px){
+  html:root body:has(.agenda-filter) header.header:not(:has(> .header-tabs)){width:0!important;height:0!important;left:auto!important;right:20px!important}
+  html:root body:has(.agenda-filter) header.header:not(:has(> .header-tabs)) > .header-toolbar {width:0!important}
+}
+@media(min-width:701px) and (max-width:959px){
+  html:root body:has(.agenda-filter) .agenda-filter {left:52px!important;padding-left:4px!important}
+}
+@media(min-width:701px) and (max-width:1110px){
+  html:root body:has(.agenda-filter) .agenda-filter .filter--inner {gap:5px!important}
+  html:root body:has(.agenda-filter) .agenda-filter .popover-tabs ul li a {padding-inline:10px!important}
+  html:root body:has(.agenda-filter) .agenda-filter .et-cal-actions button {width:36px!important}
+}
+@media(max-width:700px){
+  html:root body:has(.agenda-filter) header.header:not(:has(> .header-tabs)){box-shadow:none!important;background:var(--et-page)!important;border-radius:0!important}
+  html:root body:has(.agenda-filter) header.header .header-toolbar > h1 {font:600 19px system-ui!important}
+}
+
+
+
+@media(min-width:701px) {
+
+  html:root body:has(.agenda) .agenda--day > .lead .et-dow {
+    min-width:28px!important;max-width:none!important;overflow:visible!important;
+  }
+  html:root body:has(.agenda) .agenda--day li.et-past {opacity:.9!important}
+}
+
+/* The native list has an agenda-filter but no .agenda week grid. */
+html:root.et-studio[data-et-route=agenda] body:has(.agenda-filter) {
+  & [data-et-list-day] {
+    display:block!important;
+    color:var(--et-ink)!important;
+    background:none!important;
+    text-align:left!important;
+    font:660 clamp(18px,2vw,24px)/1.3 var(--display)!important;
+    letter-spacing:-.03em;
+    margin:24px auto 10px!important;
+    max-width:1100px;
+  }
+  & [data-et-list-day]::first-letter {text-transform:uppercase}
+  & [data-et-list-lesson] {
+    box-sizing:border-box!important;
+    margin:3px auto!important;
+    max-width:1100px;
+    min-height:62px;
+    padding:8px 14px!important;
+    color:var(--et-ink)!important;
+    background:var(--et-paper)!important;
+    font:14px/1.45 var(--ui)!important;
+    border-radius:8px!important;
+    border:none!important;
+    box-shadow:none!important;
+    scroll-margin-top:82px;
+  }
+  & [data-et-list-lesson]:not([data-et-list-lesson]+[data-et-list-lesson]){border-start-start-radius:20px!important;border-start-end-radius:20px!important}
+  & [data-et-list-lesson]:not(:has(+[data-et-list-lesson])){border-end-start-radius:20px!important;border-end-end-radius:20px!important}
+  & [data-et-list-lesson]:is(:hover,:focus-within){background:var(--et-tonal)!important}
+  & [data-et-list-lesson] > :is(td,div,a) {background:transparent!important;color:inherit!important;border-color:transparent!important}
+  & [data-et-list-title] {font:660 16px/1.35 var(--display)!important;letter-spacing:-.018em;color:var(--et-ink)!important;overflow-wrap:anywhere}
+  & [data-et-list-title]::before {content:"";display:inline-block;width:9px;height:9px;margin:0 10px 1px 0;border-radius:50%;background:var(--et-course)}
+  & [data-et-list-time] {font:590 14px/1.5 var(--ui)!important;color:var(--et-ink)!important;font-variant-numeric:tabular-nums}
+  & [data-et-list-period] {color:var(--et-action)!important;background:var(--et-tonal)!important;border-radius:14px!important;padding:5px 10px!important;white-space:nowrap;min-width:52px;font:580 13px/1.45 var(--ui)!important}
+  & .agenda-filter :is(.btn,input,.popover-tabs li a) {font-family:var(--ui)!important}
+  & .agenda-filter .filter-checkbox input {accent-color:var(--et-action)!important}
+  & .s5-filterbar-toggle a {background:var(--et-action)!important;color:var(--et-action-ink)!important}
+}
+@media(min-width:701px){
+  html:root.et-studio[data-et-route=agenda] body:has(.agenda-filter):not(:has(.agenda)) .content {padding-top:76px!important}
+}
+@media(max-width:700px){
+  html:root.et-studio[data-et-route=agenda] body:has(.agenda-filter) .agenda-filter {top:58px!important;height:54px!important;padding-block:6px!important}
+  html:root.et-studio[data-et-route=agenda] body:has(.agenda-filter):not(:has(.agenda)) .content {padding-top:116px!important}
+}
+html:root body #eduarte-tools-widgets-container .et-today[hidden]{display:none!important}
+html:root body #eduarte-tools-widgets-container:has(.et-today[hidden]) .et-now{grid-column:1/-1!important}
+@media(prefers-reduced-motion:no-preference){
+  html.et-motion [data-et-list-lesson]{animation:et-list-arrive .18s cubic-bezier(.2,0,0,1);transition:border-radius .18s,background-color .16s}
+  html.et-motion [data-et-list-lesson]:active{border-radius:16px!important}
+  html.et-motion .agenda-filter .popover-tabs li.is-selected {animation:et-agenda-pick .19s cubic-bezier(.2,.8,.2,1.15)}
+  @keyframes et-list-arrive{from{transform:translateY(7px);opacity:.5}}
+  @keyframes et-agenda-pick{from{transform:scaleX(.9);border-radius:10px}}
+}
+
+/* Let the portal retain lesson positions, overlaps and the detail links. */
+html:root.et-studio.et-compact-agenda[data-et-route=agenda] body #et-planner:not([data-day]) + .agenda {
+  & .agenda--days {border:1px solid var(--et-rule)!important;border-radius:16px!important;scrollbar-width:thin}
+  & .agenda--days > .agenda--day {
+    container-type:inline-size;box-sizing:border-box!important;
+    flex:1 0 0!important;min-width:94px!important;
+    background:var(--et-paper)!important;border-inline-end:1px solid var(--et-rule)!important;
+  }
+  & .agenda--days > .agenda--day:last-child {border-inline-end:0!important}
+  & .agenda--days > .agenda--day:nth-child(n+6) {background:color-mix(in srgb,var(--et-page) 60%,var(--et-paper))!important}
+  & .agenda--days > .agenda--day.is-today {background:color-mix(in srgb,var(--et-action) 6%,var(--et-paper))!important}
+  & .agenda--day > .lead {
+    gap:6px!important;justify-content:center!important;align-items:center!important;
+    background:none!important;box-shadow:none!important;padding-inline:0!important
+  }
+  & .agenda--day > .lead .et-dow {min-width:0!important;color:var(--faded)!important;letter-spacing:.04em}
+  & .agenda--day > .lead .et-dnum {
+    color:var(--et-ink)!important;font:660 16px/30px var(--display)!important;
+    padding:0!important;width:30px!important;height:30px!important;text-align:center;border-radius:50%!important
+  }
+  & .agenda--day.is-today > .lead .et-dnum {background:var(--et-action)!important;color:var(--et-action-ink)!important}
+  & .agenda--day ul:not(.dropdown--list) {margin-inline:4px!important}
+  & .agenda--day li.agenda--course > div {
+    border-width:0 0 0 3px!important;border-radius:9px!important;padding:5px 8px!important;
+    background:color-mix(in srgb,var(--et-course,var(--et-action)) 14%,var(--et-paper))!important;
+    color:var(--et-ink)!important;box-shadow:none!important;
+  }
+  & .agenda--day li.agenda--course:is(:hover,:focus-within) > div {
+    background:color-mix(in srgb,var(--et-course,var(--et-action)) 26%,var(--et-paper))!important;
+    border-radius:12px!important
+  }
+  & .agenda--day li.agenda--course .et-lesson-head {line-height:16px!important}
+  & .agenda--day li.agenda--course .is-subject {color:var(--et-ink)!important;font:660 13px/16px var(--ui)!important}
+  & .agenda--day li.agenda--course .et-agenda-time {font:500 11.5px/15px var(--ui)!important;opacity:.85!important}
+  & .agenda--day li.agenda--course span.et-lesson-meta {font:450 11.5px/15px var(--ui)!important;opacity:.8!important}
+  @container(max-width:188px){
+    & .agenda--day li.agenda--course > div {padding:5px 6px!important}
+    & .agenda--day li.agenda--course span.et-lesson-head {display:block!important;padding:0!important}
+    & .agenda--day li.agenda--course span.et-lesson-head > span {display:block!important;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+    & .agenda--day li.agenda--course span.et-lesson-head > .et-agenda-time {font-size:11px!important;letter-spacing:-.02em}
+    & .agenda--day li.agenda--course.et-short-lesson .et-agenda-time {display:none!important}
+  }
+  @container(max-width:119px) {
+    & .agenda--day ul:not(.dropdown--list) {margin-inline:2px!important}
+    & .agenda--day li.agenda--course > div {padding-inline:4px!important}
+    & .agenda--day li.agenda--course span.et-lesson-head > .et-agenda-time {font-size:10px!important;letter-spacing:-.035em}
+    & .agenda--day li.agenda--course .is-subject {font-size:12px!important}
+  }
+  @media(max-width:700px){& .agenda--days > .agenda--day {min-width:128px!important}}
+}
+@media(min-width:701px) and (max-width:1150px){
+  html:root.et-studio[data-et-route=agenda] body .agenda-filter {
+    padding-inline:10px 60px!important;
+    & .popover-tabs ul li {width:auto!important;min-width:0!important;flex:0 0 auto!important}
+    & .popover-tabs ul li a {font-size:12px!important;min-width:54px!important;padding-inline:10px!important}
+    & div.datepicker {width:118px!important;min-width:118px!important;flex:0 0 118px!important}
+    & .filter--inner {gap:4px!important}
+    & .filter-checkbox {padding-inline:4px!important;font-size:12px!important}
+    & .et-cal-actions {gap:3px!important}
+    & .et-cal-actions button {width:32px!important;min-width:32px!important;padding-inline:0!important}
+  }
+}

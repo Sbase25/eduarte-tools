@@ -3,11 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { JSDOM } from "jsdom";
 
 const overlaySource = readFileSync(new URL("../extension/overlay.js", import.meta.url), "utf8");
-const badgeLogicSource = readFileSync(new URL("../extension/badge-logic.js", import.meta.url), "utf8");
 const eduarteApiSource = readFileSync(new URL("../extension/eduarte-api.js", import.meta.url), "utf8");
 
 describe("portal action toolbar", () => {
-  it("adds working search, notifications, and profile actions without observing its own updates", () => {
+  it("adds working search and profile actions and caches the page grades", () => {
     const dom = new JSDOM(`<!doctype html><html><head></head><body>
       <header class="header">
         <div class="header-toolbar">
@@ -57,22 +56,18 @@ describe("portal action toolbar", () => {
     window.find = vi.fn();
 
     window.eval(eduarteApiSource);
-    window.eval(badgeLogicSource);
     window.eval(overlaySource);
 
     const toolbar = window.document.getElementById("eduarte-tools-portal-actions");
     const searchButton = toolbar.querySelector(".et-portal-search-button");
     const searchForm = toolbar.querySelector(".et-portal-search");
     const searchInput = searchForm.querySelector("input");
-    const notificationButton = toolbar.querySelector(".et-portal-bell");
-    const notificationPanel = toolbar.querySelector(".et-portal-popover");
-    const count = toolbar.querySelector(".et-portal-count");
 
     expect(toolbar).not.toBeNull();
     expect(toolbar.querySelector(".et-portal-avatar").href).toBe("https://tilburg-student.educus.nl/profiel");
     expect(toolbar.querySelector(".et-portal-avatar img").src).toBe("https://example.test/avatar.png");
-    expect(toolbar.querySelector(".et-portal-message-link").href).toBe("https://tilburg-student.educus.nl/berichten");
-    expect(count.textContent).toBe("4");
+    // Sinds 3.0 heeft de toolbar geen eigen meldingen- of berichtenknop meer
+    expect(toolbar.querySelector(".et-portal-bell")).toBeNull();
     expect(window.chrome.runtime.sendMessage).toHaveBeenCalledWith(
       {
         type: "CACHE_EDUARTE_GRADES",
@@ -91,14 +86,6 @@ describe("portal action toolbar", () => {
     searchInput.value = "rooster";
     searchForm.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
     expect(window.find).toHaveBeenCalledWith("rooster", false, false, true, false, true, false);
-
-    notificationButton.click();
-    expect(notificationPanel.classList.contains("open")).toBe(true);
-    expect(notificationPanel.textContent).toContain("4 ongelezen meldingen");
-
-    const unreadObserver = observers.find((observer) => observer.callback.toString().includes("actions.contains"));
-    unreadObserver.callback([{ target: count }]);
-    expect(window.requestAnimationFrame).not.toHaveBeenCalled();
 
     window.close();
   });

@@ -1,0 +1,31 @@
+html:root.et-studio {
+  --forest:var(--et-deep,#0e3c33);
+  --leaf:var(--et-tint,#c4f1d3);
+  --et-pine:var(--forest);
+  --et-mint:var(--leaf);
+  --et-action:light-dark(var(--forest),var(--leaf));
+  --et-action-ink:light-dark(var(--leaf),var(--forest));
+  --line:color-mix(in srgb,var(--et-ink) 13%,var(--et-page));
+  --faded:color-mix(in srgb,var(--et-ink) 65%,var(--et-page));
+  --warn:light-dark(#a43512,#ffb59a);
+  --peach:light-dark(#ffe1d2,#592d26);
+  --rail:196px;
+}
+html:root.et-studio[data-et-route=resultaten] {
+  & #et-forest {display:none!important}
+  &.et-forest-open {
+    background:var(--et-page,#f6f4ee)!important;
+    & body, & body .l-container {background:var(--et-page,#f6f4ee)!important}
+    & body .l-flex-content, & #eduarte-tools-overlay {display:none!important}
+    & body #et-forest {display:block!important;position:fixed!important;inset:0 0 0 var(--rail)!important;overflow:auto!important;background:var(--et-page,#f6f4ee)!important;z-index:5!important;color-scheme:inherit!important}
+
+  }
+  & #et-forest-return {background:var(--forest)!important;color:#fff!important;padding:10px 18px!important;border-radius:24px!important;border:0!important;margin-bottom:12px!important;cursor:pointer}
+  &.et-forest-open #et-forest-return {display:none!important}
+}
+@media(max-width:959px){
+  html:root.et-studio.et-forest-open[data-et-route=resultaten] {
+    --rail:0px;
+    & body nav.navigation.navigation--student {display:none!important}
+  }
+}

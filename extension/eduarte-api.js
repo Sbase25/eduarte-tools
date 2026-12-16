@@ -35,6 +35,27 @@
     const seenCells = new Set();
     const grades = [];
 
+    // Each matrix cell may contain several tests. Final results are separate.
+    const matrix = [...document.querySelectorAll("table.result-overview--table")];
+    if (matrix.some(table => table.querySelector("td.result-overview--grades"))) {
+      matrix.forEach((table,ti) => [...table.rows].forEach((row,ri) => {
+        const subject = row.querySelector(".result-overview--course")?.textContent.trim() || row.cells[0]?.textContent.trim();
+        row.querySelectorAll("td.result-overview--grades").forEach((cell,ci) => {
+          const marks = [...cell.querySelectorAll(".grade-structure--grade")];
+          const candidates = marks.length ? marks : [...cell.querySelectorAll(".lozange")];
+          (candidates.length ? candidates : [cell]).forEach((mark,i)=>{
+            if (mark.closest(".is-average,.jcarousel-clone")) return;
+            const result = parseGrade(mark.textContent,minimum,maximum);
+            if(result===null) return;
+            const element=mark.closest(".lozange") || mark;
+            const weight=getWeight(mark,row) ?? getWeight(element,row) ?? getWeight(cell,row);
+            grades.push({id:('test-'+ti+'-'+ri+'-'+ci+'-'+i),result,
+              weight:weight??1,hasWeight:weight!==null,title:subject||'Toets',rowIndex:ri,columnIndex:cell.cellIndex,element});
+          });
+        });
+      }));
+      return grades;
+    }
     tables.forEach((table, tableIndex) => {
       [...table.querySelectorAll("tr")].forEach((row, rowIndex) => {
         const cells = [...row.querySelectorAll("th, td")];

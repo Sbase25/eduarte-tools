@@ -10,22 +10,6 @@ const value = computed({
   set(v) { emit("update:modelValue", v); },
 });
 
-function selectTab(tab) {
-  if (tab.id === "packs" || tab.id === "team") {
-    if (typeof chrome !== "undefined" && chrome.runtime?.sendMessage) {
-      chrome.runtime.sendMessage({ type: "OPEN_EDUARTE_TOOLS_PAGE", page: tab.id }, (response) => {
-        const error = chrome.runtime.lastError;
-        if (error) console.error("Eduarte Tools kon de pack opening niet openen.", error.message);
-        else if (!response?.success) console.error("Eduarte Tools kon de pack opening niet openen.", response?.error);
-      });
-    } else {
-      window.open(new URL(`/${tab.id}.html`, window.location.href).href, "_blank", "noopener");
-    }
-    return;
-  }
-  value.value = tab.id;
-}
-
 const tabs = [
   { id: "theme", name: "Thema", icon: "format_paint" },
   { id: "login", name: "Inloggen", icon: "key" },
@@ -33,21 +17,18 @@ const tabs = [
   { id: "start", name: "Start", icon: "home" },
   { id: "grades", name: "Cijfers", icon: "workspace_premium" },
   { id: "shortcuts", name: "Sneltoetsen", icon: "keyboard" },
-  { id: "packs", name: "Packs", icon: "redeem" },
-  { id: "team", name: "Team", icon: "groups" },
-  { id: "ideas", name: "Ideeën", icon: "lightbulb" },
   { id: "about", name: "Over", icon: "info" },
 ];
 </script>
 
 <template>
   <nav id="navigation-rail">
-    <button v-for="tab in tabs" :key="tab.id" class="navigation-item" type="button" @click="selectTab(tab)" :data-active="tab.id === value" :aria-current="tab.id === value ? 'page' : undefined">
+    <button v-for="tab in tabs" :key="tab.id" class="navigation-item" type="button" @click="value = tab.id" :data-active="tab.id === value" :aria-current="tab.id === value ? 'page' : undefined">
       <div class="navigation-item-icon-wrapper" :data-active="tab.id === value">
         <Icon :filled="tab.id === value">{{ tab.icon }}</Icon>
         <div class="navigation-item-state-layer"></div>
       </div>
-      <span>{{ tab.name }}</span>
+      <span>{{ $t(tab.name) }}</span>
     </button>
   </nav>
 </template>
@@ -61,16 +42,17 @@ const tabs = [
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 0;
-  padding-top: 20px;
+  gap: 4px;
+  padding: 16px 0;
   border-right: 1px solid var(--color-outline-variant);
   background-color: var(--color-surface-container-low);
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .navigation-item {
   position: relative;
   display: flex;
-  flex: 0 0 55px;
+  flex: 0 0 57px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -115,4 +97,12 @@ const tabs = [
 .navigation-item:hover .navigation-item-state-layer { opacity: .08; }
 .navigation-item:focus-visible .navigation-item-state-layer { opacity: .12; }
 .navigation-item:active .navigation-item-icon-wrapper { transform: scale(.95); }
+.navigation-item:last-child { margin-top: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .navigation-item-icon-wrapper[data-active=true] { animation: select-item 190ms cubic-bezier(.2,.8,.2,1.15); }
+  @keyframes select-item { from { transform: scaleX(.82); border-radius: 9px; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navigation-item, .navigation-item * { transition: none; transform: none !important; }
+}
 </style>
