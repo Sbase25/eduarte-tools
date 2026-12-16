@@ -17,4 +17,11 @@ import "./variables.css";
 import "./shared.css";
 
 followPortalTheme();
-createApp(App).mount("#app");
+import { loadLanguage, translate, language } from "./language.js";
+import { watchEffect } from "vue";
+
+loadLanguage();
+watchEffect(()=>{ document.documentElement.lang = language.value; });
+const app = createApp(App);
+app.config.globalProperties.$t = translate;
+app.mount("#app");

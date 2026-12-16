@@ -75,17 +75,26 @@
     if (!apiHost) throw Error("Open je Eduarte-portaal eerst.");
     if (data[ACCOUNT_KEY]?.server) throw Error("Ontkoppel eerst de server.");
     const config=await serverRequest(feed,"config",{apiHost});
+    if (!chrome.identity?.getRedirectURL || !chrome.identity?.launchWebAuthFlow)
+      throw Error("Deze browser ondersteunt de serverkoppeling niet.");
     const redirect=chrome.identity.getRedirectURL("calendar");
     if (redirect!==config.redirect) throw Error("Deze extensie is nog niet geregistreerd voor serverkoppeling.");
     const {verifier,challenge}=await pkcePair();
     const state=base64Url(crypto.getRandomValues(new Uint8Array(32)));
     const params=new URLSearchParams({response_type:"code",client_id:config.clientId,
       redirect_uri:redirect,state,code_challenge:challenge,code_challenge_method:"S256"});
-    const result=await chrome.identity.launchWebAuthFlow({interactive:true,url:AUTHORIZE_URL+"?"+params});
-    const callback=new URL(result);
+    let callback;
+    try {
+      const result=await chrome.identity.launchWebAuthFlow({interactive:true,url:AUTHORIZE_URL+"?"+params});
+      callback=new URL(result);
+    } catch {
+      throw Error("Aanmelden is afgebroken of mislukt. Je bestaande instellingen zijn behouden.");
+    }
     const code=callback.searchParams.get("code");
     if (callback.origin+callback.pathname!==redirect || callback.searchParams.get("state")!==state || !code)
       throw Error("De serverkoppeling is geannuleerd.");
+    if ((await get([FEED_KEY]))[FEED_KEY]?.id!==feed.id)
+      throw Error("Je agenda-link is gewijzigd. Start de koppeling opnieuw.");
     await serverRequest(feed,"connect",{apiHost,code,verifier});
     await set({[ACCOUNT_KEY]:{apiHost,server:true,connectedAt:Date.now()},eduarteCalendarLastError:"",eduarteCalendarLastSync:0});
     await local().remove([LOGIN_KEY,SENT_KEY]);
@@ -106,6 +115,8 @@
     const data=await get([FEED_KEY,ACCOUNT_KEY]);
     if (data[ACCOUNT_KEY]?.server) await serverRequest(data[FEED_KEY],"disconnect");
     await local().remove([LOGIN_KEY, ACCOUNT_KEY, SENT_KEY]);
+    await session().remove(PENDING_KEY);
+    await set({eduarteCalendarLastError:""});
     return { success: true };
   }
 
@@ -379,17 +390,31 @@
   }
 
   async function request(path, options = {}) {
-    const res = await fetch(`${SERVER}${path}`, {
-      ...options, redirect:"error",
-      headers: { "Content-Type": "application/json", ...options.headers },
-    });
+    let res;
+    try {
+      res = await fetch(`${SERVER}${path}`, {
+        ...options, redirect:"error", signal:AbortSignal.timeout(25000),
+        headers: { "Content-Type": "application/json", ...options.headers },
+      });
+    } catch (error) {
+      if (error.name === "TimeoutError") throw Error("De agendaservice reageert te laat. Controleer de status en probeer het opnieuw.");
+      if (error instanceof TypeError) throw Error("De agendaservice is niet bereikbaar. Controleer je verbinding.");
+      throw error;
+    }
+    if (res.status === 404 && path.endsWith("/server")) {
+      throw Error("Bijwerken met gesloten browser is nog niet beschikbaar op deze agendaservice.");
+    }
     const data = await res.json().catch(() => null);
     if (!res.ok) throw new Error(data?.error || `Agenda-server gaf fout ${res.status}`);
     return data;
   }
 
   async function create() {
-    const { id, token } = await request("/api/feeds", { method: "POST" });
+    const existing = (await get([FEED_KEY]))[FEED_KEY];
+    if (existing?.id) return { success:true, url:feedUrl(existing.id) };
+    const response = await request("/api/feeds", { method: "POST" });
+    if (!response?.id || !response.token) throw Error("Geen geldige agenda-link ontvangen.");
+    const { id, token } = response;
     await set({ [FEED_KEY]: { id, token }, [SENT_KEY]: [], eduarteCalendarLastSync: 0, eduarteCalendarLastError: "" });
     if (await loadLogin()) sync();
     return { success: true, url: feedUrl(id) };
@@ -437,7 +462,8 @@
       if (!feed) return { success: false, error: "Maak eerst een agenda-link via Eduarte Tools → Startpagina." };
       if ((await get([ACCOUNT_KEY]))[ACCOUNT_KEY]?.server) {
         const updated=await serverRequest(feed,"sync");
-        await serverStatus();
+        // A successful update remains successful if the separate status request fails.
+        await set({eduarteCalendarLastSync:Date.now(),eduarteCalendarLastError:""});
         return updated;
       }
       const call = apiClient(await accessToken());

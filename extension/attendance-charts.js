@@ -46,6 +46,7 @@
     @container(max-width:735px){.grid{grid-template-columns:1fr}.grid article{border-radius:24px;padding:22px}.dial{width:190px;margin-block:14px}}
     @media(prefers-reduced-motion:no-preference){:host-context(.et-motion) .bar{animation:scale-in .2s ease-out;transform-origin:left}:host-context(.et-motion) .dial{animation:scale-in .2s ease-out}@keyframes scale-in{from{scale:.93;opacity:0}}}
   </style><header><h2></h2><button type="button" aria-pressed="false">Originele grafieken</button></header><div class="grid"></div>`;
+  globalThis.EduarteLocale?.bind(shadow,"h2,h3,button,.key,.row b,.top strong,.dial span");
   const format=(n,unit='')=>n.toLocaleString('nl-NL',{maximumFractionDigits:2})+unit;
   const grid=shadow.querySelector('.grid'),switcher=shadow.querySelector('button');
   shadow.querySelector('h2').textContent=absent?'Mijn afwezigheid':'Mijn aanwezigheid';

@@ -177,7 +177,7 @@
   }
 
   function getFormattedDate() {
-    return new Intl.DateTimeFormat("nl-NL", {
+    return new Intl.DateTimeFormat(globalThis.EduarteLocale?.locale||"nl-NL", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -644,6 +644,8 @@
     const status = panel.querySelector('[role="status"]');
     const study = container.querySelector(".et-study");
     const root = study.shadowRoot;
+    globalThis.EduarteLocale?.bind(container, ".et-greeting h2,.et-config summary,.et-config h3,.et-options label,.et-config-foot span,.et-config-foot button,.et-no-widgets,.et-weather,.et-weather span,.et-tag,.et-after,.et-when b,.et-lesson-count,.et-left,.et-label,.et-fields label,.et-need span,.et-need small,.et-todo-form input,.et-todo-form button,.et-todo-empty,.et-todo-clear,.et-pomo-mode,#et-pomo-toggle,.et-links a[href='/agenda'] em,.et-links a[href='/resultaten'] em");
+    globalThis.EduarteLocale?.bind(root, "h3,header a,.week>p,.week .detail p,.deadlines header button,.deadlines input,.deadlines form button,.deadlines p,.deadlines small[role=status],.item span,.item button");
     const widgets = [
       ["eduarteGreetingEnabled", "Begroeting en datum", ".et-greeting"],
       ["eduarteWeatherEnabled", "Weer", ".et-weather"],
@@ -666,6 +668,7 @@
         widget.hidden = !shown(key);
         controls.get(key).checked = shown(key);
       }
+      if (shown("eduarteWeekEnabled")) globalThis.EduarteTravel?.refresh();
       const schedule = shown("eduarteTodayEnabled") || shown("eduarteWeekEnabled");
       const tools = ["eduarteTodoEnabled", "eduarteDeadlinesEnabled", "eduartePomodoroEnabled", "eduarteQuickCalcEnabled"].some(shown);
       root.querySelector(".schedule").hidden = !schedule;
@@ -2786,7 +2789,7 @@ function mountStudyTools(container) {
     b.onclick=callback;
     return b;
   };
-  const fmt=(date,opts)=>date.toLocaleDateString('nl-NL',opts);
+  const fmt=(date,opts)=>date.toLocaleDateString(globalThis.EduarteLocale?.locale||'nl-NL',opts);
   const local=(key)=>new Date(key+'T12:00:00');
   const keyOf=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   const hours=m=>[Math.floor(m/60)?Math.floor(m/60)+'u':'',m%60?m%60+' min':''].filter(Boolean).join(' ')||'0 min';
@@ -2826,7 +2829,15 @@ button:hover,.deadlines header button{background:var(--dash-tone)}
 .lesson time,.lesson span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub)}
 .lesson b{font-weight:620;font-size:15px;overflow-wrap:anywhere}
 .lesson span{text-align:right;overflow-wrap:anywhere;text-wrap:pretty}
-.deadlines header{margin-bottom:8px}
+.deadlines header{margin-bottom:8px;flex-wrap:wrap}
+.deadlines header .line{gap:4px}
+.deadlines header button:is(.linked,[aria-expanded=true]),.teams-settings button{background:var(--et-action);color:var(--et-action-ink)}
+.deadlines header button:hover,.teams-settings button:hover{filter:brightness(.93)}
+.teams-settings{padding:10px 0 14px;border-bottom:1px solid var(--rule);margin-bottom:10px}
+.teams-settings p{margin:0 0 10px}
+.teams-settings .line{gap:14px}
+.teams-status{margin:0 0 10px}
+.item .source{color:var(--et-action);font-weight:600;white-space:nowrap}
 .deadlines form{margin:12px 0;display:grid;gap:8px}
 .line{flex-wrap:wrap}
 .line input{flex:1;min-width:min(125px,100%)}
@@ -2835,7 +2846,9 @@ input{display:block;width:100%;padding:10px 12px;background:var(--dash-fill);bor
 .item{padding:10px 0}
 .item+.item{border-top:1px solid var(--rule)}
 .item div{min-width:0;flex:1;overflow-wrap:anywhere}
-.item b{font-weight:580}
+.item b{font-weight:580;overflow-wrap:anywhere}
+.teams-link{display:block;width:fit-content;padding:3px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.deadlines input[type=url]{min-width:0}
 .item small{margin:2px 0 0}
 .item span{font-size:12px;color:var(--sub)}
 .item .urgent{color:var(--warn)}
@@ -2882,6 +2895,7 @@ input{display:block;width:100%;padding:10px 12px;background:var(--dash-fill);bor
     function choose(entry){
       [...chart.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(entries[i]===entry)));
       const lessons=entry.lessons;
+      globalThis.EduarteTravel?.mount(week, [{date:entry.key, lessons}], detail);
       const time=globalThis.EduarteAgenda.formatTime;
       const label=fmt(entry.date,{weekday:'long'});
       detail.replaceChildren();
@@ -2911,12 +2925,58 @@ input{display:block;width:100%;padding:10px 12px;background:var(--dash-fill);bor
     const card=el(utilities,'section',null,'deadlines');
     const head=el(card,'header');
     el(head,'h3','Deadlines');
-    const add=button(head,'+ Nieuw',()=>{form.hidden=false;title.focus()});
+    const tr=(nl,en)=>globalThis.EduarteLocale?.english?en:nl;
+    const actions=el(head,'div',null,'line');
+    const connect=button(actions,'Teams',()=>{
+      settings.hidden=!settings.hidden;
+      connect.setAttribute('aria-expanded',String(!settings.hidden));
+      if(!settings.hidden)form.hidden=true;
+    });
+    connect.setAttribute('aria-controls','teams-settings');
+    connect.setAttribute('aria-expanded','false');
+    const add=button(actions,'+ Nieuw',()=>{
+      settings.hidden=true;
+      connect.setAttribute('aria-expanded','false');
+      form.hidden=false;title.focus();
+    });
+    const settings=el(card,'div',null,'teams-settings');
+    settings.id='teams-settings';
+    settings.hidden=true;
+    el(settings,'p',tr(
+      'Open Opdrachten in Teams op het web. Titels, inleverdatums en links van zichtbare opdrachten blijven in deze browser.',
+      'Open Assignments in Teams on the web. Titles, due dates and links from visible assignments stay in this browser.'
+    ));
+    const options=el(settings,'div',null,'line');
+    const portal=location.hostname;
+    let enabled=false, snapshot;
+    const toggle=button(options,'',async()=>{
+      toggle.disabled=true;
+      try{
+        await chrome.storage.local.set({
+          eduarteTeamsImport:enabled?null:{portal},
+          eduarteTeamsSnapshot:null
+        });
+      }catch{status.textContent=tr('Opslaan mislukt. Probeer het opnieuw.','Save failed. Try again.')}
+      finally{toggle.disabled=false}
+    });
+    toggle.disabled=true;
+    const openTeams=el(options,'a','Open Teams');
+    openTeams.href='https://teams.microsoft.com/';
+    openTeams.target='_blank';openTeams.rel='noopener noreferrer';
+    const syncStatus=el(card,'small',null,'teams-status');
+    syncStatus.setAttribute('role','status');
+    syncStatus.hidden=true;
     const form=el(card,'form');
     form.hidden=true;
     const title=el(form,'input');
     title.placeholder='Bijv. Verslag Nederlands'; title.required=true;title.maxLength=80;
     title.setAttribute('aria-label','Opdracht');
+    const teams=el(form,'input');
+    teams.type='url';teams.placeholder='Teams-link (optioneel)';
+    teams.setAttribute('aria-label',teams.placeholder);
+    teams.autocomplete='off';
+    teams.maxLength=4096;
+    const teamsLink=value=>globalThis.EduarteTeamsLink?.parse(value);
     const line=el(form,'div',null,'line');
     const date=el(line,'input');date.type='date';date.required=true;date.value=keyOf(new Date());date.setAttribute('aria-label','Inleverdatum');
     el(line,'button','Bewaar').type='submit';
@@ -2925,19 +2985,49 @@ input{display:block;width:100%;padding:10px 12px;background:var(--dash-fill);bor
     const status=el(card,'small');status.setAttribute('role','status');
     let items=[],busy=false;
     const render=()=>{
+      toggle.textContent=enabled?tr('Uitzetten en wissen','Turn off and clear'):tr('Inschakelen','Enable');
+      connect.classList.toggle('linked',enabled);
+      syncStatus.hidden=!enabled;
+      const current=enabled && snapshot?.portal===portal && Array.isArray(snapshot.items);
+      if(enabled){
+        const count=current?snapshot.items.length:0;
+        syncStatus.textContent=current
+          ? tr(count+(count===1?' opdracht':' opdrachten')+' uit Teams',count+(count===1?' assignment':' assignments')+' from Teams')
+            +' · '+tr('bijgewerkt ','updated ')+new Date(snapshot.updated).toLocaleString(globalThis.EduarteLocale?.locale||'nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+          : tr('Open Opdrachten in Teams op het web om te beginnen.','Open Assignments in Teams on the web to get started.');
+      }
+      const merged=items.slice();
+      if(current){
+        const manualLinks=new Set(items.map(item=>teamsLink(item.teamsUrl)).filter(Boolean));
+        for(const entry of snapshot.items){
+          if(!entry?.name || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date))continue;
+          if(manualLinks.has(teamsLink(entry.teamsUrl)))continue;
+          merged.push({...entry,imported:true});
+        }
+        merged.sort((a,b)=>a.date.localeCompare(b.date));
+      }
       list.replaceChildren();
-      if(!items.length){
+      if(!merged.length){
         el(list,'p','Geen deadlines gepland.');
         return;
       }
       const today=Date.parse(keyOf(new Date()));
-      for(const item of items){
+      for(const item of merged){
         const row=el(list,'div',null,'item');
         const diff=Math.round((Date.parse(item.date)-today)/86400000);
         const info=el(row,'div');
         el(info,'b',item.name);
+        const link=teamsLink(item.teamsUrl);
+        if(link){
+          const open=el(info,'a','Open in Teams','teams-link');
+          open.href=link;open.target='_blank';open.rel='noopener noreferrer';
+        }
         el(info,'small',fmt(local(item.date),{weekday:'short',day:'numeric',month:'short',year:'numeric'}));
         el(row,'span',diff<0?'Verlopen':diff===0?'Vandaag':diff===1?'Morgen':diff+' dagen',diff<=1?'urgent':'');
+        if(item.imported){
+          el(row,'span','Teams','source');
+          continue;
+        }
         const done=button(row,'✓',()=>save(items.filter(x=>x!==item),false));
         done.title='Afronden';done.setAttribute('aria-label',item.name+' afronden');
       }
@@ -2949,21 +3039,44 @@ input{display:block;width:100%;padding:10px 12px;background:var(--dash-fill);bor
         next.sort((a,b)=>a.date.localeCompare(b.date));
         await chrome.storage.local.set({eduarteStudyDeadlines:next});
         items=next;render();
-        if(adding){title.value='';form.hidden=true;add.focus()}
+        if(adding){title.value='';teams.value='';form.hidden=true;add.focus()}
         status.textContent=adding?'Bewaard in deze browser':'Afgerond';
       }catch{status.textContent='Opslaan mislukt. Probeer het opnieuw.'}
       finally{busy=false}
     }
     add.disabled=true;
-    chrome.storage.local.get(['eduarteStudyDeadlines'],s=>{
+    const keys=['eduarteStudyDeadlines','eduarteTeamsImport','eduarteTeamsSnapshot'];
+    chrome.storage.local.get(keys,s=>{
       if(chrome.runtime.lastError){status.textContent='Laden mislukt.';return}
       items=Array.isArray(s.eduarteStudyDeadlines)?s.eduarteStudyDeadlines:[];
-      render();add.disabled=false;
+      enabled=s.eduarteTeamsImport?.portal===portal;
+      snapshot=s.eduarteTeamsSnapshot;
+      render();add.disabled=false;toggle.disabled=false;
     });
+    const deadlinesChanged=(changes,area)=>{
+      if(!container.isConnected){chrome.storage.onChanged.removeListener?.(deadlinesChanged);return}
+      if(area!=='local'||!keys.some(key=>changes[key]))return;
+      if(changes.eduarteStudyDeadlines)items=changes.eduarteStudyDeadlines.newValue||[];
+      if(changes.eduarteTeamsImport)enabled=changes.eduarteTeamsImport.newValue?.portal===portal;
+      if(changes.eduarteTeamsSnapshot){
+        snapshot=changes.eduarteTeamsSnapshot.newValue;
+        const before=new Set((changes.eduarteTeamsSnapshot.oldValue?.items||[]).map(item=>item.name+' '+item.date));
+        const added=(snapshot?.items||[]).filter(item=>!before.has(item.name+' '+item.date)).length;
+        if(enabled&&added)status.textContent=tr(added+(added===1?' nieuwe opdracht':' nieuwe opdrachten')+' uit Teams toegevoegd',added+(added===1?' new assignment':' new assignments')+' added from Teams');
+      }
+      render();
+    };
+    chrome.storage.onChanged.addListener(deadlinesChanged);
     form.onsubmit=e=>{
       e.preventDefault();
       if(!title.value.trim()){title.focus();return}
-      save([...items,{name:title.value.trim(),date:date.value}],true);
+      const teamsUrl=teamsLink(teams.value.trim());
+      if(teams.value.trim()&&!teamsUrl){
+        status.textContent='Plak een directe HTTPS-link naar Microsoft Teams.';
+        teams.focus();
+        return;
+      }
+      save([...items,{name:title.value.trim(),date:date.value,...(teamsUrl?{teamsUrl}:{})}],true);
     };
     const refresh=setInterval(()=>{if(!container.isConnected)clearInterval(refresh);else render()},60000);
   }

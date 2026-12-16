@@ -1,3 +1,4 @@
+import { nsRequest } from "./ns.js";
 import { runDue, serverAction } from "./sync.js";
 // Eduarte Tools - agenda-server (Cloudflare Worker + D1)
 //
@@ -59,6 +60,10 @@ export default {
           "Access-Control-Allow-Headers": "Authorization, Content-Type",
         },
       });
+    }
+
+    if (path === "/api/ns/stations" || path === "/api/ns/trip") {
+      return nsRequest(request, env, path);
     }
 
     if (request.method === "POST" && path === "/api/feeds") {

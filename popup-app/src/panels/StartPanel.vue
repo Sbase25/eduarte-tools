@@ -45,37 +45,37 @@ function useCurrentLocation() {
 </script>
 
 <template>
-  <p class="note">Kies wat je op je Eduarte-startpagina wilt zien.</p>
-  <SwitchInput v-model="s.eduarteStartEnabled" title="Eigen startpagina" subtitle="Zet je widgets bovenaan de Eduarte-startpagina." />
-  <div class="section-label">Weer</div>
-  <SwitchInput v-model="s.eduarteWeatherEnabled" title="Weer" subtitle="Het weer van vandaag, met kans op regen." />
+  <p class="note">{{ $t("Kies wat je op je Eduarte-startpagina wilt zien.") }}</p>
+  <SwitchInput v-model="s.eduarteStartEnabled" :title="$t('Eigen startpagina')" :subtitle="$t('Zet je widgets bovenaan de Eduarte-startpagina.')" />
+  <div class="section-label">{{ $t("Weer") }}</div>
+  <SwitchInput v-model="s.eduarteWeatherEnabled" :title="$t('Weer')" :subtitle="$t('Het weer van vandaag, met kans op regen.')" />
   <template v-if="s.eduarteWeatherEnabled">
   <div class="setting">
-    <h3 class="setting-title">Weer op basis van je locatie</h3>
-    <span class="setting-subtitle">Het weer volgt waar je bent. Je locatie gaat alleen naar de weerdienst.</span>
+    <h3 class="setting-title">{{ $t("Weer op basis van je locatie") }}</h3>
+    <span class="setting-subtitle">{{ $t("Het weer volgt waar je bent. Je locatie gaat alleen naar de weerdienst.") }}</span>
     <md-filled-tonal-button class="location-button" type="button" :disabled="requestingLocation" @click="useCurrentLocation">
-      {{ requestingLocation ? "Locatie ophalen..." : "Gebruik huidige locatie" }}
+      {{ $t(requestingLocation ? "Locatie ophalen..." : "Gebruik huidige locatie") }}
     </md-filled-tonal-button>
-    <span v-if="locationStatus" class="location-status" role="status">{{ locationStatus }}</span>
+    <span v-if="locationStatus" class="location-status" role="status">{{ $t(locationStatus) }}</span>
   </div>
   <div class="setting">
-    <MaterialTextField v-model="s.eduarteWeatherCity" label="Of typ een plaatsnaam" placeholder="Utrecht" autocomplete="off" />
-    <span class="setting-subtitle">Voor als je je locatie niet wilt delen.</span>
+    <MaterialTextField v-model="s.eduarteWeatherCity" :label="$t('Of typ een plaatsnaam')" placeholder="Utrecht" autocomplete="off" />
+    <span class="setting-subtitle">{{ $t("Voor als je je locatie niet wilt delen.") }}</span>
   </div>
   </template>
   <div class="section-label">Widgets</div>
-  <SwitchInput v-model="s.eduarteGreetingEnabled" title="Begroeting en datum" subtitle="Bijvoorbeeld 'Goedemorgen' met de datum van vandaag." />
-  <SwitchInput v-model="s.eduarteShortcutsEnabled" title="Snelkoppelingen" subtitle="Knoppen naar Teams, Outlook, OneDrive, Office en je cijfers." />
-  <SwitchInput v-model="s.eduartePomodoroEnabled" title="Pomodoro-timer" subtitle="25 minuten leren, 5 minuten pauze." />
-  <SwitchInput v-model="s.eduarteTodayEnabled" title="Vandaag" subtitle="Welke les nu bezig is en wat er vandaag nog komt." />
-  <SwitchInput v-model="s.eduarteQuickCalcEnabled" title="Cijfercalculator" subtitle="Reken uit welk cijfer je nodig hebt voor je doelgemiddelde." />
+  <SwitchInput v-model="s.eduarteGreetingEnabled" :title="$t('Begroeting en datum')" :subtitle="$t('Bijvoorbeeld \'Goedemorgen\' met de datum van vandaag.')" />
+  <SwitchInput v-model="s.eduarteShortcutsEnabled" :title="$t('Snelkoppelingen')" :subtitle="$t('Knoppen naar Teams, Outlook, OneDrive, Office en je cijfers.')" />
+  <SwitchInput v-model="s.eduartePomodoroEnabled" :title="$t('Pomodoro-timer')" :subtitle="$t('25 minuten leren, 5 minuten pauze.')" />
+  <SwitchInput v-model="s.eduarteTodayEnabled" :title="$t('Vandaag')" :subtitle="$t('Welke les nu bezig is en wat er vandaag nog komt.')" />
+  <SwitchInput v-model="s.eduarteQuickCalcEnabled" :title="$t('Cijfercalculator')" :subtitle="$t('Reken uit welk cijfer je nodig hebt voor je doelgemiddelde.')" />
   <div class="setting">
-    <h3 class="setting-title">Beweging van kaarten</h3>
-    <MaterialSlider v-model="s.eduarteAnimationSpeed" min="0" max="100" label="Beweging van kaarten" />
+    <h3 class="setting-title">{{ $t("Beweging van kaarten") }}</h3>
+    <MaterialSlider v-model="s.eduarteAnimationSpeed" min="0" max="100" :label="$t('Beweging van kaarten')" />
     <div class="range-value">{{ s.eduarteAnimationSpeed }}%</div>
   </div>
-  <div class="section-label">Agenda</div>
-  <SwitchInput v-model="s.eduarteCompactAgenda" title="Compacte agenda" subtitle="Hele week op één scherm, korte lesnamen en een kleur per vak." />
+  <div class="section-label">{{ $t("Agenda") }}</div>
+  <SwitchInput v-model="s.eduarteCompactAgenda" :title="$t('Compacte agenda')" :subtitle="$t('Hele week op één scherm, korte lesnamen en een kleur per vak.')" />
   <CalendarLink />
 </template>
 
