@@ -384,6 +384,41 @@
     return { from: monday.toISOString(), to: to.toISOString(), events: toEvents(lessons) };
   }
 
+  // Eduarte Wrapped: lessen van het schooljaar tot vandaag, alleen met de
+  // lokale app-koppeling. Gaat rechtstreeks naar Eduarte, nooit naar de agendaserver.
+  async function fetchSchoolYear(from, now = new Date()) {
+    const { [ACCOUNT_KEY]: account } = await get([ACCOUNT_KEY]);
+    if (account?.server) throw new Error("Werkt alleen met de lokale Eduarte-koppeling.");
+    const call = apiClient(await accessToken());
+    const { body: me } = await call("/account/me");
+    const deelnemer = selfId(me?.deelnemer);
+    if (deelnemer == null) throw new Error("Geen deelnemer gevonden in je Eduarte-account.");
+    const [y, m, d] = from.split("-").map(Number);
+    const lessons = new Map();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    for (let start = mondayOf(new Date(y, m - 1, d)); start < end; start = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7)) {
+      const next = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+      const { year, week } = isoWeek(start);
+      const params = [
+        ["deelnemer", deelnemer],
+        ["beginDatumTijdAfter", dateOnly(start)],
+        ["beginDatumTijdBefore", dateOnly(next)],
+        ["categories", "ROOSTER"],
+        ["geoorloofdAfwezig", "BOTH"],
+        ["isoWeek", week],
+        ["isoJaar", year],
+        ["sort", "asc-beginDatumTijd"],
+      ];
+      for (const item of await getAllItems(call, "/afspraak", params)) {
+        const lesson = toLesson(item);
+        if (lesson && Date.parse(lesson.start) < end.getTime()) lessons.set(lesson.id, lesson);
+      }
+    }
+    const { body } = await call(`/deelnemer/${deelnemer}/afspraakwijzigingen`, [["datumVanaf", from], ["datumTot", dateOnly(now)]]);
+    applyChanges(lessons, Array.isArray(body) ? body : body?.items || []);
+    return [...lessons.values()].map(({ title, start, end: stop, cancelled }) => ({ title, start, end: stop, cancelled }));
+  }
+
   // ---------- agenda-server ----------
   function feedUrl(id) {
     return `${SERVER}/cal/${id}.ics`;
@@ -501,5 +536,6 @@
   return {
     apiClient, uploadRoster, serverConnect, serverStatus, SERVER, feedUrl, create, remove, sync, startLogin, logout, handleRedirect,
     apiHostFor, authorizeUrl, toLesson, applyChanges, toEvents, getAllItems, fetchRooster, isoWeek, mondayOf,
+    fetchSchoolYear,
   };
 });

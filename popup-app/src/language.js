@@ -3,6 +3,8 @@ import { ref } from "vue";
 const english = {
   "Eduarte Tools maakt Eduarte fijner. Gemaakt door een mbo-student, voor mbo-studenten.": "Eduarte Tools makes Eduarte easier to use. Built by a vocational student for fellow students.",
   "Werkt op": "Works with",
+  "Jouw schooljaar in schermen": "Your school year, screen by screen",
+  "Bekijk": "Open",
   "Eduarte-portalen op educus.nl en eduarte.nl met de gewone school- of Microsoft-login.": "Eduarte portals on educus.nl and eduarte.nl using school or Microsoft sign-in.",
   "Volg Eduarte Tools": "Follow Eduarte Tools",
   "Nieuws, tips en updates op Instagram:": "News, tips and updates on Instagram",

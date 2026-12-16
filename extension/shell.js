@@ -55,6 +55,7 @@
     toggle.addEventListener('click',()=>setCollapsed(!root.classList.contains('et-nav-collapsed')));
     header.append(toggle);
     setCollapsed(root.classList.contains('et-nav-collapsed'));
+    globalThis.EduarteLocale?.ready.then(()=>setCollapsed(root.classList.contains('et-nav-collapsed')));
   }
   function navigation(){
     const nav=document.querySelector('nav.navigation--student');
@@ -74,10 +75,12 @@
     for(const a of links){
       const text=compact(a.textContent).toLowerCase();
       const page=/uitloggen|afmelden|sign out/.test(text)?'logout':/profiel|profile/.test(text)?'account':(a.pathname?.split('/')[1]||'home');
-      if(globalThis.EduarteLocale?.english){
+      // Wait for the stored language choice; before it loads, `english` only reflects the browser UI language.
+      globalThis.EduarteLocale?.ready.then(()=>{
+        if(!globalThis.EduarteLocale.english)return;
         globalThis.EduarteLocale.localize(a);
         for(const span of a.querySelectorAll('span'))globalThis.EduarteLocale.localize(span);
-      }
+      });
       if(!a.querySelector('.et-symbol')&&glyphs[page]){
         a.prepend(icon(glyphs[page]));
         a.classList.add('et-has-symbol');
@@ -87,13 +90,18 @@
     match ||= links.find(a=>a.matches('[aria-current=page],.is-selected')||a.parentElement.matches('.is-selected,.active,.is-active'));
     for(const a of links) a.classList.toggle('et-current',a===match);
   }
+  // Page titles depend on the stored language, so wait until it has loaded (a few ms).
+  let localeReady=!globalThis.EduarteLocale;
+  globalThis.EduarteLocale?.ready.then(()=>{localeReady=true;page()});
   function page(){
+    if(!localeReady)return;
     const header=document.querySelector('header.header');
     const heading=header?.querySelector('.header-toolbar h1');
     const pageTitle=globalThis.EduarteLocale?.english&&route==='presentie'?'Attendance':{'/presentie/presentie.overzicht':'Aanwezigheid','/presentie/absentie':'Aanwezigheid','/presentie/presentie':'Aanwezigheid','/presentie/verlof':'Aanwezigheid'}[location.pathname];
-    if(globalThis.EduarteLocale?.english){
+    globalThis.EduarteLocale?.ready.then(()=>{
+      if(!globalThis.EduarteLocale.english)return;
       for(const ctrl of document.querySelectorAll("header.header .header-tabs a,.agenda-filter .popover-tabs a,header.header .header-toolbar h1"))globalThis.EduarteLocale.localize(ctrl);
-    }
+    });
     const crumb=heading?.querySelector('a');
     const activeTab=header?.querySelector('.header-tabs li.is-selected>a');
     if(activeTab&&!activeTab.hasAttribute('aria-current')){

@@ -32,6 +32,47 @@ if (chrome.contextMenus && globalThis.EduarteTeamsLink) {
   });
 }
 
+// ---------- Eduarte Wrapped ----------
+if (typeof importScripts === "function" && !globalThis.EduarteWrapped) importScripts("wrapped-core.js");
+
+if (chrome.contextMenus && chrome.runtime.onInstalled) {
+  const id = "eduarte-wrapped";
+  const title = lang => (lang || chrome.i18n.getUILanguage()).startsWith("en") ? "Open Eduarte Wrapped" : "Eduarte Wrapped openen";
+  chrome.runtime.onInstalled.addListener(()=>{
+    chrome.storage.local.get("eduarteLanguage", data=>{
+      const text=title(data.eduarteLanguage);
+      chrome.contextMenus.create({id,title:text,contexts:["page"],documentUrlPatterns:["https://*.educus.nl/*","https://*.eduarte.nl/*"]});
+      chrome.contextMenus.create({id:id+"-action",title:text,contexts:["action"]});
+    });
+  });
+  chrome.storage.onChanged.addListener((changes,area)=>{
+    if(area!=="local" || !changes.eduarteLanguage)return;
+    for(const item of [id,id+"-action"])chrome.contextMenus.update(item,{title:title(changes.eduarteLanguage.newValue)});
+  });
+  chrome.contextMenus.onClicked.addListener(info=>{
+    if(info.menuItemId===id || info.menuItemId===id+"-action")chrome.tabs.create({url:chrome.runtime.getURL("wrapped.html"),active:true});
+  });
+}
+
+// Wat je afrondt verdwijnt uit je deadlines; Wrapped onthoudt alleen naam en datum.
+if (globalThis.EduarteWrapped && chrome.storage?.onChanged) {
+  const W = globalThis.EduarteWrapped;
+  let doneQueue = Promise.resolve();
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || (!changes.eduarteStudyDeadlines && !changes.eduarteTeamsSnapshot)) return;
+    const pick = (key, side) => changes[key] ? changes[key][side] : undefined;
+    const today = W.keyOf(new Date());
+    const before = { manual: pick("eduarteStudyDeadlines", "oldValue"), teams: pick("eduarteTeamsSnapshot", "oldValue") };
+    const after = { manual: pick("eduarteStudyDeadlines", "newValue"), teams: pick("eduarteTeamsSnapshot", "newValue") };
+    const finished = W.finishedDeadlines(before, after, today);
+    if (!finished.length) return;
+    doneQueue = doneQueue.then(async () => {
+      const { [W.KEYS.done]: stored } = await chrome.storage.local.get(W.KEYS.done);
+      await chrome.storage.local.set({ [W.KEYS.done]: { items: W.mergeDone(stored?.items, finished), updated: Date.now() } });
+    }).catch(error => console.warn("Eduarte Wrapped could not save a finished deadline.", error));
+  });
+}
+
 const LOCATION_TRACKER_DOCUMENT = "location-tracker.html";
 const PACK_GRADE_CACHE_KEY = "eduartePackGradeCache";
 
@@ -123,7 +164,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       ? "popup-dist/team.html"
       : request.page === "settings"
         ? "popup-dist/index.html"
-        : null;
+        : request.page === "wrapped"
+          ? "wrapped.html"
+          : null;
   if (!extensionPage) {
     sendResponse({ success: false, error: "Onbekende Eduarte Tools-pagina." });
     return;
@@ -530,4 +573,25 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     );
     return true;
   }
+});
+
+// Eduarte Wrapped: heel schooljaar ophalen, alleen op verzoek vanaf wrapped.html
+// en alleen met de lokale koppeling. De verzoeken gaan naar Eduarte zelf.
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request?.type !== "WRAPPED_FETCH_SCHOOL_YEAR") return;
+  if (!globalThis.EduarteWrapped || !globalThis.EduarteCalendar?.fetchSchoolYear ||
+      sender.tab || !sender.url?.startsWith(chrome.runtime.getURL("wrapped.html"))) {
+    sendResponse({ success: false, error: "Alleen beschikbaar vanuit Eduarte Wrapped." });
+    return;
+  }
+  const W = globalThis.EduarteWrapped;
+  (async () => {
+    const year = W.schoolYear(new Date());
+    const lessons = await globalThis.EduarteCalendar.fetchSchoolYear(year.from);
+    const { [W.KEYS.lessons]: stored } = await chrome.storage.local.get(W.KEYS.lessons);
+    const items = W.mergeLessons(stored?.items, lessons, { from: year.from, to: year.today });
+    await chrome.storage.local.set({ [W.KEYS.lessons]: { items, updated: Date.now(), complete: year.from } });
+    return { success: true, count: lessons.length };
+  })().then(sendResponse, error => sendResponse({ success: false, error: error.message }));
+  return true;
 });
