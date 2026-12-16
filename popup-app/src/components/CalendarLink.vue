@@ -1,4 +1,5 @@
 <script setup>
+import { language } from "../language.js";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 
 const hasChrome = typeof chrome !== "undefined" && chrome.runtime?.sendMessage;
@@ -119,52 +120,52 @@ onBeforeUnmount(() => {
 });
 
 function formatTime(ms) {
-  return ms ? new Date(ms).toLocaleString("nl-NL", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "nog niet";
+  return ms ? new Date(ms).toLocaleString(language.value==="en"?"en-GB":"nl-NL", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "nog niet";
 }
 </script>
 
 <template>
   <div class="setting calendar">
-    <h3 class="setting-title">Rooster in je agenda</h3>
+    <h3 class="setting-title">{{ $t("Rooster in je agenda") }}</h3>
     <span class="setting-subtitle">
-      Krijg je lessen in Outlook, Google Agenda of de agenda van je telefoon, met uitval (❌) en wijzigingen (⚠️).
-      {{ account?.server ? "De server werkt je rooster elke twee uur bij, ook als je browser gesloten is." : "De lokale koppeling werkt je rooster elke twee uur bij zolang je browser draait." }}
+      {{ $t("Krijg je lessen in Outlook, Google Agenda of de agenda van je telefoon, met uitval (❌) en wijzigingen (⚠️).") }}
+      {{ $t(account?.server ? "De server werkt je rooster elke twee uur bij, ook als je browser gesloten is." : "De lokale koppeling werkt je rooster elke twee uur bij zolang je browser draait.") }}
     </span>
 
     <div v-if="!account" class="actions">
       <md-filled-tonal-button type="button" :disabled="busy" @click="connect">
-        {{ busy ? "Bezig…" : "Koppel je Eduarte-account" }}
+        {{ $t(busy ? "Bezig…" : "Koppel je Eduarte-account") }}
       </md-filled-tonal-button>
     </div>
     <span v-else class="status">
-      Gekoppeld met {{ account.apiHost }}
-      <md-text-button type="button" @click="disconnect">Ontkoppelen</md-text-button>
+      {{ $t("Gekoppeld met") }} {{ account.apiHost }}
+      <md-text-button type="button" @click="disconnect">{{ $t("Ontkoppelen") }}</md-text-button>
     </span>
 
     <template v-if="!feed">
       <div class="actions">
         <md-filled-tonal-button type="button" :disabled="busy" @click="createLink">
-          {{ busy ? "Bezig…" : "Maak mijn agenda-link" }}
+          {{ $t(busy ? "Bezig…" : "Maak mijn agenda-link") }}
         </md-filled-tonal-button>
       </div>
     </template>
 
     <template v-else>
       <details v-if="!account?.server">
-        <summary style="cursor:pointer">Ook bijwerken als mijn browser dicht is</summary>
-        <p>Geef de agendaservice van Eduarte Tools apart toegang tot je schoolaccount. De server bewaart je vernieuwingssleutel versleuteld en haalt elke twee uur je rooster op. Dit vervangt de lokale koppeling. Met Ontkoppelen verwijder je de sleutel.</p>
+        <summary style="cursor:pointer">{{ $t("Ook bijwerken als mijn browser dicht is") }}</summary>
+        <p>{{ $t("Geef de agendaservice van Eduarte Tools apart toegang tot je schoolaccount. De server bewaart je vernieuwingssleutel versleuteld en haalt elke twee uur je rooster op. Dit vervangt de lokale koppeling. Met Ontkoppelen verwijder je de sleutel.") }}</p>
         <md-filled-tonal-button type="button" :disabled="busy" @click="enableServer">
-          Toestemming geven via Eduarte
+          {{ $t("Toestemming geven via Eduarte") }}
         </md-filled-tonal-button>
       </details>
-      <code class="link" title="Je persoonlijke agenda-link">{{ link() }}</code>
+      <code class="link" :title="$t('Je persoonlijke agenda-link')">{{ link() }}</code>
       <div class="actions">
-        <md-filled-tonal-button type="button" @click="copyLink">{{ copied ? "Gekopieerd!" : "Kopieer link" }}</md-filled-tonal-button>
-        <md-text-button v-if="account" type="button" :disabled="busy" @click="syncNow">Nu bijwerken</md-text-button>
-        <md-text-button v-if="!confirmingDelete" type="button" @click="confirmingDelete = true">Verwijderen</md-text-button>
+        <md-filled-tonal-button type="button" @click="copyLink">{{ $t(copied ? "Gekopieerd!" : "Kopieer link") }}</md-filled-tonal-button>
+        <md-text-button v-if="account" type="button" :disabled="busy" @click="syncNow">{{ $t("Nu bijwerken") }}</md-text-button>
+        <md-text-button v-if="!confirmingDelete" type="button" @click="confirmingDelete = true">{{ $t("Verwijderen") }}</md-text-button>
         <template v-else>
-          <md-text-button type="button" @click="removeLink">Ja, verwijderen</md-text-button>
-          <md-text-button type="button" @click="confirmingDelete = false">Annuleren</md-text-button>
+          <md-text-button type="button" @click="removeLink">{{ $t("Ja, verwijderen") }}</md-text-button>
+          <md-text-button type="button" @click="confirmingDelete = false">{{ $t("Annuleren") }}</md-text-button>
         </template>
       </div>
 
@@ -174,31 +175,31 @@ function formatTime(ms) {
         <button type="button" :class="{ on: app === 'phone' }" @click="app = 'phone'">iPhone</button>
       </div>
       <ol v-if="app === 'outlook'" class="steps">
-        <li>Open <a href="https://outlook.office.com/calendar/addcalendar" target="_blank" rel="noreferrer">Outlook-agenda → Agenda toevoegen</a>.</li>
-        <li>Kies <b>Abonneren via internet</b> en plak de link.</li>
-        <li>Naam: <i>Eduarte rooster</i> → <b>Importeren</b>.</li>
+        <li>Open <a href="https://outlook.office.com/calendar/addcalendar" target="_blank" rel="noreferrer">{{ $t("Outlook-agenda → Agenda toevoegen") }}</a>.</li>
+        <li>{{ $t("Kies") }} <b>{{ $t("Abonneren via internet") }}</b> {{ $t("en plak de link.") }}</li>
+        <li>{{ $t("Naam:") }} <i>{{ $t("Eduarte rooster") }}</i> → <b>{{ $t("Importeren") }}</b>.</li>
       </ol>
       <ol v-else-if="app === 'google'" class="steps">
-        <li>Open <a href="https://calendar.google.com/calendar/r/settings/addbyurl" target="_blank" rel="noreferrer">Google Agenda → Via URL toevoegen</a>.</li>
-        <li>Plak de link en klik <b>Agenda toevoegen</b>.</li>
+        <li>Open <a href="https://calendar.google.com/calendar/r/settings/addbyurl" target="_blank" rel="noreferrer">{{ $t("Google Agenda → Via URL toevoegen") }}</a>.</li>
+        <li>{{ $t("Plak de link en klik") }} <b>{{ $t("Agenda toevoegen") }}</b>.</li>
       </ol>
       <ol v-else class="steps">
-        <li>Instellingen → <b>Agenda</b> → <b>Accounts</b> → <b>Voeg account toe</b> → <b>Anders</b>.</li>
-        <li>Kies <b>Voeg agenda-abonnement toe</b> en plak de link.</li>
+        <li>{{ $t("Instellingen →") }} <b>{{ $t("Agenda") }}</b> → <b>Accounts</b> → <b>{{ $t("Voeg account toe") }}</b> → <b>{{ $t("Anders") }}</b>.</li>
+        <li>{{ $t("Kies") }} <b>{{ $t("Voeg agenda-abonnement toe") }}</b> {{ $t("en plak de link.") }}</li>
       </ol>
 
       <span class="status">
-        Laatst bijgewerkt: {{ formatTime(lastSync) }}
-        <span v-if="lastError" class="error">· {{ lastError }}</span>
+        {{ $t("Laatst bijgewerkt:") }} {{ $t(formatTime(lastSync)) }}
+        <span v-if="lastError" class="error">· {{ $t(lastError) }}</span>
       </span>
-      <span class="hint">Deel deze link niet: iedereen met de link kan je rooster zien.</span>
+      <span class="hint">{{ $t("Deel deze link niet: iedereen met de link kan je rooster zien.") }}</span>
     </template>
 
-    <span v-if="message" class="status" role="status">{{ message }}</span>
+    <span v-if="message" class="status" role="status">{{ $t(message) }}</span>
     <span class="hint">
-      Werkwijze overgenomen van
+      {{ $t("Werkwijze overgenomen van") }}
       <a href="https://github.com/Vexirale/Eduarte-to-iCal" target="_blank" rel="noreferrer">Eduarte-to-iCal</a>
-      door Vexirale.
+      {{ $t("door Vexirale.") }}
     </span>
   </div>
 </template>

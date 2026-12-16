@@ -2,6 +2,17 @@ name = "eduarte-agenda"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
+# NS_API_KEY is a Worker secret. Restrict both per-client and shared traffic.
+[[ratelimits]]
+name = "NS_LIMIT"
+namespace_id = "4301"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "NS_TOTAL"
+namespace_id = "4302"
+simple = { limit = 50, period = 60 }
+
 [triggers]
 crons = ["0 3 * * *", "* * * * *"]
 

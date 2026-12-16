@@ -1,6 +1,37 @@
 // Firefox laadt calendar-feed.js via manifest.background.scripts; Chrome via importScripts
 if (typeof importScripts === "function" && !globalThis.EduarteCalendar) importScripts("calendar-feed.js");
 
+if (typeof importScripts === "function" && !globalThis.EduarteTeamsLink) importScripts("teams-link.js");
+
+if (chrome.contextMenus && globalThis.EduarteTeamsLink) {
+  const id = "teams-homework";
+  const {patterns,parse} = globalThis.EduarteTeamsLink;
+  const title = lang => (lang || chrome.i18n.getUILanguage()).startsWith("en") ?
+    "Save as homework in Eduarte" : "Bewaar als huiswerk in Eduarte";
+  chrome.runtime.onInstalled.addListener(()=>{
+    chrome.storage.local.get("eduarteLanguage", data=>{
+      chrome.contextMenus.create({id,title:title(data.eduarteLanguage),contexts:["link"],
+        documentUrlPatterns:patterns, targetUrlPatterns:patterns});
+    });
+  });
+  chrome.storage.onChanged.addListener((changes,area)=>{
+    if(area==="local" && changes.eduarteLanguage)
+      chrome.contextMenus.update(id,{title:title(changes.eduarteLanguage.newValue)});
+  });
+  chrome.contextMenus.onClicked.addListener(async info=>{
+    if(info.menuItemId!==id || !parse(info.pageUrl))return;
+    const link=parse(info.linkUrl);
+    const draft="homework-"+crypto.randomUUID();
+    // The URL stays out of the popup address and is discarded as soon as the form opens.
+    if(link)await chrome.storage.session.set({[draft]:link});
+    try{
+      await chrome.windows.create({url:chrome.runtime.getURL("homework.html#"+draft),type:"popup",width:450,height:510});
+    }catch{
+      await chrome.storage.session.remove(draft);
+    }
+  });
+}
+
 const LOCATION_TRACKER_DOCUMENT = "location-tracker.html";
 const PACK_GRADE_CACHE_KEY = "eduartePackGradeCache";
 
@@ -15,6 +46,27 @@ function isEduarteTab(tab) {
 }
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request?.type === "NS_STATIONS" || request?.type === "NS_TRIP") {
+    if (!isEduarteTab(sender.tab) || !isEduarteTab(sender)) {
+      sendResponse({error:"Open Eduarte om een reis te plannen."});
+      return;
+    }
+    const lookup = request.type === "NS_STATIONS";
+    const {from, to, arriveBy} = request;
+    const endpoint = "https://eduarte-agenda.sbaselmans1.workers.dev/api/ns/";
+    fetch(endpoint + (lookup ? "stations" : "trip"), {
+      method: lookup ? "GET" : "POST", credentials:"omit", redirect:"error",
+      signal:AbortSignal.timeout(18000),
+      ...(lookup ? {} : {headers:{"Content-Type":"application/json"}, body:JSON.stringify({from,to,arriveBy})})
+    }).then(async response=>{
+      if (response.status===404) return {error:"De NS-koppeling is nog niet actief."};
+      const data=await response.json();
+      if (!response.ok && !data.error) throw new Error();
+      return data;
+    }).then(sendResponse, ()=>sendResponse({error:"Kan NS niet bereiken. Probeer het opnieuw."}));
+    return true;
+  }
+
   if (["CALENDAR_SERVER", "CALENDAR_STATUS", "CALENDAR_CREATE", "CALENDAR_DELETE", "CALENDAR_LOGIN", "CALENDAR_LOGOUT", "CALENDAR_SYNC"].includes(request?.type)) {
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) {
       sendResponse({ success: false, error: "Deze actie is alleen beschikbaar vanuit Eduarte Tools." });

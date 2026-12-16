@@ -54,6 +54,12 @@
     return m ? Number(m[1]) : null;
   }
 
+  function cancelled(el) {
+    return el.matches(".is-cancelled,.is-canceled,.is-uitgevallen,[data-cancelled=true]") ||
+      !!el.querySelector(".is-cancelled,.is-canceled,.is-uitgevallen") ||
+      /\b(uitgevallen|vervallen|geannuleerd|cancelled)\b/i.test(el.textContent+" "+el.title);
+  }
+
   function lessonFromElement(li, startHour, styleText) {
     const text = (sel) => li.querySelector(sel)?.textContent.trim() || "";
     // Na het inkorten staat de volledige lesnaam in het title-attribuut
@@ -65,6 +71,7 @@
     const start = top == null ? null : startHour + top / SOURCE_HOUR_PX;
     const end = start == null || height == null ? null : start + height / SOURCE_HOUR_PX;
     return {
+      ...(cancelled(li) ? {cancelled:true} : {}),
       subject,
       title: shortenSubject(subject, location, participants),
       location,
@@ -176,7 +183,7 @@
         const start = parseHour(times[0]), end = parseHour(times[1]);
         if (end <= start) break;
         seen.add(row);
-        lessons.push({date,start,end,title,subject,location,participants});
+        lessons.push({date,start,end,title,subject,location,participants,...(cancelled(row)?{cancelled:true}:{})});
         if (decorate) {
           row.dataset.etListLesson = "";
           row.style.setProperty("--et-course",courseColor(title));

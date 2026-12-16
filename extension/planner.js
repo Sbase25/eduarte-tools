@@ -21,6 +21,9 @@
   const names = {ma:'Maandag',di:'Dinsdag',wo:'Woensdag',do:'Donderdag',vr:'Vrijdag',za:'Zaterdag',zo:'Zondag'};
   const months = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
   const duration = minutes => [Math.floor(minutes/60) ? Math.floor(minutes/60)+'u' : '', minutes%60 ? minutes%60+' min' : ''].filter(Boolean).join(' ') || '0 min';
+  function groupByDay(lessons) {
+    return [...new Set(lessons.map(l=>l.date))].map(date=>({date, lessons:lessons.filter(l=>l.date===date)}));
+  }
   function draw(force = false) {
     const agenda = document.querySelector('.agenda');
     const days = [...(agenda?.querySelectorAll('.agenda--day') || [])];
@@ -28,6 +31,11 @@
       weekKey=null;
       host?.remove();
       previous = null;
+      const title=document.querySelector('[data-et-list-day]');
+      if(title && !days.length && document.documentElement.classList.contains('et-compact-agenda')){
+        const week=api.getWeekLessons(document);
+        globalThis.EduarteTravel?.mount(title.parentElement,groupByDay(week.lessons),title);
+      }else globalThis.EduarteTravel?.detach();
       return;
     }
     grid = mode === "grid" || (!mode && days.length > 1);
@@ -59,6 +67,7 @@
       host=document.createElement('div');
       host.id='et-planner';
       host.attachShadow({mode:'open'});
+      globalThis.EduarteLocale?.bind(host.shadowRoot,"h2,h3,.modes,.modes button,.strip button,.strip span,.other span,.other b,.caption span,.timeline p,.row,.length,.pause,.eyebrow,.bars span,.summary strong");
       agenda.before(host);
     }
     const root=host.shadowRoot;
@@ -88,8 +97,10 @@
     ].filter(Boolean).join(' ') : '';
     const period=data.length===5 ? 'Werkweek' : 'Week';
     const date=current.num ? (names[current.dow?.slice(0,2)]||current.dow)+' '+current.num+' '+month : current.label;
-    make(heading,'h2','',grid ? period : date);
-    if(grid) make(heading,'span','range',range);
+    const isoDate=api.parseDayLabel(current.label);
+    const dayLabel=globalThis.EduarteLocale?.english && isoDate ? new Date(isoDate+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}) : date;
+    make(heading,'h2','',grid ? period : dayLabel);
+    if(grid) make(heading,'span','range',globalThis.EduarteLocale?.english?range.replace(/mrt|mei|okt/gi,m=>({mrt:'Mar',mei:'May',okt:'Oct'})[m.toLowerCase()]):range);
     const modes=make(top,'div','modes');
     modes.setAttribute('role','group');
     modes.setAttribute('aria-label','Indeling van het rooster');
@@ -163,6 +174,9 @@
         make(b,'span','arrow','›');
       });
     }
+    const travelDays=(grid?data:[current]).map(day=>({date:api.parseDayLabel(day.label), lessons:day.lessons}));
+    globalThis.EduarteTravel?.mount(grid?main:main.querySelector('.timeline'), travelDays,
+      grid?null:main.querySelector('.caption'));
     if(focused)root.querySelector('[data-key="'+focused+'"]')?.focus({preventScroll:true});
   }
   const CSS_TEXT = `:host {

@@ -28,7 +28,7 @@ const tabs = [
         <Icon :filled="tab.id === value">{{ tab.icon }}</Icon>
         <div class="navigation-item-state-layer"></div>
       </div>
-      <span>{{ tab.name }}</span>
+      <span>{{ $t(tab.name) }}</span>
     </button>
   </nav>
 </template>
