@@ -155,6 +155,9 @@
     .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin: 56px 0 22px; }
     .head h2 { margin: 0; font: 760 clamp(32px, 4vw, 52px)/1 var(--display); letter-spacing: -.035em; }
     .head p { margin: 0; color: var(--g7); max-width: 46ch; }
+    /* The product itself, framed like one big widget on the home screen. */
+    .demo-video { margin: 0; padding: 10px; }
+    .demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: calc(var(--radius) - 10px); background: var(--g1); }
 
     /* ---------- feature widgets: flip + drag ---------- */
     .feat { cursor: grab; touch-action: pan-y; user-select: none; transition: translate .35s var(--ease), box-shadow .2s; }
@@ -366,6 +369,19 @@
       </div>
     </section>
 
+    <section class="page" id="demo" aria-labelledby="demo-titel">
+      <div class="head">
+        <h2 id="demo-titel">Zo ziet het eruit</h2>
+        <p>Twintig seconden Eduarte met Eduarte Tools: menu inklappen, Teams-opdrachten binnenhalen en een ander thema kiezen. Alles in beeld is voorbeeldgegevens.</p>
+      </div>
+      <figure class="w deep demo-video">
+        <video autoplay muted loop playsinline preload="metadata" poster="site-demo.jpg" width="1280" height="720" aria-label="Demo van Eduarte Tools met voorbeeldgegevens">
+          <source src="site-demo.webm" type="video/webm">
+          <source src="site-demo.mp4" type="video/mp4">
+        </video>
+      </figure>
+    </section>
+
     <section class="page" id="functies" aria-labelledby="functies-titel">
       <div class="head">
         <h2 id="functies-titel">Alles wat Eduarte mist</h2>
@@ -515,6 +531,7 @@
 
   <nav class="dots" aria-label="Pagina's">
     <a href="#start" aria-label="Start" aria-current="true"></a>
+    <a href="#demo" aria-label="Demo"></a>
     <a href="#functies" aria-label="Functies"></a>
     <a href="#installeren" aria-label="Installeren"></a>
     <a href="#privacy" aria-label="Privacy"></a>
@@ -665,6 +682,20 @@
         }
       }, { rootMargin: "-45% 0px -50% 0px" });
       for (const d of dots) { const s = document.querySelector(d.getAttribute("href")); if (s) io.observe(s); }
+    })();
+
+    // Demo video: no autoplay for reduced motion (play it yourself), and only play while visible.
+    (() => {
+      const video = document.querySelector(".demo-video video");
+      if (!video) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        video.removeAttribute("autoplay"); video.pause(); video.controls = true;
+        return;
+      }
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => { video.controls = true; });
+        else video.pause();
+      }, { threshold: 0.25 }).observe(video);
     })();
   </script>
 </body>
