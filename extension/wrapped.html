@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Eduarte Wrapped</title>
+  <link rel="icon" href="icons/icon48.png">
+  <link rel="stylesheet" href="wrapped.css">
+  <script defer src="language.js"></script>
+  <script defer src="wrapped-core.js"></script>
+  <script defer src="wrapped.js"></script>
+</head>
+<body>
+  <main id="story" aria-roledescription="verhaal">
+    <div class="bar">
+      <ol class="progress" aria-hidden="true"></ol>
+      <div class="controls">
+        <span class="sample-badge" hidden></span>
+        <button type="button" class="icon" id="sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v.5M12 11v5"/><circle cx="12" cy="12" r="9"/></svg><span class="label"></span></button>
+        <button type="button" class="icon" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M9 6v12M15 6v12"/><path class="play" d="M8 5.5v13l11-6.5z"/></svg><span class="label"></span></button>
+      </div>
+    </div>
+    <div class="screens"></div>
+    <p class="hint" aria-hidden="true"></p>
+    <p class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="sheet">
+    <form method="dialog">
+      <h2></h2>
+      <p class="lead"></p>
+      <ul class="sources"></ul>
+      <div class="actions"></div>
+      <p class="status" role="status"></p>
+      <footer><button value="close" class="primary"></button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

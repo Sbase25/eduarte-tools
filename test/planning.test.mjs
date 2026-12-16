@@ -94,7 +94,7 @@ describe("Homework links",()=>{
       runtime:{onMessage:onEvent,onStartup:onEvent,onInstalled:onEvent,getURL:path=>"chrome-extension://test/"+path},
       tabs:{onRemoved:onEvent},windows:{create:vi.fn()},
       storage:{onChanged:onEvent,session:{set:vi.fn()}},
-      contextMenus:{onClicked:{addListener:fn=>{click=fn}}}
+      contextMenus:{onClicked:{addListener:fn=>{const prev=click;click=prev?async info=>{await prev(info);await fn(info)}:fn}}}
     };
     w.eval(source("teams-link"));
     w.eval(source("background"));
