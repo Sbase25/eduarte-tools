@@ -264,7 +264,7 @@
     if (stats.attendance) options.push({ id: "steady", score: (stats.attendance.percent - 90) / 10 });
     if (stats.grades) options.push({ id: "brain", score: (stats.grades.average - 7) / 2 });
     if (stats.deadlines) options.push({ id: "finisher", score: (stats.deadlines.done - 5) / 15 });
-    if (stats.lessons) {
+    if (stats.lessons && !stats.lessons.partial) {
       options.push({ id: "early", score: (8.75 * 60 - stats.lessons.earliest.startMinutes) / 60 * (stats.lessons.earlyDays >= 10 ? 1 : 0.5) });
       options.push({ id: "marathon", score: (stats.lessons.hours - 300) / 300 });
     }
@@ -307,15 +307,31 @@
       attendance: attendanceStats(data.attendance),
       deadlines: deadlineStats({ manual: data.manual, snapshot: data.snapshot, done: data.done }, year),
     };
+    if (stats.lessons) {
+      // Alleen de weken die je in Eduarte opende zijn bekend. Te weinig daarvan
+      // is geen "schooljaar": dan zeggen de schermen dat eerlijk.
+      stats.lessons.complete = data.lessonsComplete === year.from;
+      stats.lessons.elapsedWeeks = elapsedWeeks(year);
+      stats.lessons.partial = !stats.lessons.complete && stats.lessons.weeks < stats.lessons.elapsedWeeks * 0.6;
+    }
     stats.persona = persona(stats);
     stats.aura = aura(stats);
     return stats;
   }
 
+  // Schoolweken tot nu toe: vanaf de eerste maandag van september.
+  function elapsedWeeks(year) {
+    const start = parseKey(year.from.slice(0, 4) + "-09-01");
+    start.setDate(start.getDate() + ((8 - (start.getDay() || 7)) % 7));
+    const days = (parseKey(year.today) - start) / 86400000;
+    return Math.max(1, Math.floor(days / 7) + 1);
+  }
+
   // Volgorde van de schermen. Een scherm zonder gegevens valt weg.
   function story(stats) {
     const screens = ["intro"];
-    if (stats.lessons) screens.push(...(stats.lessons.count >= 10 ? ["quiz"] : []), "lessons", "rhythm", "extremes");
+    if (stats.lessons?.partial) screens.push("lessons", "rhythm");
+    else if (stats.lessons) screens.push(...(stats.lessons.count >= 10 ? ["quiz"] : []), "lessons", "rhythm", "extremes");
     if (stats.grades) screens.push("grades");
     if (stats.attendance) screens.push("attendance");
     if (stats.deadlines) screens.push("deadlines");
@@ -368,6 +384,7 @@
     return {
       sample: true,
       lessons,
+      lessonsComplete: year.from,
       grades,
       attendance: { percent: 93.6 },
       manual: [{ name: "Reflectieverslag", date: day(6) }],
