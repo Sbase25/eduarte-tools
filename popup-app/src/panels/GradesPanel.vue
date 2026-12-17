@@ -2,6 +2,7 @@
 import { watch } from "vue";
 import SwitchInput from "../components/SwitchInput.vue";
 import MaterialSlider from "../components/MaterialSlider.vue";
+import GradeBackup from "../components/GradeBackup.vue";
 
 const props = defineProps(["state"]);
 const s = props.state;
@@ -42,4 +43,5 @@ function fmt(n) {
     <MaterialSlider v-model="s.eduartePassThreshold" min="1" max="10" step=".1" :label="$t('Voldoendegrens')" />
     <div class="range-value">{{ fmt(s.eduartePassThreshold) }}</div>
   </div>
+  <GradeBackup />
 </template>
