@@ -238,7 +238,8 @@
   function translate(s) {
     if (!english || !s) return s;
     if (Object.hasOwn(labels,s)) return labels[s];
-    return s
+    if (s==="Vak") return "Subject";
+    const out = s
       .replace(/^Je kunt nog (\d+) (?:lesuur|lesuren) missen$/, (_,n)=>"You can miss "+period(n))
       .replace(/^Je kunt nog (\d+) (?:les|lessen) van (\d+) lesuren missen$/, (_,n,size)=>"You can miss "+n+(n==="1"?" lesson":" lessons")+" of "+period(size))
       .replace(/^Nog (\d+) (?:lesuur|lesuren) aanwezig voor (\d+)%$/,(_,n,target)=>"Attend "+period(n)+" in a row to reach "+target+"%")
@@ -260,7 +261,79 @@
       .replace(/^(Goedemorgen|Goedemiddag|Goedenavond|Goedenacht),$/,(_,l)=>labels[l]+",")
       .replace(/^over (?=\d)/,"in ").replace(/^nog$/,"left")
       .replace(/\bingepland · /,"scheduled · ").replace(/ pauze$/," break")
-      .replace(/^(\d+)u\b/,"$1h").replace(/, vandaag$/,", today");
+      .replace(/^(\d+)u\b/,"$1h").replace(/, vandaag$/,", today")
+      .replace(/^Toets (\d+)$/,"Test $1");
+    return translateDate(out);
+  }
+  // Vaste woorden die Eduarte zelf toont (tabbladen, tabelkoppen, statussen).
+  // Alleen als de hele tekst precies zo is; gewone inhoud blijft staan.
+  const native = {
+    "Studie":"Study","Opleiding":"Programme","Dossier":"Record","Groepen":"Groups","Keuzevakken":"Electives",
+    "Toetsmomenten":"Assessments","Inloopcolleges":"Drop-in sessions","Vakken":"Subjects","Vak":"Subject",
+    "Studiewijzers":"Study guides","Studiewijzer":"Study guide","Studiewijzertype":"Study guide type",
+    "Werklijst":"Worklist","Naam":"Name","Omschrijving":"Description","Datum":"Date","Begindatum":"Start date",
+    "Einddatum":"End date","Locatie":"Location","Docent":"Teacher","Docenten":"Teachers","Lokaal":"Room",
+    "Actief":"Active","actief":"active","Inactief":"Inactive","inactief":"inactive","Geen":"None",
+    "Gestart":"Started","GESTART":"STARTED","Afgerond":"Completed","AFGEROND":"COMPLETED",
+    "Ingeleverd":"Submitted","INGELEVERD":"SUBMITTED","Alle":"All","Voltijd":"Full-time","Deeltijd":"Part-time",
+    "Stages":"Internships","Stage":"Internship","Verlof":"Leave","Berichten":"Messages","Documenten":"Documents",
+    "Geen verlofaanvragen in dit overzicht":"No leave requests in this overview",
+    "Geen stages in dit overzicht":"No internships in this overview",
+    "Geen studiewijzers gevonden":"No study guides found",
+    "Via Verlof aanvragen kun je een nieuwe aanvraag starten.":"Use Request leave to start a new request.",
+    "Controleer je filters of probeer het later opnieuw.":"Check your filters or try again later.",
+  };
+  const days = {maandag:"Monday",dinsdag:"Tuesday",woensdag:"Wednesday",donderdag:"Thursday",vrijdag:"Friday",zaterdag:"Saturday",zondag:"Sunday"};
+  const months = {januari:"January",februari:"February",maart:"March",april:"April",mei:"May",juni:"June",juli:"July",augustus:"August",september:"September",oktober:"October",november:"November",december:"December"};
+  const dayRe = "(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)";
+  const monthRe = "(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)";
+  const date = (d,n,m,y) => days[d.toLowerCase()]+" "+n+" "+months[m.toLowerCase()]+(y?" "+y:"");
+  function translateDate(s) {
+    return s
+      .replace(new RegExp("^"+dayRe+" (\\d{1,2}) "+monthRe+"(?: (\\d{4}))? begin je om (\\d\\d:\\d\\d)\\.?$","i"),(_,d,n,m,y,t)=>"On "+date(d,n,m,y)+" you start at "+t+".")
+      .replace(/^(Morgen|Vandaag) begin je om (\d\d:\d\d)\.?$/i,(_,w,t)=>(/^m/i.test(w)?"Tomorrow":"Today")+" you start at "+t+".")
+      .replace(new RegExp("^"+dayRe+" (\\d{1,2}) "+monthRe+"(?: (\\d{4}))?$","i"),(_,d,n,m,y)=>date(d,n,m,y));
+  }
+  function translateNative(s) {
+    if (!english || !s || s.length > 120) return s;
+    if (Object.hasOwn(native,s)) return native[s];
+    if (Object.hasOwn(labels,s)) return labels[s];
+    if (s.includes(" / ")) {
+      const parts=s.split(" / ");
+      if (parts.every(p=>Object.hasOwn(native,p))) return parts.map(p=>native[p]).join(" / ");
+    }
+    return translateDate(s)
+      .replace(/^Toets (\d+)$/,"Test $1")
+      .replace(/^Niveau (\d)$/,"Level $1")
+      .replace(/^(Alle|Gestart|Open|Afgerond|Ingeleverd) · (\d+)$/,(_,l,n)=>(native[l]||l)+" · "+n)
+      .replace(/^Actief vanaf (\S+) op (.+)\.$/,"Active from $1 at $2.");
+  }
+  const skip = "script,style,textarea,input,select,option,[contenteditable],code,pre";
+  function localizeText(root) {
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    for(let node=walker.nextNode();node;node=walker.nextNode()){
+      const label=node.data.trim();
+      if(!label||label.length>120||node.parentElement?.closest(skip))continue;
+      const value=translateNative(label);
+      if(value!==label)node.data=node.data.replace(label,()=>value);
+    }
+  }
+  function bindNative(root) {
+    ready.then(()=>{
+      if(!english)return;
+      localizeText(root);
+      new MutationObserver(records=>{
+        for(const record of records){
+          if(record.type==="characterData"){
+            const node=record.target, label=node.data.trim(), value=translateNative(label);
+            if(value!==label&&!node.parentElement?.closest(skip))node.data=node.data.replace(label,()=>value);
+          }else for(const added of record.addedNodes){
+            if(added.nodeType===1)localizeText(added);
+            else if(added.nodeType===3&&added.parentNode)localizeText(added.parentNode);
+          }
+        }
+      }).observe(root,{childList:true,subtree:true,characterData:true});
+    });
   }
   // Restrict both the root and the selectors. Never replace elements or touch input values.
   function localize(element) {
@@ -295,5 +368,10 @@
       }).observe(root,{childList:true,subtree:true,characterData:true});
     });
   }
-  globalThis.EduarteLocale={bind,translate,localize,ready,get english(){return english},get locale(){return english?"en-GB":"nl-NL"}};
+  // Op Eduarte zelf: vaste woorden van de pagina vertalen (alleen bij Engels)
+  if (/\.(educus|eduarte)\.nl$/i.test(location.hostname)) {
+    const start=()=>bindNative(document.body);
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded",start,{once:true});
+  }
+  globalThis.EduarteLocale={bind,bindNative,translateNative,translate,localize,ready,get english(){return english},get locale(){return english?"en-GB":"nl-NL"}};
 })();
