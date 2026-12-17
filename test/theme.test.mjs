@@ -106,4 +106,33 @@ describe("theme CSS generation", () => {
     expect(css).not.toContain(".result-overview--table > tbody > tr > td");
     expect(css).not.toContain("--et-nav-active");
   });
+
+  it("places the wallpaper with the chosen fit, position and zoom", () => {
+    const css = buildTheme({
+      eduarteWallpaperUrl: "https://example.com/a b.jpg",
+      eduarteWallpaperFit: "contain",
+      eduarteWallpaperX: 20,
+      eduarteWallpaperY: 80,
+      eduarteWallpaperZoom: 150,
+    });
+
+    expect(css).toContain("url('https://example.com/a%20b.jpg')");
+    expect(css).toContain("background-size: 100% 100%, contain !important");
+    expect(css).toContain("background-position: 0 0, 20% 80% !important");
+    expect(css).toContain("transform: scale(1.5) !important");
+  });
+
+  it("falls back to a centred, filled wallpaper for missing or odd values", () => {
+    const css = buildTheme({ eduarteWallpaperUrl: "https://example.com/a.jpg", eduarteWallpaperFit: "tile", eduarteWallpaperX: "x", eduarteWallpaperZoom: 999 });
+
+    expect(css).toContain("background-size: 100% 100%, cover !important");
+    expect(css).toContain("background-position: 0 0, 50% 50% !important");
+    expect(css).toContain("transform: scale(3) !important");
+  });
+
+  it("no longer overrides the page font", () => {
+    const css = buildTheme({ eduarteFont: "jetbrains" });
+
+    expect(css).not.toContain("JetBrains Mono");
+  });
 });

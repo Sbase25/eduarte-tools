@@ -15,6 +15,10 @@ function applyPreset(preset) {
   s.eduarteCustomColors = { bg: preset.bg, surface: preset.surface, text: preset.text, border: preset.border };
   s.eduarteCustomTheme = false;
 }
+
+function resetWallpaper() {
+  Object.assign(s, { eduarteWallpaperFit: "cover", eduarteWallpaperZoom: 100, eduarteWallpaperX: 50, eduarteWallpaperY: 50 });
+}
 </script>
 
 <template>
@@ -49,6 +53,29 @@ function applyPreset(preset) {
   </div>
   <template v-if="s.eduarteWallpaperUrl">
   <div class="setting">
+    <md-outlined-select :value="s.eduarteWallpaperFit" :label="$t('Hoe past het plaatje')" @change="s.eduarteWallpaperFit = $event.target.value">
+      <md-select-option value="cover"><div slot="headline">{{ $t("Vullen (randen vallen weg)") }}</div></md-select-option>
+      <md-select-option value="contain"><div slot="headline">{{ $t("Heel plaatje zichtbaar") }}</div></md-select-option>
+      <md-select-option value="stretch"><div slot="headline">{{ $t("Uitrekken") }}</div></md-select-option>
+    </md-outlined-select>
+  </div>
+  <div class="setting">
+    <h3 class="setting-title">{{ $t("Inzoomen") }}</h3>
+    <MaterialSlider v-model="s.eduarteWallpaperZoom" min="100" max="300" step="5" :label="$t('Inzoomen')" />
+    <div class="range-value">{{ s.eduarteWallpaperZoom }}%</div>
+  </div>
+  <div class="setting">
+    <h3 class="setting-title">{{ $t("Links of rechts") }}</h3>
+    <MaterialSlider v-model="s.eduarteWallpaperX" min="0" max="100" :label="$t('Links of rechts')" />
+    <div class="range-value">{{ s.eduarteWallpaperX }}%</div>
+  </div>
+  <div class="setting">
+    <h3 class="setting-title">{{ $t("Omhoog of omlaag") }}</h3>
+    <MaterialSlider v-model="s.eduarteWallpaperY" min="0" max="100" :label="$t('Omhoog of omlaag')" />
+    <div class="range-value">{{ s.eduarteWallpaperY }}%</div>
+  </div>
+  <md-text-button type="button" @click="resetWallpaper">{{ $t("Plaatje terugzetten") }}</md-text-button>
+  <div class="setting">
     <h3 class="setting-title">{{ $t("Vervaging") }}</h3>
     <MaterialSlider v-model="s.eduarteWallpaperBlur" min="0" max="25" :label="$t('Vervaging')" />
     <div class="range-value">{{ s.eduarteWallpaperBlur }} px</div>
@@ -59,19 +86,6 @@ function applyPreset(preset) {
     <div class="range-value">{{ s.eduarteWallpaperOverlay }}%</div>
   </div>
   </template>
-
-  <div class="section-label">{{ $t("Lettertype") }}</div>
-  <div class="setting">
-    <span class="setting-subtitle">{{ $t("Geldt voor alle tekst in Eduarte.") }}</span>
-    <md-outlined-select :value="s.eduarteFont" :label="$t('Lettertype')" @change="s.eduarteFont = $event.target.value">
-      <md-select-option value="default"><div slot="headline">{{ $t("Standaard") }}</div></md-select-option>
-      <md-select-option value="inter"><div slot="headline">Inter</div></md-select-option>
-      <md-select-option value="roboto"><div slot="headline">Roboto</div></md-select-option>
-      <md-select-option value="poppins"><div slot="headline">Poppins</div></md-select-option>
-      <md-select-option value="lexend"><div slot="headline">{{ $t("Lexend (makkelijk te lezen)") }}</div></md-select-option>
-      <md-select-option value="jetbrains"><div slot="headline">JetBrains Mono</div></md-select-option>
-    </md-outlined-select>
-  </div>
 
   <SwitchInput v-model="s.eduarteCustomTheme" :title="$t('Eigen kleuren gebruiken')" :subtitle="$t('Kies zelf de achtergrond, kaarten, tekst en randen.')" />
   <template v-if="s.eduarteCustomTheme">

@@ -9,7 +9,8 @@ import { reactive, watch } from "vue";
  */
 const KEYS = [
   "eduarteThemePreset", "eduarteDarkMode", "eduarteAccentColor", "eduarteModernStyle",
-  "eduarteWallpaperUrl", "eduarteWallpaperBlur", "eduarteWallpaperOverlay", "eduarteFont",
+  "eduarteWallpaperUrl", "eduarteWallpaperBlur", "eduarteWallpaperOverlay",
+  "eduarteWallpaperFit", "eduarteWallpaperX", "eduarteWallpaperY", "eduarteWallpaperZoom",
   "eduarteCustomTheme", "eduarteCustomColors", "eduarteEnabled", "eduarteUsername",
   "eduarteAutosubmit", "eduarteModernNav", "eduarteAnimations", "eduarteFloatingCards",
   "eduarteStartEnabled", "eduarteWeatherEnabled", "eduarteWeatherUseLocation", "eduarteWeatherCoordinates",
@@ -29,7 +30,10 @@ const DEFAULTS = {
   eduarteWallpaperUrl: "",
   eduarteWallpaperBlur: 12,
   eduarteWallpaperOverlay: 55,
-  eduarteFont: "default",
+  eduarteWallpaperFit: "cover",
+  eduarteWallpaperX: 50,
+  eduarteWallpaperY: 50,
+  eduarteWallpaperZoom: 100,
   eduarteCustomTheme: false,
   eduarteCustomColors: { bg: "#15171b", surface: "#1f2328", text: "#f4f4f6", border: "#545e6b" },
   eduarteEnabled: true,
@@ -104,6 +108,8 @@ export function createStore() {
           if (data[key] !== undefined) state[key] = data[key];
         }
         state.eduarteShortcuts = migrateLegacyShortcuts(state.eduarteShortcuts);
+        // De lettertype-instelling bestaat niet meer.
+        chrome.storage.local.remove("eduarteFont");
         sendMessage({ type: "GET_LOGIN_PASSWORD" }).then((response) => {
           state.eduartePassword = response?.password || "";
           loaded.value = true;
