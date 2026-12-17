@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block;width:1024px;height:1024px}</style>
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block}</style>
 <div id="o"></div><script>
   // Eén logo op 1024 px, voor profielfoto en store. Gebruik: logo.html?o=a
   const LOGOS = {
@@ -18,5 +18,6 @@
   <path d="M188 256h110" stroke="#fff" stroke-width="64" stroke-linecap="round"/>
   <path d="M372 112l12 30 30 12-30 12-12 30-12-30-30-12 30-12z" fill="#fff"/>`,
   };
-  document.getElementById("o").innerHTML = `<svg viewBox="0 0 512 512">${LOGOS[new URLSearchParams(location.search).get("o") || "a"]}</svg>`;
+  const q = new URLSearchParams(location.search), px = q.get("s") || 1024;
+  document.getElementById("o").innerHTML = `<svg width="${px}" height="${px}" viewBox="0 0 512 512">${LOGOS[q.get("o") || "a"]}</svg>`;
 </script>
