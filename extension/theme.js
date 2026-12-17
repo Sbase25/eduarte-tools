@@ -2734,8 +2734,18 @@
     const presetKey = s.preset || "dark";
     const presetConfig = PRESETS[presetKey] || PRESETS.dark;
 
+    // Eigen kleuren: ontbrekende of ongeldige waarden vallen terug op het thema,
+    // zodat één kapotte kleur niet alle eigen kleuren uitschakelt.
+    if (s.customEnabled) {
+      const isHex = (value) => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+      const own = s.custom || {};
+      s = { ...s, custom: Object.fromEntries(["bg", "surface", "text", "border"].map((key) => [key, isHex(own[key]) ? own[key] : presetConfig[key]])) };
+      if (isHex(own.accent)) s.custom.accent = own.accent;
+    }
     const useCustom = s.custom && s.custom.bg && s.customEnabled;
-    const isDark = useCustom ? !!s.dark : (s.preset ? presetConfig.dark : !!s.dark);
+    // Bij eigen kleuren bepaalt de gekozen achtergrond of het een donker thema is.
+    const isLightColor = (hex) => { const { r, g, b } = hexToRgb(hex); return 0.299 * r + 0.587 * g + 0.114 * b > 150; };
+    const isDark = useCustom ? !isLightColor(s.custom.bg) : (s.preset ? presetConfig.dark : !!s.dark);
 
     const effectiveBg = !useCustom && !isDark && (!s.preset || s.preset==="light") ? "#f6f4ee" : useCustom ? s.custom.bg : (s.preset ? presetConfig.bg : (isDark ? "#191c22" : "#f6f5f1"));
     const effectiveSurface = useCustom ? s.custom.surface : (s.preset ? presetConfig.surface : (isDark ? "#232730" : "#fffefa"));
