@@ -4,7 +4,7 @@
   const host=document.createElement('div');
   host.id='et-forest';
   const shadow=host.attachShadow({mode:'open'});
-  globalThis.EduarteLocale?.bind(shadow,"h1,#native,#loading,.switch,.switch button,#calculator,.label span,aside h2,footer small,#st-count,#st-hint,#st-note,.metrics div,.st-fields label,.add-line label,.ends span,.st-advice,#st-grade-calculator-pane button");
+  globalThis.EduarteLocale?.bind(shadow,"h1,th,#native,#loading,.switch,.switch button,#calculator,.label span,aside h2,footer small,#st-count,#st-hint,#st-note,.metrics div,.st-fields label,.add-line label,.ends span,.st-advice,#st-grade-calculator-pane button");
   shadow.innerHTML=`<style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
