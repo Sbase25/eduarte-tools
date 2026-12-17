@@ -68,7 +68,7 @@
   }
   let stats = loaded ? W.compute(loaded.data) : null;
   const sample = !stats || !W.hasData(stats);
-  if (sample) stats = W.compute(W.sampleData());
+  if (sample) stats = W.compute(W.sampleData(new Date(), en));
 
   // ---------- teksten ----------
   const PERSONAS = {
@@ -364,6 +364,7 @@
     const el = h("section", "screen");
     el.dataset.id = id; el.dataset.theme = theme;
     el.setAttribute("aria-roledescription", t("scherm", "screen"));
+    if (sample) el.append(h("p", "sample-tag", t("Voorbeeld · verzonnen gegevens", "Example · made-up data")));
     return el;
   }
 
