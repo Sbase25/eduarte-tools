@@ -64,7 +64,7 @@
     await A.notify([{ kind: "ns-delay", train: t, from: "TEST", delay: 7, late: true }]);
     await A.notify([{ kind: "ns-track", train: t, from: "TEST", track: "4", was: "1" }]);
     await A.notify([{ kind: "ns-cancel", train: t, from: "TEST", next: t + 1800000, nextTrack: "2" }]);
-    await A.notify([{ kind: "grade", title: "TEST Vak B", result: "7,5", average: 7.2 }]);
+    await A.notify([{ kind: "grade", title: "TEST Vak B", result: 7.5, average: 7.2 }]);
     await A.notify([{ kind: "attendance", level: "close", percent: 91, goal: 90 }]);
     const shown = (await self.registration.getNotifications()).filter((n) => n.tag?.startsWith("eduarte-alert-"));
     ok("Testmeldingen getoond", shown.length >= 5, `${shown.length} zichtbaar`);
