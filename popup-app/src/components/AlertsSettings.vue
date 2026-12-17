@@ -5,7 +5,7 @@ import SwitchInput from "./SwitchInput.vue";
 // Zelfde sleutel en standaardwaarden als extension/alerts.js
 const KEY = "eduarteAlerts";
 const hasChrome = typeof chrome !== "undefined" && chrome.storage?.local;
-const alerts = reactive({ roster: true, grades: true, attendance: true });
+const alerts = reactive({ roster: true, grades: true, attendance: true, ns: true });
 
 onMounted(() => {
   if (!hasChrome) return;
@@ -29,4 +29,7 @@ function toggle(name, value) {
   <SwitchInput :model-value="alerts.attendance" @update:model-value="toggle('attendance', $event)"
     :title="$t('Aanwezigheid')"
     :subtitle="$t('Een waarschuwing als je onder je aanwezigheidsdoel zakt, of er minder dan 2% boven zit. Bijgewerkt als je Presentie opent.')" />
+  <SwitchInput :model-value="alerts.ns" @update:model-value="toggle('ns', $event)"
+    :title="$t('Vertraging van je trein')"
+    :subtitle="$t('Met automatisch NS-advies aan: in de 3 uur voor vertrek elke 10 minuten een controle. Een melding bij vertraging, uitval of een ander spoor.')" />
 </template>
