@@ -108,6 +108,8 @@ export function createStore() {
           if (data[key] !== undefined) state[key] = data[key];
         }
         state.eduarteShortcuts = migrateLegacyShortcuts(state.eduarteShortcuts);
+        // Eerder leeg opgeslagen kleuren aanvullen, anders blijven de kiezers zwart.
+        state.eduarteCustomColors = { ...DEFAULTS.eduarteCustomColors, ...(state.eduarteCustomColors || {}) };
         // De lettertype-instelling bestaat niet meer.
         chrome.storage.local.remove("eduarteFont");
         sendMessage({ type: "GET_LOGIN_PASSWORD" }).then((response) => {
@@ -121,8 +123,9 @@ export function createStore() {
 
   function save() {
     if (!hasChrome) return Promise.resolve();
-    const payload = {};
-    for (const key of KEYS) payload[key] = state[key];
+    // Als gewone JSON opslaan: een Vue-proxy (zoals eduarteCustomColors)
+    // kan door chrome.storage als leeg object worden bewaard.
+    const payload = JSON.parse(JSON.stringify(Object.fromEntries(KEYS.map((key) => [key, state[key]]))));
     return new Promise((resolve) => {
       chrome.storage.local.set(payload, resolve);
     });

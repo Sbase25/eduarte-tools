@@ -130,6 +130,26 @@ describe("theme CSS generation", () => {
     expect(css).toContain("transform: scale(3) !important");
   });
 
+  it("applies custom colours and fills gaps from the preset", () => {
+    const css = buildTheme({
+      eduarteThemePreset: "dark",
+      eduarteCustomTheme: true,
+      eduarteCustomColors: { bg: "#f0e6d2", surface: "#ffffff", text: "oops" },
+    });
+
+    expect(css).toContain("--color-bg: #f0e6d2 !important");
+    expect(css).toContain("--color-bg-surface: #ffffff !important");
+    expect(css).toContain("--color-icon-primary: #f9fafb !important");
+    expect(css).toContain("--color-border-primary: #353b46 !important");
+    expect(css).toContain("color-scheme: light");
+  });
+
+  it("ignores custom colours while the switch is off", () => {
+    const css = buildTheme({ eduarteThemePreset: "dark", eduarteCustomColors: { bg: "#f0e6d2" } });
+
+    expect(css).not.toContain("#f0e6d2");
+  });
+
   it("no longer overrides the page font", () => {
     const css = buildTheme({ eduarteFont: "jetbrains" });
 
