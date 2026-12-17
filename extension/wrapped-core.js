@@ -345,8 +345,11 @@
 
   // Voorbeeldgegevens: vast patroon, geen toeval, zodat het voorbeeld elke
   // keer hetzelfde is. Alleen gebruikt als er geen echte gegevens zijn.
-  function sampleData(now = new Date()) {
+  // Neutrale vaknamen ("Vak A"), zodat niemand denkt dat het zijn eigen vakken zijn.
+  function sampleData(now = new Date(), english = false) {
     const year = schoolYear(now);
+    const names = { Nederlands: "A", Programmeren: "B", Engels: "C", Rekenen: "D", Project: "E", Databases: "F", Burgerschap: "G", SLB: "H" };
+    const vak = (name) => `${english ? "Subject" : "Vak"} ${names[name]}`;
     const plan = {
       1: [[510, 600, "Nederlands"], [615, 705, "Programmeren"], [735, 825, "Engels"]],
       2: [[540, 630, "Rekenen"], [645, 780, "Project"]],
@@ -362,14 +365,14 @@
       const day = d.getDay() || 7;
       for (const [s, e, title] of plan[day] || []) {
         n += 1;
-        lessons.push({ date: keyOf(d), startMinutes: s, endMinutes: e, title, ...(n % 23 === 0 ? { cancelled: true } : {}) });
+        lessons.push({ date: keyOf(d), startMinutes: s, endMinutes: e, title: vak(title), ...(n % 23 === 0 ? { cancelled: true } : {}) });
       }
     }
     const grades = [
       ["Programmeren", 8.4], ["Programmeren", 7.9], ["Programmeren", 9.1],
       ["Nederlands", 6.8], ["Nederlands", 7.2], ["Engels", 7.6], ["Engels", 8.0],
       ["Databases", 7.1], ["Rekenen", 5.3], ["Project", 7.8],
-    ].map(([title, result]) => ({ title, result, weight: 1 }));
+    ].map(([title, result]) => ({ title: vak(title), result, weight: 1 }));
     const day = (offset) => { const d = parseKey(year.today); d.setDate(d.getDate() + offset); return keyOf(d); };
     const done = [
       ["Verslag stage-oriëntatie", -60, "eduarte"], ["Portfolio periode 1", -45, "teams"],
