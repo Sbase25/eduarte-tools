@@ -42,3 +42,4 @@ li.changed .flag { color: var(--change); }
 .empty p { margin: 0; color: var(--soft); }
 @media (max-width: 480px) { li { grid-template-columns: 96px 1fr; } .where { grid-column: 2; text-align: left; } }
 @media (prefers-reduced-motion: no-preference) { .share { transition: filter .15s, border-radius .18s; } }
+.day.past { opacity: .55; }
