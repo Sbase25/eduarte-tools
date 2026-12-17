@@ -11,6 +11,11 @@ import GradesPanel from "./panels/GradesPanel.vue";
 import ShortcutsPanel from "./panels/ShortcutsPanel.vue";
 import AboutPanel from "./panels/AboutPanel.vue";
 import WrappedCard from "./components/WrappedCard.vue";
+import GradeBackup from "./components/GradeBackup.vue";
+
+// Backup terugzetten gebeurt in een eigen tabblad (een bestandskiezer sluit de pop-up)
+const restoring = new URLSearchParams(location.search).get("tab") === "grades";
+if (restoring) document.documentElement.classList.add("restore-page");
 
 const { state, load } = createStore();
 const panels = {
@@ -25,7 +30,11 @@ onMounted(load);
 </script>
 
 <template>
-  <div id="app-layout">
+  <main v-if="restoring" id="restore">
+    <TopAppBar title="Eduarte Tools" />
+    <section class="panel"><GradeBackup /></section>
+  </main>
+  <div v-else id="app-layout">
     <NavigationRail v-model="tab" />
     <main id="content">
       <TopAppBar title="Eduarte Tools" />
@@ -54,6 +63,8 @@ onMounted(load);
   scrollbar-color: var(--color-outline-variant) transparent;
 }
 .panel { padding: 8px 16px 20px; }
+#restore { max-width: 560px; margin: 40px auto; background: var(--color-surface); border-radius: 24px; overflow: hidden; }
+:global(html.restore-page), :global(html.restore-page body) { width: auto; height: auto; min-height: 100%; overflow: auto; }
 .panel-enter-active, .panel-leave-active { transition: opacity 160ms ease, transform 180ms cubic-bezier(.22,1,.36,1); }
 .panel-enter-from { opacity: 0; transform: translateY(8px) scale(.985); }
 .panel-leave-to { opacity: 0; }
