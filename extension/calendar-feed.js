@@ -348,13 +348,13 @@
 
   const dateOnly = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-  async function fetchRooster(call, previousIds, now = new Date()) {
+  async function fetchRooster(call, previousIds, now = new Date(), weeks = WEEKS_AHEAD) {
     const { body: me } = await call("/account/me");
     const deelnemer = selfId(me?.deelnemer);
     if (deelnemer == null) throw new Error("Geen deelnemer gevonden in je Eduarte-account.");
     const monday = mondayOf(now);
     const lessons = new Map();
-    for (let w = 0; w < WEEKS_AHEAD; w += 1) {
+    for (let w = 0; w < weeks; w += 1) {
       const start = new Date(monday);
       start.setDate(start.getDate() + 7 * w);
       const end = new Date(start);
@@ -376,11 +376,11 @@
       }
     }
     const last = new Date(monday);
-    last.setDate(last.getDate() + 7 * WEEKS_AHEAD - 1);
+    last.setDate(last.getDate() + 7 * weeks - 1);
     const { body } = await call(`/deelnemer/${deelnemer}/afspraakwijzigingen`, [["datumVanaf", dateOnly(monday)], ["datumTot", dateOnly(last)]]);
     applyChanges(lessons, Array.isArray(body) ? body : body?.items || [], previousIds);
     const to = new Date(monday);
-    to.setDate(to.getDate() + 7 * WEEKS_AHEAD);
+    to.setDate(to.getDate() + 7 * weeks);
     return { from: monday.toISOString(), to: to.toISOString(), events: toEvents(lessons) };
   }
 
@@ -505,12 +505,31 @@
       const rooster = await fetchRooster(call, new Set(sentIds || []));
       await uploadRoster(feed, rooster);
       await set({ [SENT_KEY]: rooster.events.map((e) => e.id), eduarteCalendarLastSync: Date.now(), eduarteCalendarLastError: "" });
+      await globalThis.EduarteAlerts?.onRoster(rooster.events).catch(() => {});
       return { success: true, lessons: rooster.events.length };
     };
     queue = queue.catch(() => {}).then(run).catch(async (error) => {
       await set({ eduarteCalendarLastError: error.message });
       return { success: false, error: error.message };
     });
+    return queue;
+  }
+
+  // Voor meldingen bij uitval: deze en volgende week ophalen met de lokale
+  // koppeling, zonder agenda-link. Loopt via dezelfde wachtrij als sync,
+  // omdat de vernieuwingssleutel bij elk gebruik wisselt.
+  function checkRoster() {
+    const run = async () => {
+      const { [ACCOUNT_KEY]: account } = await get([ACCOUNT_KEY]);
+      if (!account || account.server || !(await loadLogin())) return { success: false, skipped: true };
+      // Lessen die we al kenden: een geschrapte les verdwijnt uit /afspraak en
+      // komt alleen via de wijzigingen terug als we hem eerder zagen.
+      const { eduarteAlertsRoster: known } = await get(["eduarteAlertsRoster"]);
+      const rooster = await fetchRooster(apiClient(await accessToken()), new Set(Object.keys(known || {})), new Date(), 2);
+      await globalThis.EduarteAlerts?.onRoster(rooster.events);
+      return { success: true, lessons: rooster.events.length };
+    };
+    queue = queue.catch(() => {}).then(run);
     return queue;
   }
 
@@ -536,6 +555,6 @@
   return {
     apiClient, uploadRoster, serverConnect, serverStatus, SERVER, feedUrl, create, remove, sync, startLogin, logout, handleRedirect,
     apiHostFor, authorizeUrl, toLesson, applyChanges, toEvents, getAllItems, fetchRooster, isoWeek, mondayOf,
-    fetchSchoolYear,
+    fetchSchoolYear, checkRoster,
   };
 });

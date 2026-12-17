@@ -160,7 +160,17 @@ const english = {
   "Locatie ingesteld. Het weer wordt bijgewerkt.": "Location saved. Updating the weather.",
   "Locatietoegang is geweigerd. Controleer de locatie-instellingen van je browser.": "Location access denied. Check your browser settings.",
   "Je locatie is niet beschikbaar. Controleer of locatieservices zijn ingeschakeld.": "Location unavailable. Check your location settings.",
-  "Het ophalen van je locatie duurde te lang. Controleer je verbinding en probeer het opnieuw.": "Location request timed out. Check your connection and try again."
+  "Het ophalen van je locatie duurde te lang. Controleer je verbinding en probeer het opnieuw.": "Location request timed out. Check your connection and try again.",
+  "Meldingen": "Notifications",
+  "Uitval en roosterwijzigingen": "Cancelled and changed lessons",
+  "Een melding als een les van vandaag of morgen uitvalt of verandert. Werkt met je Eduarte-koppeling hieronder, elk half uur zolang je browser draait.": "Get notified when a lesson today or tomorrow is cancelled or changed. Uses your Eduarte connection below and checks every 30 minutes while your browser is open.",
+  "Nieuwe cijfers": "New grades",
+  "Een melding met je nieuwe gemiddelde als er sinds je vorige bezoek aan Resultaten een cijfer bij is gekomen.": "Get notified with your new average when a grade was added since your last visit to Results.",
+  "Aanwezigheid": "Attendance",
+  "Een waarschuwing als je onder je aanwezigheidsdoel zakt, of er minder dan 2% boven zit. Bijgewerkt als je Presentie opent.": "Get a warning when you drop below your attendance goal or are less than 2% above it. Updated when you open Attendance.",
+  "Op je telefoon": "On your phone",
+  "Open deze pagina op je telefoon en zet hem op je beginscherm. Dan zie je met één tik je lessen van vandaag en morgen, met uitval.": "Open this page on your phone and add it to your home screen. One tap shows today's and tomorrow's lessons, including cancellations.",
+  "Kopieer link voor je telefoon": "Copy phone link"
 };
 const browserLanguage = globalThis.chrome?.i18n?.getUILanguage?.() || navigator.language;
 export const language = ref(/^en\b/i.test(browserLanguage) ? "en" : "nl");

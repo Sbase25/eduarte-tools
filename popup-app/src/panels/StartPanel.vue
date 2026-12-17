@@ -4,6 +4,7 @@ import SwitchInput from "../components/SwitchInput.vue";
 import MaterialTextField from "../components/MaterialTextField.vue";
 import MaterialSlider from "../components/MaterialSlider.vue";
 import CalendarLink from "../components/CalendarLink.vue";
+import AlertsSettings from "../components/AlertsSettings.vue";
 
 const props = defineProps(["state"]);
 const s = props.state;
@@ -76,6 +77,7 @@ function useCurrentLocation() {
   </div>
   <div class="section-label">{{ $t("Agenda") }}</div>
   <SwitchInput v-model="s.eduarteCompactAgenda" :title="$t('Compacte agenda')" :subtitle="$t('Hele week op één scherm, korte lesnamen en een kleur per vak.')" />
+  <AlertsSettings />
   <CalendarLink />
 </template>
 

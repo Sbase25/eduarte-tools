@@ -3,6 +3,9 @@ if (typeof importScripts === "function" && !globalThis.EduarteCalendar) importSc
 
 if (typeof importScripts === "function" && !globalThis.EduarteTeamsLink) importScripts("teams-link.js");
 
+// Meldingen bij uitval, nieuwe cijfers en aanwezigheid (registreert zijn eigen luisteraars)
+if (typeof importScripts === "function" && !globalThis.EduarteAlerts) importScripts("alerts.js");
+
 if (chrome.contextMenus && globalThis.EduarteTeamsLink) {
   const id = "teams-homework";
   const {patterns,parse} = globalThis.EduarteTeamsLink;
