@@ -68,7 +68,8 @@ async function confirmImport() {
     await refresh();
   }
   failed.value = false;
-  message.value = `${backup.grades.length} ${language.value === "en" ? "grades restored." : "cijfers teruggezet."}`;
+  message.value = `${backup.grades.length} ${language.value === "en" ? "grades restored." : "cijfers teruggezet."}`
+    + (inTab ? (language.value === "en" ? " You can close this tab." : " Je kunt dit tabblad sluiten.") : "");
 }
 
 onMounted(refresh);
@@ -86,7 +87,11 @@ onMounted(refresh);
       {{ $t("Nog geen cijfers bewaard. Open Resultaten in Eduarte, dan bewaart Eduarte Tools ze in deze browser.") }}
     </span>
 
-    <div class="actions">
+    <div v-if="inTab" class="restore">
+      <p>{{ $t("Kies het .json-bestand dat je eerder met Backup downloaden hebt opgeslagen. Je ziet eerst hoeveel cijfers erin staan voordat er iets verandert.") }}</p>
+      <md-filled-button type="button" @click="picker.click()">{{ $t("Kies backup-bestand") }}</md-filled-button>
+    </div>
+    <div v-else class="actions">
       <md-filled-tonal-button type="button" :disabled="!count" @click="exportJson">{{ $t("Backup downloaden") }}</md-filled-tonal-button>
       <md-text-button type="button" :disabled="!count" @click="exportCsv">{{ $t("Voor Excel") }}</md-text-button>
       <md-text-button type="button" @click="startImport">{{ $t("Backup terugzetten") }}</md-text-button>
@@ -110,6 +115,8 @@ onMounted(refresh);
 <style scoped>
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .confirm { display: grid; gap: 4px; margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--color-surface-container-high, rgba(255,255,255,.06)); font: var(--typescale-body-medium); }
+.restore { display: grid; gap: 12px; justify-items: start; margin-top: 12px; }
+.restore p { margin: 0; color: var(--color-on-surface-variant); font: var(--typescale-body-medium); }
 .status { display: block; margin-top: 8px; color: var(--color-on-surface-variant); font: var(--typescale-body-small); }
 .error { color: var(--color-error, #f87171); }
 </style>

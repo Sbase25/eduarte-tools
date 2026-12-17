@@ -183,6 +183,8 @@ const english = {
   "Je locatie is niet beschikbaar. Controleer of locatieservices zijn ingeschakeld.": "Location unavailable. Check your location settings.",
   "Het ophalen van je locatie duurde te lang. Controleer je verbinding en probeer het opnieuw.": "Location request timed out. Check your connection and try again.",
   "Meldingen": "Notifications",
+  "Kies het .json-bestand dat je eerder met Backup downloaden hebt opgeslagen. Je ziet eerst hoeveel cijfers erin staan voordat er iets verandert.": "Choose the .json file you saved earlier with Download backup. You'll see how many grades it contains before anything changes.",
+  "Kies backup-bestand": "Choose backup file",
   "Uitval en roosterwijzigingen": "Cancelled and changed lessons",
   "Een melding als een les van vandaag of morgen uitvalt of verandert. Werkt met je Eduarte-koppeling hieronder, elk half uur zolang je browser draait.": "Get notified when a lesson today or tomorrow is cancelled or changed. Uses your Eduarte connection below and checks every 30 minutes while your browser is open.",
   "Nieuwe cijfers": "New grades",
