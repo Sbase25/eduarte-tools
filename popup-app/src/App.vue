@@ -13,12 +13,13 @@ import AboutPanel from "./panels/AboutPanel.vue";
 import WrappedCard from "./components/WrappedCard.vue";
 
 const { state, load } = createStore();
-const tab = ref("theme");
-
 const panels = {
   theme: ThemePanel, login: LoginPanel, sidebar: SidebarPanel, start: StartPanel,
   grades: GradesPanel, shortcuts: ShortcutsPanel, about: AboutPanel,
 };
+// In een tabblad geopend met ?tab=grades (bijvoorbeeld om een backup te importeren).
+const requested = new URLSearchParams(location.search).get("tab");
+const tab = ref(panels[requested] ? requested : "theme");
 
 onMounted(load);
 </script>

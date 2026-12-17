@@ -230,14 +230,6 @@
   };
 
 
-  const FONT_MAP = {
-    inter: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    roboto: "'Roboto', 'Segoe UI', Arial, sans-serif",
-    poppins: "'Poppins', 'Segoe UI', sans-serif",
-    lexend: "'Lexend', 'Segoe UI', sans-serif",
-    jetbrains: "'JetBrains Mono', Consolas, Monaco, monospace",
-  };
-
   function getModernDesignCSS(effectiveBg, effectiveSurface, effectiveText, effectiveBorder, effectiveAccent, isDark) {
     const onPrimary = isDark ? "#10111a" : "#ffffff";
     const primaryContainer = `color-mix(in srgb, ${effectiveAccent} ${isDark ? "32%" : "18%"}, ${effectiveBg})`;
@@ -512,17 +504,38 @@
     `;
   }
 
-  function buildWallpaperCSS(wallpaperUrl, blur = 12, overlay = 55, accent = "#2563eb") {
-    const alpha = (overlay / 100).toFixed(2);
+  // Hoe het plaatje past: vullen (bijsnijden), passend (heel plaatje) of uitrekken.
+  const WALLPAPER_FIT = { cover: "cover", contain: "contain", stretch: "100% 100%" };
+  const clampNumber = (value, min, max, fallback) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  };
+
+  function buildWallpaperCSS(wallpaperUrl, blur = 12, overlay = 55, accent = "#2563eb", placement = {}) {
+    const alpha = (clampNumber(overlay, 0, 100, 55) / 100).toFixed(2);
+    // Tekens die de url('...') kunnen afbreken worden gecodeerd.
+    const url = String(wallpaperUrl).replace(/['"\\()\s]/g, (c) => encodeURIComponent(c));
+    const size = WALLPAPER_FIT[placement.fit] || WALLPAPER_FIT.cover;
+    const x = clampNumber(placement.x, 0, 100, 50), y = clampNumber(placement.y, 0, 100, 50);
+    const zoom = clampNumber(placement.zoom, 100, 300, 100) / 100;
     return `
     html {
       background-color: #0a0e14 !important;
-      background-image: linear-gradient(rgba(10,14,20,${alpha}), rgba(10,14,20,${alpha})),
-        url('${wallpaperUrl}') !important;
-      background-position: center center !important;
-      background-size: cover !important;
-      background-attachment: fixed !important;
+      background-image: none !important;
+    }
+    html::before {
+      content: "" !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: -1 !important;
+      pointer-events: none !important;
+      background-color: #0a0e14 !important;
+      background-image: linear-gradient(rgba(10,14,20,${alpha}), rgba(10,14,20,${alpha})), url('${url}') !important;
+      background-size: 100% 100%, ${size} !important;
+      background-position: 0 0, ${x}% ${y}% !important;
       background-repeat: no-repeat !important;
+      transform: scale(${zoom}) !important;
+      transform-origin: ${x}% ${y}% !important;
     }
     body, .l-container, .l-flex-content, .content-wrapper, .content, main {
       background: transparent !important;
@@ -2721,8 +2734,18 @@
     const presetKey = s.preset || "dark";
     const presetConfig = PRESETS[presetKey] || PRESETS.dark;
 
+    // Eigen kleuren: ontbrekende of ongeldige waarden vallen terug op het thema,
+    // zodat één kapotte kleur niet alle eigen kleuren uitschakelt.
+    if (s.customEnabled) {
+      const isHex = (value) => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+      const own = s.custom || {};
+      s = { ...s, custom: Object.fromEntries(["bg", "surface", "text", "border"].map((key) => [key, isHex(own[key]) ? own[key] : presetConfig[key]])) };
+      if (isHex(own.accent)) s.custom.accent = own.accent;
+    }
     const useCustom = s.custom && s.custom.bg && s.customEnabled;
-    const isDark = useCustom ? !!s.dark : (s.preset ? presetConfig.dark : !!s.dark);
+    // Bij eigen kleuren bepaalt de gekozen achtergrond of het een donker thema is.
+    const isLightColor = (hex) => { const { r, g, b } = hexToRgb(hex); return 0.299 * r + 0.587 * g + 0.114 * b > 150; };
+    const isDark = useCustom ? !isLightColor(s.custom.bg) : (s.preset ? presetConfig.dark : !!s.dark);
 
     const effectiveBg = !useCustom && !isDark && (!s.preset || s.preset==="light") ? "#f6f4ee" : useCustom ? s.custom.bg : (s.preset ? presetConfig.bg : (isDark ? "#191c22" : "#f6f5f1"));
     const effectiveSurface = useCustom ? s.custom.surface : (s.preset ? presetConfig.surface : (isDark ? "#232730" : "#fffefa"));
@@ -2757,17 +2780,14 @@
       css += `html { color-scheme: light; }\n`;
     }
 
-    if (s.font && FONT_MAP[s.font]) {
-      css += `body, input, button, select, textarea, .navigation-item__label, h1, h2, h3, h4, p, span, td, th { font-family: ${FONT_MAP[s.font]} !important; }\n`;
-    }
-
     if (s.modern !== false) {
       css += getModernDesignCSS(effectiveBg, effectiveSurface, effectiveText, effectiveBorder, effectiveAccent, isDark);
     }
 
     if (hasWallpaper) {
       const url = s.wallpaperUrl;
-      css += buildWallpaperCSS(url, s.wallpaperBlur ?? 12, s.wallpaperOverlay ?? 55, effectiveAccent);
+      css += buildWallpaperCSS(url, s.wallpaperBlur ?? 12, s.wallpaperOverlay ?? 55, effectiveAccent,
+        { fit: s.wallpaperFit, x: s.wallpaperX, y: s.wallpaperY, zoom: s.wallpaperZoom });
     }
 
     if (s.portalLayout !== false) {
@@ -2830,7 +2850,7 @@
         --et-surface: var(--et-paper);
         --et-text: var(--et-ink);
         gap: 16px;
-        ${!s.font || s.font === "default" ? "font-family: Inter, system-ui, sans-serif;" : ""}
+        font-family: Inter, system-ui, sans-serif;
       }
       :root ${W} .et-card {
         min-width: 0;
@@ -3001,7 +3021,10 @@
         "eduarteWallpaperUrl",
         "eduarteWallpaperBlur",
         "eduarteWallpaperOverlay",
-        "eduarteFont",
+        "eduarteWallpaperFit",
+        "eduarteWallpaperX",
+        "eduarteWallpaperY",
+        "eduarteWallpaperZoom",
         "eduarteCustomTheme",
         "eduarteCustomColors",
         "eduarteModernNav",
@@ -3018,7 +3041,10 @@
           wallpaperUrl: data.eduarteWallpaperUrl || "",
           wallpaperBlur: data.eduarteWallpaperBlur,
           wallpaperOverlay: data.eduarteWallpaperOverlay,
-          font: data.eduarteFont || "default",
+          wallpaperFit: data.eduarteWallpaperFit,
+          wallpaperX: data.eduarteWallpaperX,
+          wallpaperY: data.eduarteWallpaperY,
+          wallpaperZoom: data.eduarteWallpaperZoom,
           customEnabled: !!data.eduarteCustomTheme,
           custom: data.eduarteCustomColors || null,
           portalLayout: data.eduartePortalLayoutEnabled !== false,
@@ -3186,7 +3212,10 @@
       changes.eduarteWallpaperUrl ||
       changes.eduarteWallpaperBlur ||
       changes.eduarteWallpaperOverlay ||
-      changes.eduarteFont ||
+      changes.eduarteWallpaperFit ||
+      changes.eduarteWallpaperX ||
+      changes.eduarteWallpaperY ||
+      changes.eduarteWallpaperZoom ||
       changes.eduarteCustomTheme ||
       changes.eduarteCustomColors ||
       changes.eduarteModernNav ||
