@@ -11,7 +11,7 @@ async function ns(env,path,params={}) {
   url.search = new URLSearchParams(params);
   const response = await fetch(url, {
     headers:{"Ocp-Apim-Subscription-Key":env.NS_API_KEY, Accept:"application/json"},
-    redirect:"error", signal:AbortSignal.timeout(8000)
+    redirect:"manual", signal:AbortSignal.timeout(8000)
   });
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
@@ -89,6 +89,8 @@ export async function nsRequest(request,env,path) {
     if (!Array.isArray(data.trips)) throw new Error("trips");
     return reply({trips:chooseTrips(data.trips,arriveBy,Date.now())});
   } catch (error) {
+    // Alleen de statuscode of foutsoort, nooit de sleutel of reisgegevens
+    console.error("NS-fout:", error.message);
     if (error.message==="429") return failure(busy,429);
     return failure(unavailable,502);
   }
