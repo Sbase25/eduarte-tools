@@ -182,8 +182,21 @@
     return /^en\b/i.test(chrome.i18n?.getUILanguage?.() || "");
   }
 
+  // Chrome/Brave (service worker): web-meldingen, dezelfde route als websites.
+  // chrome.notifications blijft in Brave op Windows soms onzichtbaar.
+  // Firefox (achtergrondpagina, geen registration): chrome.notifications.
+  const worker = typeof self !== "undefined" && self.registration?.showNotification ? self.registration : null;
+
+  function show(id, item) {
+    if (worker) {
+      return worker.showNotification(item.title, { body: item.message, icon: "icons/icon128.png", tag: id, data: { page: item.page } });
+    }
+    pages.set(id, item.page);
+    chrome.notifications.create(id, { type: "basic", iconUrl: "icons/icon128.png", title: item.title, message: item.message, priority: 1 });
+  }
+
   async function notify(alerts) {
-    if (!alerts.length || !chrome.notifications?.create) return;
+    if (!alerts.length || (!worker && !chrome.notifications?.create)) return;
     const en = await english();
     // Veel tegelijk (bijv. een hele dag uitval) wordt één melding.
     const list = alerts.length > 3
@@ -192,8 +205,7 @@
       : alerts.map((a) => message(a, en));
     for (const item of list) {
       const id = `eduarte-alert-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      pages.set(id, item.page);
-      chrome.notifications.create(id, { type: "basic", iconUrl: "icons/icon128.png", title: item.title, message: item.message, priority: 1 });
+      await show(id, item);
     }
   }
 
@@ -241,6 +253,13 @@
       if (changes[GRADES_KEY]) onGrades(changes[GRADES_KEY].oldValue?.items, changes[GRADES_KEY].newValue?.items).catch(() => {});
       if (changes[PRESENCE_KEY] || changes[GOAL_KEY]) onAttendance().catch(() => {});
     });
+    if (worker) {
+      self.addEventListener("notificationclick", (event) => {
+        if (!event.notification.tag?.startsWith("eduarte-alert-")) return;
+        event.notification.close();
+        event.waitUntil(openPage(event.notification.data?.page));
+      });
+    }
     chrome.notifications?.onClicked?.addListener((id) => {
       if (!id.startsWith("eduarte-alert-")) return;
       openPage(pages.get(id));
