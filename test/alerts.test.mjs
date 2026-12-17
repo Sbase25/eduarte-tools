@@ -91,7 +91,7 @@ describe("message", () => {
   });
 
   it("defaults every alert type to on", () => {
-    expect(A.settingsOf(undefined)).toEqual({ roster: true, grades: true, attendance: true });
+    expect(A.settingsOf(undefined)).toEqual({ roster: true, grades: true, attendance: true, ns: true });
     expect(A.settingsOf({ grades: false }).grades).toBe(false);
   });
 });

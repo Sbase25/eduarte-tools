@@ -18,6 +18,11 @@ const confirmingDelete = ref(false);
 
 const link = () => (feed.value ? `${SERVER}/cal/${feed.value.id}.ics` : "");
 const phoneLink = () => (feed.value ? `${SERVER}/w/${feed.value.id}` : "");
+// iPhone accepteert een agenda-abonnement het best als webcal://
+const webcalLink = () => link().replace(/^https:/, "webcal:");
+// Bijwerken via de server vraagt een eigen Eduarte-koppeling via school; staat uit tot die er is.
+const SERVER_SYNC = false;
+const webcalCopied = ref(false);
 const phoneCopied = ref(false);
 
 function readStatus() {
@@ -95,10 +100,10 @@ async function removeLink() {
   readStatus();
 }
 
-async function copyLink(phone = false) {
+async function copyLink(kind = "") {
   try {
-    await navigator.clipboard.writeText(phone ? phoneLink() : link());
-    const flag = phone ? phoneCopied : copied;
+    await navigator.clipboard.writeText(kind === "phone" ? phoneLink() : kind === "webcal" ? webcalLink() : link());
+    const flag = kind === "phone" ? phoneCopied : kind === "webcal" ? webcalCopied : copied;
     flag.value = true;
     setTimeout(() => (flag.value = false), 1800);
   } catch {
@@ -154,7 +159,7 @@ function formatTime(ms) {
     </template>
 
     <template v-else>
-      <details v-if="!account?.server">
+      <details v-if="SERVER_SYNC && !account?.server">
         <summary style="cursor:pointer">{{ $t("Ook bijwerken als mijn browser dicht is") }}</summary>
         <p>{{ $t("Geef de agendaservice van Eduarte Tools apart toegang tot je schoolaccount. De server bewaart je vernieuwingssleutel versleuteld en haalt elke twee uur je rooster op. Dit vervangt de lokale koppeling. Met Ontkoppelen verwijder je de sleutel.") }}</p>
         <md-filled-tonal-button type="button" :disabled="busy" @click="enableServer">
@@ -186,17 +191,25 @@ function formatTime(ms) {
         <li>Open <a href="https://calendar.google.com/calendar/r/settings/addbyurl" target="_blank" rel="noreferrer">{{ $t("Google Agenda → Via URL toevoegen") }}</a>.</li>
         <li>{{ $t("Plak de link en klik") }} <b>{{ $t("Agenda toevoegen") }}</b>.</li>
       </ol>
-      <ol v-else class="steps">
-        <li>{{ $t("Instellingen →") }} <b>{{ $t("Agenda") }}</b> → <b>Accounts</b> → <b>{{ $t("Voeg account toe") }}</b> → <b>{{ $t("Anders") }}</b>.</li>
-        <li>{{ $t("Kies") }} <b>{{ $t("Voeg agenda-abonnement toe") }}</b> {{ $t("en plak de link.") }}</li>
-      </ol>
+      <template v-else>
+        <code class="link">{{ webcalLink() }}</code>
+        <div class="actions">
+          <md-filled-tonal-button type="button" @click="copyLink('webcal')">{{ $t(webcalCopied ? "Gekopieerd!" : "Kopieer iPhone-link") }}</md-filled-tonal-button>
+        </div>
+        <ol class="steps">
+          <li>{{ $t("Stuur deze webcal-link naar je iPhone en kopieer hem daar.") }}</li>
+          <li>{{ $t("Instellingen →") }} <b>{{ $t("Agenda") }}</b> → <b>Accounts</b> → <b>{{ $t("Voeg account toe") }}</b> → <b>{{ $t("Anders") }}</b>.</li>
+          <li>{{ $t("Kies") }} <b>{{ $t("Voeg agenda-abonnement toe") }}</b> {{ $t("en plak de link.") }}</li>
+          <li>{{ $t("Voor een widget: houd je beginscherm ingedrukt →") }} <b>+</b> → <b>{{ $t("Agenda") }}</b>.</li>
+        </ol>
+      </template>
 
       <div class="phone">
         <h4 class="setting-title">{{ $t("Op je telefoon") }}</h4>
         <span class="status">{{ $t("Open deze pagina op je telefoon en zet hem op je beginscherm. Dan zie je met één tik je lessen van vandaag en morgen, met uitval.") }}</span>
         <code class="link">{{ phoneLink() }}</code>
         <div class="actions">
-          <md-filled-tonal-button type="button" @click="copyLink(true)">{{ $t(phoneCopied ? "Gekopieerd!" : "Kopieer link voor je telefoon") }}</md-filled-tonal-button>
+          <md-filled-tonal-button type="button" @click="copyLink('phone')">{{ $t(phoneCopied ? "Gekopieerd!" : "Kopieer link voor je telefoon") }}</md-filled-tonal-button>
         </div>
       </div>
 
@@ -204,6 +217,7 @@ function formatTime(ms) {
         {{ $t("Laatst bijgewerkt:") }} {{ $t(formatTime(lastSync)) }}
         <span v-if="lastError" class="error">· {{ $t(lastError) }}</span>
       </span>
+      <span v-if="account && !account.server" class="hint">{{ $t("Tip: zet in je browserinstellingen 'achtergrond-apps blijven uitvoeren als de browser is gesloten' aan. Dan wordt je rooster ook bijgewerkt als alle vensters dicht zijn.") }}</span>
       <span class="hint">{{ $t("Deel deze link niet: iedereen met de link kan je rooster zien.") }}</span>
     </template>
 

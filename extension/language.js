@@ -1,6 +1,11 @@
 // Translate only labels owned by the extension. Never send text to a translation service.
 (() => {
   const labels = {
+    "Je rooster":"Your timetable",
+    "Dit is het laatst bekende rooster uit deze browser. Het werkt ook als Eduarte plat ligt, maar wijzigingen van na het tijdstip hierboven zie je niet.":"This is the last known timetable saved in this browser. It works when Eduarte is down, but you won't see changes made after the time above.",
+    "Lokalen tonen op het plaatje":"Show rooms on the image",
+    "Nog geen rooster bewaard":"No timetable saved yet",
+    "Open één keer Agenda in Eduarte, of koppel je rooster via Start → Rooster in je agenda in de pop-up. Daarna staat het hier, ook offline.":"Open Agenda in Eduarte once, or link your timetable via Start → Timetable in your calendar in the popup. After that it shows here, even offline.",
     "Teams-link (optioneel)": "Teams link (optional)",
     "Plak een directe HTTPS-link naar Microsoft Teams.": "Paste a direct HTTPS link to Microsoft Teams.",
     "Bewaard in deze browser": "Saved in this browser",

@@ -11,6 +11,7 @@ import GradesPanel from "./panels/GradesPanel.vue";
 import ShortcutsPanel from "./panels/ShortcutsPanel.vue";
 import AboutPanel from "./panels/AboutPanel.vue";
 import WrappedCard from "./components/WrappedCard.vue";
+import RosterCard from "./components/RosterCard.vue";
 import GradeBackup from "./components/GradeBackup.vue";
 
 // Backup terugzetten gebeurt in een eigen tabblad (een bestandskiezer sluit de pop-up)
@@ -39,6 +40,7 @@ onMounted(load);
     <main id="content">
       <TopAppBar title="Eduarte Tools" />
       <WrappedCard />
+      <RosterCard />
       <transition name="panel" mode="out-in">
         <section class="panel" :key="tab">
           <component :is="panels[tab]" :state="state" />
