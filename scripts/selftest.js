@@ -12,7 +12,7 @@
   ok("Meldingen geladen (alerts.js)", !!A);
   ok("Agenda geladen (calendar-feed.js)", !!globalThis.EduarteCalendar);
   ok("Wrapped geladen (wrapped-core.js)", !!globalThis.EduarteWrapped);
-  ok("Versie 4.4.0", chrome.runtime.getManifest().version === "4.4.0", chrome.runtime.getManifest().version);
+  ok("Versie 4.4.1", chrome.runtime.getManifest().version === "4.4.1", chrome.runtime.getManifest().version);
   ok("Toestemming meldingen", chrome.runtime.getManifest().permissions.includes("notifications"));
   ok("Web-meldingen beschikbaar", !!self.registration?.showNotification, Notification.permission);
 
