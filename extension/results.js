@@ -130,7 +130,7 @@ main[aria-busy=true] .frame,main[aria-busy=true] footer{display:none}
   <header>
     <button id="menu">← Menu</button>
     <h1>Cijfers</h1>
-    <button id="native">Matrix en toetsdetails ↗</button>
+    <button id="native" hidden>Matrix en toetsdetails ↗</button>
   </header>
   <p id="loading" role="status" hidden>Cijfers ophalen…</p>
   <div class="frame">
