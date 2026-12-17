@@ -17,6 +17,8 @@ const app = ref("outlook");
 const confirmingDelete = ref(false);
 
 const link = () => (feed.value ? `${SERVER}/cal/${feed.value.id}.ics` : "");
+const phoneLink = () => (feed.value ? `${SERVER}/w/${feed.value.id}` : "");
+const phoneCopied = ref(false);
 
 function readStatus() {
   if (!hasChrome) return;
@@ -93,11 +95,12 @@ async function removeLink() {
   readStatus();
 }
 
-async function copyLink() {
+async function copyLink(phone = false) {
   try {
-    await navigator.clipboard.writeText(link());
-    copied.value = true;
-    setTimeout(() => (copied.value = false), 1800);
+    await navigator.clipboard.writeText(phone ? phoneLink() : link());
+    const flag = phone ? phoneCopied : copied;
+    flag.value = true;
+    setTimeout(() => (flag.value = false), 1800);
   } catch {
     message.value = "Kopiëren lukte niet; selecteer de link en kopieer hem handmatig.";
   }
@@ -160,7 +163,7 @@ function formatTime(ms) {
       </details>
       <code class="link" :title="$t('Je persoonlijke agenda-link')">{{ link() }}</code>
       <div class="actions">
-        <md-filled-tonal-button type="button" @click="copyLink">{{ $t(copied ? "Gekopieerd!" : "Kopieer link") }}</md-filled-tonal-button>
+        <md-filled-tonal-button type="button" @click="copyLink()">{{ $t(copied ? "Gekopieerd!" : "Kopieer link") }}</md-filled-tonal-button>
         <md-text-button v-if="account" type="button" :disabled="busy" @click="syncNow">{{ $t("Nu bijwerken") }}</md-text-button>
         <md-text-button v-if="!confirmingDelete" type="button" @click="confirmingDelete = true">{{ $t("Verwijderen") }}</md-text-button>
         <template v-else>
@@ -187,6 +190,15 @@ function formatTime(ms) {
         <li>{{ $t("Instellingen →") }} <b>{{ $t("Agenda") }}</b> → <b>Accounts</b> → <b>{{ $t("Voeg account toe") }}</b> → <b>{{ $t("Anders") }}</b>.</li>
         <li>{{ $t("Kies") }} <b>{{ $t("Voeg agenda-abonnement toe") }}</b> {{ $t("en plak de link.") }}</li>
       </ol>
+
+      <div class="phone">
+        <h4 class="setting-title">{{ $t("Op je telefoon") }}</h4>
+        <span class="status">{{ $t("Open deze pagina op je telefoon en zet hem op je beginscherm. Dan zie je met één tik je lessen van vandaag en morgen, met uitval.") }}</span>
+        <code class="link">{{ phoneLink() }}</code>
+        <div class="actions">
+          <md-filled-tonal-button type="button" @click="copyLink(true)">{{ $t(phoneCopied ? "Gekopieerd!" : "Kopieer link voor je telefoon") }}</md-filled-tonal-button>
+        </div>
+      </div>
 
       <span class="status">
         {{ $t("Laatst bijgewerkt:") }} {{ $t(formatTime(lastSync)) }}
@@ -215,5 +227,7 @@ function formatTime(ms) {
 .steps a { color: var(--color-primary); }
 .status { color: var(--color-on-surface-variant); font: var(--typescale-body-small); }
 .error { color: var(--color-error, #f87171); }
+.phone { display: grid; gap: 8px; padding-top: 4px; }
+.phone h4 { margin: 0; }
 .hint { color: var(--color-on-surface-variant); font: var(--typescale-body-small); opacity: .8; }
 </style>

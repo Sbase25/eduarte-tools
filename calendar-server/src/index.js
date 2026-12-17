@@ -8,6 +8,7 @@ import { runDue, serverAction } from "./sync.js";
 // GET    /cal/:id.ics        -> de agenda zelf, voor Outlook / Google / Apple
 
 import { cleanFeed, mergeEvents, randomId, sha256, toIcs } from "./feed.js";
+import { WIDGET_ICON, widgetHtml, widgetManifest } from "./widget.js";
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{32}$/;
 const MAX_BODY = 600_000;
@@ -121,6 +122,30 @@ export default {
           "Content-Type": "text/calendar; charset=utf-8",
           "Content-Disposition": 'inline; filename="eduarte-rooster.ics"',
           "Cache-Control": "public, max-age=900",
+        },
+      });
+    }
+
+    if (request.method === "GET" && path === "/w/icon.svg") {
+      return new Response(WIDGET_ICON, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" } });
+    }
+
+    // Telefoonweergave: /w/:id (lessen van vandaag en morgen) en het webapp-manifest
+    const widgetMatch = /^\/w\/([^/]+?)(\/manifest\.webmanifest)?$/.exec(path);
+    if (request.method === "GET" && widgetMatch && ID_PATTERN.test(widgetMatch[1])) {
+      const id = widgetMatch[1];
+      if (widgetMatch[2]) {
+        return new Response(widgetManifest(id), { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" } });
+      }
+      const row = await env.DB.prepare("SELECT events, updated_at FROM feeds WHERE id = ?").bind(id).first();
+      if (!row) return new Response("Rooster niet gevonden", { status: 404 });
+      return new Response(widgetHtml(id, JSON.parse(row.events || "[]"), row.updated_at), {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "private, no-store",
+          "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "Referrer-Policy": "no-referrer",
+          "X-Robots-Tag": "noindex",
         },
       });
     }
