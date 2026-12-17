@@ -579,11 +579,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 // Eduarte Wrapped: heel schooljaar ophalen, alleen op verzoek vanaf wrapped.html
+// (een eigen extensiepagina, ook als die in een tabblad open staat; content
+// scripts hebben de URL van de Eduarte-pagina en komen hier niet door)
 // en alleen met de lokale koppeling. De verzoeken gaan naar Eduarte zelf.
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request?.type !== "WRAPPED_FETCH_SCHOOL_YEAR") return;
   if (!globalThis.EduarteWrapped || !globalThis.EduarteCalendar?.fetchSchoolYear ||
-      sender.tab || !sender.url?.startsWith(chrome.runtime.getURL("wrapped.html"))) {
+      sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL("wrapped.html"))) {
     sendResponse({ success: false, error: "Alleen beschikbaar vanuit Eduarte Wrapped." });
     return;
   }
