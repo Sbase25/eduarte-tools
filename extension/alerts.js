@@ -395,6 +395,6 @@
 
   return {
     cacheOf, firstLessonToday, nsWatchStep, checkTrain, SETTINGS_KEY, DEFAULTS, settingsOf, rosterAlerts, newGrades, subjectAverage, gradeAlerts,
-    attendanceLevel, attendanceAlert, message, onRoster, checkRoster,
+    attendanceLevel, attendanceAlert, message, onRoster, checkRoster, notify,
   };
 });
