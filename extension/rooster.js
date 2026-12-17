@@ -31,12 +31,22 @@
     return [...fromCache, ...fromPages].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
   }
 
+  // Vanaf maandag van deze week tot 14 dagen vooruit; eerdere dagen worden grijs.
+  // Niets in die periode? Dan de laatst bekende week, zodat je toch iets ziet.
   function groupDays(all, now = new Date()) {
-    const today = keyOf(now);
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    const from = keyOf(monday);
     const limit = keyOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + DAYS_AHEAD));
+    let pick = all.filter((l) => l.date >= from && l.date <= limit);
+    if (!pick.length && all.length) {
+      const last = dateOf(all[all.length - 1].date);
+      const start = keyOf(new Date(last.getFullYear(), last.getMonth(), last.getDate() - ((last.getDay() + 6) % 7)));
+      pick = all.filter((l) => l.date >= start);
+    }
+    const today = keyOf(now);
     const map = new Map();
-    for (const l of all) if (l.date >= today && l.date <= limit) (map.get(l.date) || map.set(l.date, []).get(l.date)).push(l);
-    return [...map.entries()].map(([date, items]) => ({ date, items }));
+    for (const l of pick) (map.get(l.date) || map.set(l.date, []).get(l.date)).push(l);
+    return [...map.entries()].map(([date, items]) => ({ date, items, past: date < today }));
   }
 
   const dayName = (key) => new Intl.DateTimeFormat(en() ? "en-GB" : "nl-NL", { weekday: "long", day: "numeric", month: "long" }).format(dateOf(key));
@@ -128,7 +138,7 @@
     document.querySelector(".rooms").hidden = !days.length;
     for (const day of days) {
       const section = document.createElement("section");
-      section.className = "day";
+      section.className = day.past ? "day past" : "day";
       const head = document.createElement("div");
       head.className = "day-head";
       const h2 = document.createElement("h2");
