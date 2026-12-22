@@ -215,6 +215,7 @@ html:root body #eduarte-tools-widgets-container.et-home.et-replaces-native {
   & .et-now.is-next .et-meta {margin-bottom:0}
   & .et-now .et-tag::before {animation:none}
   & .et-ig {order:5}
+  & .et-thanks.et-card {background:#0e3c33!important;padding:14px 14px 14px 20px!important;border-radius:24px!important}
   & .et-now {
     --et-surface-2:color-mix(in srgb,var(--et-action) 16%,transparent);
     display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;

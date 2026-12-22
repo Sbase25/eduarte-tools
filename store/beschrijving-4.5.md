@@ -1,4 +1,4 @@
-# Store-beschrijvingen voor 4.4
+# Store-beschrijvingen voor 4.5
 
 Plak deze teksten in het dashboard van de Chrome Web Store (Winkelvermelding → Beschrijving)
 en van Firefox Add-ons (Productpagina bewerken → Over deze add-on). De korte samenvatting
@@ -9,6 +9,10 @@ komt uit `extension/_locales/*/messages.json` (`extensionDescription`) en verand
 ## Nederlands
 
 Eduarte Tools maakt het Eduarte-studentenportaal sneller en overzichtelijker. Gemaakt door een mbo-student, voor mbo-studenten.
+
+NIEUW IN 4.5
+• 100 gebruikers! Dankjewel. Als bedankje is er een nieuw thema: Confetti
+• Het thema Krijtbord laat de krijttekening weer zien
 
 NIEUW IN 4.4
 • Meldingen als een les van vandaag of morgen uitvalt of verandert
@@ -48,6 +52,10 @@ Instagram: @eduartetools · Website: https://sbase25.github.io/eduarte-tools/
 ## English
 
 Eduarte Tools makes the Eduarte student portal faster and clearer. Made by an MBO student, for MBO students.
+
+NEW IN 4.5
+• 100 users! Thank you. As a thank-you, there's a new theme: Confetti
+• The Chalkboard theme shows its chalk drawing again
 
 NEW IN 4.4
 • Notifications when a lesson today or tomorrow is cancelled or changed

@@ -36,7 +36,7 @@ const AGENDA_HTML = `<!doctype html><html><body><div class="agenda">
 let dom;
 afterEach(() => dom?.window.close());
 
-async function mountHome({ hour, minute, nativeNow = "" }) {
+async function mountHome({ hour, minute, nativeNow = "", stored = {} }) {
   dom = new JSDOM(`<!doctype html><html><head></head><body>
     <div class="now--wrapper"><h1>Goedemiddag Test</h1><ul>
       ${nativeNow}
@@ -60,7 +60,11 @@ async function mountHome({ hour, minute, nativeNow = "" }) {
       lastError: null,
     },
     storage: {
-      local: { get(_keys, callback) { callback({}); }, set() {} },
+      local: {
+        get(keys, callback) { callback(Object.fromEntries(keys.filter((key) => key in stored).map((key) => [key, stored[key]]))); },
+        set(values) { Object.assign(stored, values); },
+        remove(keys) { for (const key of keys) delete stored[key]; },
+      },
       onChanged: { addListener() {} },
     },
   };
@@ -313,5 +317,32 @@ describe("startpagina: takenlijst", () => {
     root.querySelector(".et-todo-clear").click();
     expect(labels()).toEqual(["<b>Rekenen</b> oefenen"]);
     expect(saved.at(-1).eduarteTodos.length).toBe(1);
+  });
+});
+
+describe("bedankje voor 100 gebruikers", () => {
+  const at = { hour: 9, minute: 0 };
+
+  it("staat op de startpagina tot je het sluit", async () => {
+    const stored = {};
+    const { root } = await mountHome({ ...at, stored });
+    expect(root.querySelector("#et-thanks-card").textContent).toContain("100 gebruikers. Dankjewel!");
+    expect(root.querySelector("#et-ig-card")).toBeNull();
+    root.querySelector(".et-thanks-close").click();
+    expect(root.querySelector("#et-thanks-card")).toBeNull();
+    expect(stored.eduarteThanks100Dismissed).toBe(true);
+    dom.window.close();
+    expect((await mountHome({ ...at, stored })).root.querySelector("#et-thanks-card")).toBeNull();
+  });
+
+  it("zet Confetti aan en daarna precies het oude thema terug", async () => {
+    const before = { eduarteThemePreset: "nord", eduarteAccentColor: "#88c0d0", eduarteCustomTheme: true, eduarteCustomColors: { bg: "#112233" } };
+    const stored = structuredClone(before);
+    const { root } = await mountHome({ ...at, stored });
+    const button = root.querySelector(".et-thanks-try");
+    button.click();
+    expect(stored).toMatchObject({ eduarteThemePreset: "confetti", eduarteDarkMode: false, eduarteCustomTheme: false, eduarteCustomColors: { bg: "#112233" } });
+    button.click();
+    expect(stored).toEqual(before);
   });
 });

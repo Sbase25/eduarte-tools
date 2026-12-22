@@ -29,7 +29,7 @@ The website must state that Eduarte Tools is unofficial and not made by Topicus/
 The website should feel like the extension itself (user's request, 2026-12-16): its forest-green and mint identity from `extension/forest.css` and `extension/shell.css`.
 
 ## Evidence on Hand
-- User count: 91 users, as of commit `2a9e620` (2026-12-11, "Krijtbord · 91 als bedankje voor 91 gebruikers"). Use only this number or a newer one the user gives; never round up.
+- User count: 100 users, given by the user on 2026-12-22 (91 on 2026-12-11). Use only this number or a newer one the user gives; never round up.
 - Product screenshots are allowed (user approved), made with fake data only: never real grades, names or school data.
 - No testimonials, reviews, ratings or press exist. Do not invent them.
 

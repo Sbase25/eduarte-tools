@@ -1,5 +1,6 @@
 export const presets = [
-  { key: "krijtbord", name: "Krijtbord · 91", special: true, dark: true, accent: "#ffd84d", bg: "#183024", surface: "#21402f", text: "#f1efe4", border: "#3d6150" },
+  { key: "confetti", name: "Confetti · 100", special: true, badge: "100", dark: false, accent: "#0f766e", bg: "#fff6e6", surface: "#fffdf8", text: "#1f2f2b", border: "#ead9b8" },
+  { key: "krijtbord", name: "Krijtbord · 91", special: true, badge: "91", dark: true, accent: "#ffd84d", bg: "#183024", surface: "#21402f", text: "#f1efe4", border: "#3d6150" },
   { key: "aurora", name: "Aurora (glas)", dark: true, accent: "#a78bfa", bg: "#0b0716", surface: "#1a1430", text: "#f5f3ff", border: "#3b2f5c" },
   { key: "ocean", name: "Oceaan (glas)", dark: true, accent: "#22d3ee", bg: "#04121f", surface: "#0b2236", text: "#ecfeff", border: "#17405c" },
   { key: "graphite", name: "Grafiet", dark: true, accent: "#ff7a59", bg: "#0c0e13", surface: "#14171f", text: "#eceef3", border: "#252a37" },
@@ -19,5 +20,5 @@ export const accentSwatches = ["#2563eb", "#10b981", "#f97316", "#ec4899", "#a85
 export const accentNames = { "#2563eb": "Blauw", "#10b981": "Groen", "#f97316": "Oranje", "#ec4899": "Roze", "#a855f7": "Paars", "#38bdf8": "Lichtblauw", "#f43f5e": "Rood" };
 
 export function findPreset(key) {
-  return presets.find((p) => p.key === key) || presets[0];
+  return presets.find((p) => p.key === key) || presets.find((p) => p.key === "dark");
 }

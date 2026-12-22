@@ -1,6 +1,10 @@
 // Translate only labels owned by the extension. Never send text to a translation service.
 (() => {
   const labels = {
+    "Eduarte Tools heeft 100 gebruikers. Dankjewel!":"Eduarte Tools has 100 users. Thank you!",
+    "Jij bent er één van. Als bedankje is er een nieuw thema: Confetti.":"You're one of them. As a thank-you, there's a new theme: Confetti.",
+    "Probeer Confetti":"Try Confetti",
+    "Zet mijn thema terug":"Restore my theme",
     "Je rooster":"Your timetable",
     "Dit is het laatst bekende rooster uit deze browser. Het werkt ook als Eduarte plat ligt, maar wijzigingen van na het tijdstip hierboven zie je niet.":"This is the last known timetable saved in this browser. It works when Eduarte is down, but you won't see changes made after the time above.",
     "Lokalen tonen op het plaatje":"Show rooms on the image",

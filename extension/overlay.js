@@ -644,7 +644,7 @@
     const status = panel.querySelector('[role="status"]');
     const study = container.querySelector(".et-study");
     const root = study.shadowRoot;
-    globalThis.EduarteLocale?.bind(container, ".et-greeting h2,.et-config summary,.et-config h3,.et-options label,.et-config-foot span,.et-config-foot button,.et-no-widgets,.et-weather,.et-weather span,.et-tag,.et-after,.et-when b,.et-lesson-count,.et-left,.et-label,.et-fields label,.et-need span,.et-need small,.et-todo-form input,.et-todo-form button,.et-todo-empty,.et-todo-clear,.et-pomo-mode,#et-pomo-toggle,.et-links a[href='/agenda'] em,.et-links a[href='/resultaten'] em");
+    globalThis.EduarteLocale?.bind(container, ".et-thanks b,.et-thanks span,.et-thanks button,.et-greeting h2,.et-config summary,.et-config h3,.et-options label,.et-config-foot span,.et-config-foot button,.et-no-widgets,.et-weather,.et-weather span,.et-tag,.et-after,.et-when b,.et-lesson-count,.et-left,.et-label,.et-fields label,.et-need span,.et-need small,.et-todo-form input,.et-todo-form button,.et-todo-empty,.et-todo-clear,.et-pomo-mode,#et-pomo-toggle,.et-links a[href='/agenda'] em,.et-links a[href='/resultaten'] em");
     globalThis.EduarteLocale?.bind(root, "h3,header a,.week>p,.week .detail p,.deadlines header button,.deadlines input,.deadlines form button,.deadlines p,.deadlines small[role=status],.item span,.item button");
     const widgets = [
       ["eduarteGreetingEnabled", "Begroeting en datum", ".et-greeting"],
@@ -751,6 +751,14 @@
 
   function initStartWidget() {
     const CONTAINER_ID = "eduarte-tools-widgets-container";
+    // Thema Confetti (themePresets.js). Zelfgekozen kleuren blijven bewaard, ze staan alleen uit.
+    const CONFETTI_THEME = {
+      eduarteThemePreset: "confetti",
+      eduarteDarkMode: false,
+      eduarteAccentColor: "#0f766e",
+      eduarteCustomTheme: false,
+    };
+    const THEME_KEYS = Object.keys(CONFETTI_THEME);
 
     function cleanIfWrongPage() {
       if (!isDashboardPage()) {
@@ -780,6 +788,7 @@
         "eduarteWeekEnabled",
         "eduarteDeadlinesEnabled",
         "eduarteInstagramDismissed",
+        "eduarteThanks100Dismissed",
         "eduarteBookmarks",
         "eduarteHiddenShortcuts",
         "eduarteTodoEnabled",
@@ -1105,6 +1114,17 @@
               ${C} .et-todo-clear { margin-top: 10px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--et-muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
               ${C} .et-todo-clear:hover { background: var(--et-surface-2); color: var(--et-text); }
 
+              /* Bedankt voor 100 gebruikers */
+              ${C} .et-thanks { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 14px 14px 14px 20px; border: 0; background: #0e3c33; color: #e3f8ea; }
+              ${C} .et-thanks > strong { flex: none; color: #c4f1d3; font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.045em; }
+              ${C} .et-thanks > div { flex: 1 1 220px; min-width: 0; color: #d7e8e3; font-size: 13.5px; line-height: 1.4; }
+              ${C} .et-thanks > div b { display: block; color: #fff; font-size: 16px; font-weight: 700; }
+              ${C} .et-thanks button { flex: none; border: 0; font: inherit; cursor: pointer; }
+              ${C} .et-thanks .et-thanks-try { min-height: 36px; padding: 6px 16px; border-radius: 99px; background: #c4f1d3; color: #0e3c33; font-size: 13px; font-weight: 700; }
+              ${C} .et-thanks .et-thanks-close { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: none; color: #d7e8e3; }
+              ${C} .et-thanks .et-thanks-close:hover { background: #1a5a4b; color: #fff; }
+              ${C} .et-thanks button:focus-visible { outline-color: #fff; }
+
               /* Instagram */
               ${C} .et-ig { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 10px; border-radius: 24px; }
               ${C} .et-ig > span { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #f58529, #dd2a7b 50%, #8134af); color: #fff; }
@@ -1129,7 +1149,16 @@
               }
             </style>
 
-            ${settings.eduarteInstagramDismissed ? "" : `
+            ${settings.eduarteThanks100Dismissed ? "" : `
+              <div class="et-card et-thanks" id="et-thanks-card">
+                <strong aria-hidden="true">100</strong>
+                <div><b>Eduarte Tools heeft 100 gebruikers. Dankjewel!</b><span>Jij bent er één van. Als bedankje is er een nieuw thema: Confetti.</span></div>
+                <button type="button" class="et-thanks-try">Probeer Confetti</button>
+                <button type="button" class="et-thanks-close" title="Sluiten" aria-label="Sluiten">${icon("x")}</button>
+              </div>
+            `}
+
+            ${settings.eduarteInstagramDismissed || !settings.eduarteThanks100Dismissed ? "" : `
               <div class="et-card et-ig" id="et-ig-card">
                 <span>${icon("instagram")}</span>
                 <div><b>Eduarte Tools staat op Instagram</b> · nieuws, tips en updates</div>
@@ -1256,6 +1285,30 @@
           } else {
             target.appendChild(container);
           }
+
+          // Bedankje voor 100 gebruikers: thema proberen (en weer terug), of sluiten en niet meer tonen
+          const thanks = container.querySelector("#et-thanks-card");
+          thanks?.querySelector(".et-thanks-close").addEventListener("click", () => {
+            thanks.remove();
+            try { chrome.storage.local.set({ eduarteThanks100Dismissed: true }); } catch (e) { /* ignore */ }
+          });
+          let previousTheme = null;
+          thanks?.querySelector(".et-thanks-try").addEventListener("click", (event) => {
+            const button = event.currentTarget;
+            if (previousTheme) {
+              const missing = THEME_KEYS.filter((key) => previousTheme[key] === undefined);
+              chrome.storage.local.set(previousTheme);
+              if (missing.length) chrome.storage.local.remove(missing);
+              previousTheme = null;
+              button.textContent = "Probeer Confetti";
+              return;
+            }
+            chrome.storage.local.get(THEME_KEYS, (current) => {
+              previousTheme = { ...current };
+              chrome.storage.local.set(CONFETTI_THEME);
+              button.textContent = "Zet mijn thema terug";
+            });
+          });
 
           container.querySelector("#et-ig-card button")?.addEventListener("click", () => {
             container.querySelector("#et-ig-card")?.remove();

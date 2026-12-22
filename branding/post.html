@@ -82,7 +82,14 @@
   document.getElementById("logo").outerHTML = svgOf("mark");
   const icon = () => svgOf("ic");
 
+  const confetti = [[60, 70], [190, 20], [330, 90], [520, 30], [700, 80], [850, 25], [30, 300], [870, 280], [110, 470], [300, 520], [610, 510], [800, 460]]
+    .map(([x, y], i) => `<rect x="${x}" y="${y}" width="34" height="14" rx="5" fill="${["#ffd166", "#7bc8a4", "#ff7a59", "#fff"][i % 4]}" transform="rotate(${(i * 47) % 180} ${x + 17} ${y + 7})"/>`).join("");
   const posts = {
+    honderd: {
+      title: '100 gebruikers.<br><em>Dankjewel!</em>',
+      sub: "Gemaakt door een student, voor studenten. Als bedankje: het nieuwe thema Confetti.",
+      stage: `<svg width="904" height="560" viewBox="0 0 904 560">${confetti}<text x="452" y="410" text-anchor="middle" font-size="400" font-weight="850" letter-spacing="-22" fill="#fff">100</text></svg>`,
+    },
     uitval: {
       title: 'Je les valt uit.<br><em>Jij weet het als eerste.</em>',
       sub: "Een melding op je laptop zodra een les van vandaag of morgen uitvalt of verandert.",

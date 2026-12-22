@@ -139,7 +139,7 @@ md-outlined-button {
   background: none;
 }
 .preset.special::after {
-  content: "91";
+  content: attr(data-badge);
   position: absolute; right: 18px; top: 10px;
   color: #ffd84d; font: 700 26px/1 "Segoe Print", "Comic Sans MS", cursive;
   transform: rotate(-6deg);
@@ -153,6 +153,16 @@ md-outlined-button {
 }
 
 .preset.special.selected { border: 2px solid #ffd84d; background: #183024; color: #f1efe4; }
+
+.preset.special.confetti { border-color: #ead9b8; color: #1f2f2b; background: #fff6e6; }
+.preset.special.confetti::before {
+  height: 8px;
+  margin: 8px 0 13px;
+  border: 0;
+  background: repeating-linear-gradient(90deg, #0f766e 0 12px, transparent 12px 22px, #f2a33a 22px 34px, transparent 34px 44px, #e4572e 44px 56px, transparent 56px 66px, #5b7fd6 66px 78px, transparent 78px 88px);
+}
+.preset.special.confetti::after { color: #a35408; font: 800 28px/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.04em; transform: none; }
+.preset.special.confetti.selected { border: 2px solid #0f766e; background: #fff6e6; color: #1f2f2b; }
 
 .btn {
   display: inline-flex;

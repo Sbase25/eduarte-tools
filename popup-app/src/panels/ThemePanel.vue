@@ -27,14 +27,18 @@ function resetWallpaper() {
   <div class="section-label">{{ $t("Thema's") }}</div>
   <div class="preset-grid">
     <button v-for="p in presets" :key="p.key" class="preset"
-      :class="{ selected: p.key === s.eduarteThemePreset && !s.eduarteCustomTheme, special: p.special }"
+      :class="{ selected: p.key === s.eduarteThemePreset && !s.eduarteCustomTheme, special: p.special, [p.key]: p.special }"
+      :data-badge="p.badge"
       type="button"
       :aria-pressed="p.key === s.eduarteThemePreset && !s.eduarteCustomTheme"
       :style="{ '--preset-gradient': p.special ? p.bg : `linear-gradient(135deg, ${p.bg}, ${p.accent})` }"
       @click="applyPreset(p)">{{ $t(p.name) }}</button>
   </div>
+  <p v-if="s.eduarteThemePreset === 'confetti' && !s.eduarteCustomTheme" class="special-note">
+    {{ $t("Eduarte Tools heeft 100 gebruikers. Dankjewel! Dit thema is voor jullie.") }}
+  </p>
   <p v-if="s.eduarteThemePreset === 'krijtbord' && !s.eduarteCustomTheme" class="special-note">
-    {{ $t("Eduarte Tools heeft 91 gebruikers. Dit thema is een bedankje daarvoor.") }}
+    {{ $t("Dit thema is een bedankje voor de eerste 91 gebruikers.") }}
   </p>
 
   <div class="section-label">{{ $t("Uiterlijk") }}</div>

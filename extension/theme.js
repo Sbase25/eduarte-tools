@@ -5,6 +5,15 @@
   const STYLE_ID = "eduarte-tools-theme-style";
 
   const PRESETS = {
+    // Bedankt-thema voor 100 gebruikers (december 2026)
+    confetti: {
+      dark: false,
+      accent: "#0f766e",
+      bg: "#fff6e6",
+      surface: "#fffdf8",
+      text: "#1f2f2b",
+      border: "#ead9b8",
+    },
     // Bedankt-thema voor de eerste 91 gebruikers (december 2026)
     krijtbord: {
       dark: true,
@@ -2690,7 +2699,7 @@
       --color-text-inverse: #16291f !important;
     }
 
-    html {
+    html:root:root, html:root body {
       min-height: 100%;
       background-color: #183024 !important;
       background-image:
@@ -2704,8 +2713,47 @@
       background-attachment: fixed !important;
     }
 
+    .l-container, .l-flex-content, .content-wrapper, .content, main {
+      background: transparent !important;
+    }
+
     html body nav.navigation.navigation--student {
       border-right: 2px dashed rgba(241,239,228,.18) !important;
+    }
+    `;
+  }
+
+  // Confetti: slingers in twee hoeken en een feestelijke "100" rechtsonder.
+  function buildConfettiCSS() {
+    const colors = ["#0f766e", "#f2a33a", "#e4572e", "#7bc8a4", "#5b7fd6"];
+    // Vaste plekken, zodat het patroon niet verspringt bij elke pagina
+    const pieces = [[300, 24], [352, 62], [246, 40], [388, 118], [318, 104], [200, 18], [270, 86], [362, 176], [150, 44], [396, 28], [330, 150], [216, 70]]
+      .map(([x, y], i) => i % 3 === 2
+        ? `<circle cx="${x}" cy="${y}" r="5" fill="${colors[i % 5]}"/>`
+        : `<rect x="${x}" y="${y}" width="14" height="6" rx="2" fill="${colors[i % 5]}" transform="rotate(${(i * 47) % 180} ${x + 7} ${y + 3})"/>`)
+      .join("");
+    const svg = (width, height, body) => encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${body}</svg>`);
+    const corner = svg(420, 210, pieces);
+    const hundred = svg(420, 210,
+      `<g opacity=".55" transform="rotate(180 210 105)">${pieces}</g>` +
+      '<text x="400" y="180" text-anchor="end" font-family="Segoe UI Variable Display, Segoe UI, system-ui, sans-serif" font-size="150" font-weight="800" ' +
+      'letter-spacing="-6" fill="#f2a33a" fill-opacity=".38">100</text>');
+    return `
+    html:root:root, html:root body {
+      min-height: 100%;
+      background-color: #fff6e6 !important;
+      background-image:
+        url("data:image/svg+xml,${corner}"),
+        url("data:image/svg+xml,${hundred}") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 0 top 0, right 24px bottom 16px !important;
+      background-size: 420px auto, 340px auto !important;
+      background-attachment: fixed !important;
+    }
+
+    .l-container, .l-flex-content, .content-wrapper, .content, main {
+      background: transparent !important;
     }
     `;
   }
@@ -2803,6 +2851,10 @@
 
     if (presetKey === "krijtbord" && !useCustom && !hasWallpaper) {
       css += buildChalkboardCSS();
+    }
+
+    if (presetKey === "confetti" && !useCustom && !hasWallpaper) {
+      css += buildConfettiCSS();
     }
 
     if (presetKey === "portal" && !useCustom && !hasWallpaper) {

@@ -150,6 +150,16 @@ describe("theme CSS generation", () => {
     expect(css).not.toContain("#f0e6d2");
   });
 
+  it("paints the thank-you themes on the body too, so the page does not cover them", () => {
+    for (const [preset, bg] of [["confetti", "#fff6e6"], ["krijtbord", "#183024"]]) {
+      const css = buildTheme({ eduarteThemePreset: preset });
+      const rule = css.split("html:root:root, html:root body {")[1];
+      expect(rule).toContain(`background-color: ${bg} !important`);
+      expect(rule).toContain("data:image/svg+xml,");
+      expect(buildTheme({ eduarteThemePreset: preset, eduarteWallpaperUrl: "https://example.com/a.jpg" })).not.toContain("data:image/svg+xml,");
+    }
+  });
+
   it("no longer overrides the page font", () => {
     const css = buildTheme({ eduarteFont: "jetbrains" });
 
